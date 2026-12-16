@@ -11,6 +11,7 @@ from sqlalchemy.exc import OperationalError
 
 from app.db.session import get_engine
 from app.main import create_app
+from tests.integration.helpers import database_unavailable
 
 pytestmark = pytest.mark.integration
 
@@ -22,7 +23,7 @@ def engine():
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
     except OperationalError:
-        pytest.skip("PostgreSQL is not reachable; start it with `docker compose up -d db`")
+        database_unavailable("PostgreSQL is not reachable; start it with `docker compose up -d db`")
     return engine
 
 

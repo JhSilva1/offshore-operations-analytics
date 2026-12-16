@@ -1,5 +1,7 @@
 # Offshore Operations Analytics Dashboard (OOAD)
 
+[![CI](https://github.com/JhSilva1/offshore-operations-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/JhSilva1/offshore-operations-analytics/actions/workflows/ci.yml)
+
 [Leia em português](README.pt-BR.md)
 
 > **Portfolio project with simulated data.**
@@ -29,7 +31,7 @@ Nothing is runnable yet. This section is updated as each phase is delivered with
 - **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS 4, Recharts, TanStack Query
 - **Data:** Pandas, NumPy, Faker, ETL pipeline with quality reports
 - **BI:** Power BI Desktop, DAX, star schema views in PostgreSQL
-- **Quality:** Pytest, Ruff, Vitest, GitHub Actions
+- **Quality:** Pytest, Ruff, Vitest, GitHub Actions (lint, tests with a real PostgreSQL, Docker builds, Gitleaks secret scan), Dependabot
 - **Infrastructure:** Docker Compose locally; Azure deployment is optional and only after cost approval
 
 Exact versions are pinned in lockfiles when each part is created.

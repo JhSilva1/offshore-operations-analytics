@@ -80,4 +80,6 @@ Web portal in Docker: http://localhost:8080
 Inside Docker: `docker compose exec backend alembic upgrade head`.
 Never run migration tests against the `ooad` database; they use the disposable `ooad_test`.
 
+CI: `.github/workflows/ci.yml`. Every change must keep all four jobs green. Do not weaken CI (skipping tests, removing `REQUIRE_DATABASE`, ignoring Gitleaks findings) to make a build pass.
+
 API docs: http://localhost:8000/docs · Health: http://localhost:8000/api/v1/health

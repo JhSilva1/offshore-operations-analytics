@@ -1,0 +1,137 @@
+# Continuous integration: runs on every push to main and on every pull request.
+# Four independent jobs run in parallel; the commit is green only if all of them pass.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Least privilege: jobs can read the code and nothing else unless they ask for more.
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the run still in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend - lint and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+
+    # A real PostgreSQL 18 for the integration tests. The password exists only inside this job.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: ooad
+          POSTGRES_USER: ooad_app
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ooad_app -d ooad"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      POSTGRES_DB: ooad
+      POSTGRES_USER: ooad_app
+      POSTGRES_PASSWORD: ci-only-not-a-secret
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      # Integration tests fail (instead of being skipped) if the database is missing.
+      REQUIRE_DATABASE: "1"
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        run: pipx install uv==0.13.15
+
+      - name: Install dependencies from the lockfile
+        run: uv sync --frozen
+
+      - name: Lint (Ruff)
+        run: uv run ruff check .
+
+      - name: Formatting (Ruff)
+        run: uv run ruff format --check .
+
+      - name: Tests with coverage (Pytest)
+        run: uv run pytest --cov=app --cov-report=term-missing
+
+  frontend:
+    name: Frontend - types, tests and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies from the lockfile
+        run: npm ci
+
+      - name: Type check (TypeScript)
+        run: npm run typecheck
+
+      - name: Component tests (Vitest)
+        run: npm test
+
+      - name: Production build (Vite)
+        run: npm run build
+
+  docker:
+    name: Docker images build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build backend image
+        run: docker build --tag ooad-backend:ci ./backend
+
+      - name: Build frontend image
+        run: docker build --tag ooad-frontend:ci ./frontend
+
+  secrets:
+    name: Secret scan (Gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # full history: a secret removed later is still in old commits
+          persist-credentials: false
+
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Report findings in the job log only; commenting on PRs would need write permission.
+          GITLEAKS_ENABLE_COMMENTS: "false"

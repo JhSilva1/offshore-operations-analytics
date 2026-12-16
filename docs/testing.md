@@ -45,6 +45,23 @@ Migration tests downgrade the schema all the way to empty. Running that against 
 
 The development database `ooad` is only read by the tests, never changed.
 
+## Continuous integration (GitHub Actions)
+
+`.github/workflows/ci.yml` runs on every push to `main` and on every pull request. Four jobs run in parallel:
+
+| Job | What it does |
+| --- | --- |
+| Backend - lint and tests | Ruff lint and format check; Pytest with coverage against a PostgreSQL 18 service container |
+| Frontend - types, tests and build | `npm ci`, TypeScript check, Vitest, Vite production build |
+| Docker images build | Builds the backend and frontend images from their Dockerfiles |
+| Secret scan (Gitleaks) | Scans the full Git history for committed secrets |
+
+In CI the variable `REQUIRE_DATABASE=1` is set, so a missing database makes the integration tests **fail** instead of being skipped. This guarantees that a green build really ran them.
+
+Results: the **Actions** tab of the GitHub repository, and the CI badge at the top of the README.
+
+Dependabot (`.github/dependabot.yml`) opens monthly pull requests for Python, npm, GitHub Actions and Docker base image updates. CI must pass before merging them.
+
 ## Known warnings
 
 Two deprecation warnings come from dependencies (FastAPI telemetry import, Starlette test client using `httpx`). They do not affect results and will disappear when those libraries update.

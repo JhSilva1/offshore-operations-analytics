@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- GitHub Actions CI (`.github/workflows/ci.yml`): backend lint and tests with a PostgreSQL 18 service, frontend type check, tests and build, Docker image builds, Gitleaks secret scan.
+- Dependabot configuration for uv, npm, GitHub Actions and Docker.
+- `REQUIRE_DATABASE=1` makes integration tests fail instead of skip when the database is missing (used in CI).
+- CI badge in both READMEs.
 - React frontend (`frontend/`): Vite 8, React 19, TypeScript 7, Tailwind CSS 4 with the OOAD palette, TanStack Query, Lucide icons.
 - Landing page with a System status card that polls `/api/v1/health` and shows healthy, degraded and unreachable states.
 - Frontend component tests (Vitest + Testing Library).

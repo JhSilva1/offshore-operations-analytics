@@ -4,7 +4,7 @@ Last updated: 2026-12-15
 
 ## Current phase
 
-**Phase 2 - Technical foundation**, step 2.5: React frontend served by Docker Compose.
+**Phase 2 - Technical foundation**, step 2.6: GitHub Actions CI. Last step of phase 2.
 
 ## Completed
 
@@ -16,19 +16,18 @@ Last updated: 2026-12-15
 | 2026-12-15 | Step 2.2 - PostgreSQL 18 in Docker Compose | `ooad-db` healthy; `SELECT version()` returned PostgreSQL 18.7; test table survived `down`/`up`; commit `dd0caf2` |
 | 2026-12-15 | Step 2.3 - FastAPI skeleton with `/api/v1/health` | Ruff clean; `pytest` 6 passed on Windows against PostgreSQL 18.7; both containers healthy; `/health` returned ok, and 503 with the db stopped; commit `8f32bfb` |
 | 2026-12-15 | Step 2.4 - Alembic and migration `0001` (`btree_gist`, `analytics` schema) | `alembic current` showed `0001 (head)` in Docker; `pytest` 10 passed on Windows, including the migration round trip on `ooad_test`; `/health` returned 503 with the db stopped (curl); commit `f6dcc03` |
+| 2026-12-15 | Step 2.5 - React frontend, nginx `/api` proxy, CORS | All 3 containers healthy on Windows; `npm test` 3 passed; `npm run build` OK (Vite 8.4.4); `pytest` 11 passed; commit `d2792a1` |
 
 ## In progress
 
-Step 2.5 - React + Vite + Tailwind frontend, nginx proxy, CORS. Done when:
+Step 2.6 - Continuous integration. Done when:
 
-- [ ] `npm run typecheck`, `npm test` (3 tests) and `npm run build` pass in `frontend/`.
-- [ ] `uv run pytest` passes in `backend/` (11 tests, including CORS).
-- [ ] `docker compose ps` shows `ooad-db`, `ooad-backend` and `ooad-frontend` as `healthy`.
-- [ ] http://localhost:8080 shows API `online` and Database `connected`; with the db stopped it shows Database `unavailable`.
+- [ ] The first run of the **CI** workflow on GitHub has all 4 jobs green: backend, frontend, Docker images, secret scan.
+- [ ] The CI badge in the README shows "passing".
 
 ## Next steps
 
-1. Step 2.6: GitHub Actions CI running Ruff and Pytest.
+1. Phase 3 - Data engineering: data model migrations (20 tables), synthetic data generator with seed, ETL with validation and quality report.
 
 ## Pending decisions
 

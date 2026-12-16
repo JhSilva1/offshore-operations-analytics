@@ -15,6 +15,7 @@ from sqlalchemy.engine import URL
 from sqlalchemy.exc import OperationalError
 
 from app.core.config import get_settings
+from tests.integration.helpers import database_unavailable
 
 pytestmark = pytest.mark.integration
 
@@ -33,7 +34,7 @@ def test_database_url() -> URL:
             connection.execute(text(f'CREATE DATABASE "{TEST_DATABASE}"'))
     except OperationalError:
         admin_engine.dispose()
-        pytest.skip("PostgreSQL is not reachable; start it with `docker compose up -d db`")
+        database_unavailable("PostgreSQL is not reachable; start it with `docker compose up -d db`")
 
     yield dev_url.set(database=TEST_DATABASE)
 
