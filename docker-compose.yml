@@ -50,6 +50,10 @@ services:
       # whatever POSTGRES_HOST and POSTGRES_PORT say in .env (those are for running outside Docker).
       POSTGRES_HOST: db
       POSTGRES_PORT: 5432
+      # The API refuses to start without a strong key (see .env.example).
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
+      JWT_ACCESS_TOKEN_EXPIRE_MINUTES: ${JWT_ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
     ports:
       - "127.0.0.1:${BACKEND_HOST_PORT:-8000}:8000"
     depends_on:

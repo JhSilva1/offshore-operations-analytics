@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 4, step 4.1)
+
+- Sign-in: `POST /api/v1/auth/login` (web app, token in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie), `POST /api/v1/auth/token` (OAuth2 form for Swagger and API clients), `POST /api/v1/auth/logout`, `GET /api/v1/auth/me` (ADR-0009).
+- Argon2id password hashing (pwdlib), JWT access tokens (PyJWT, HS256, 60 minutes), password rules in `app/domain/auth.py`.
+- Brute-force protection: account locked for 15 minutes after 5 wrong passwords; 5 login attempts per minute per IP (slowapi, 429 with `Retry-After`).
+- Same 401 answer for every refused sign-in, with the reason recorded in `audit_logs`; `LOGIN`, `LOGIN_FAILED`, `LOGOUT` and user creation are audited.
+- `python -m app.cli create-user` and `create-demo-users` (one account per role, password from `DEMO_USERS_PASSWORD`).
+- 39 tests: sign-in rules, hashing and tokens (expired, wrong key, unsigned, wrong type), and 18 API tests against PostgreSQL.
+
+### Changed
+
+- The API refuses to start without a strong `JWT_SECRET_KEY`; `docker-compose.yml` passes it to the backend.
+- uvicorn takes the client IP from `X-Forwarded-For` set by nginx, so the rate limit counts browsers, not the proxy.
+- `JWT_ACCESS_TOKEN_EXPIRE_MINUTES` default is now 60 (decision D9).
+- CI smoke test of the backend image also imports the new libraries and hashes a password.
+
 ### Added (phase 3, step 3.4)
 
 - `docs/kpi-catalog.md`: the 8 dashboard KPIs (fleet utilization, total operating cost, budget variance, fuel consumption and fuel per operating hour, estimated CO2, MTBF, MTTR, maintenance compliance) plus overdue orders, each with question, formula, unit, notes and the value for seed 42.

@@ -39,6 +39,7 @@ The owner is learning while building and must be able to explain every line in a
 - Generated data must stay reproducible: same seed, same bytes. Simulated parameters live in `pipelines/ooad_pipelines/generators/catalog.py` and are explained in `docs/simulation-assumptions.md`; reference codes there must match migration `0003` (a test checks this).
 - The ETL fixes a value only when the result is certain; otherwise it rejects the row and logs why (`docs/etl.md`). Loads are idempotent upserts in one transaction (ADR-0008); it never deletes rows except generated cost lines it replaces.
 - A KPI has one definition: the reference query in `analytics/sql/kpi/`. Changing a formula means changing the query, `docs/kpi-catalog.md` and `test_kpi_reference.py` together. API and Power BI must return the same value as the query.
+- Authentication follows ADR-0009: never return the token to the web app in a body or store it in `localStorage`; refused sign-ins always get the same 401 message; passwords only as Argon2 hashes; tests use their own random `JWT_SECRET_KEY` (`backend/tests/conftest.py`).
 - The frontend calls only relative `/api/v1/...` URLs; never hard-code `http://localhost:8000` in frontend code.
 - UI text is in English; colors come from the `@theme` tokens in `frontend/src/index.css`.
 
@@ -72,6 +73,8 @@ uv run pytest           # tests (integration tests need the db running)
 uv run alembic upgrade head                    # apply migrations (outside Docker)
 uv run alembic revision --autogenerate --rev-id 0004 -m "..."  # next migration; ids are sequential
 uv run python -m app.db.data_dictionary         # regenerate docs/data-dictionary.md
+uv run python -m app.cli create-user --email ... --name "..." --role Viewer   # asks for the password
+uv run python -m app.cli create-demo-users      # one demo account per role (DEMO_USERS_PASSWORD)
 ```
 
 Pipelines (generator), from `pipelines/`:

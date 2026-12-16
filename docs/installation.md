@@ -34,6 +34,17 @@ notepad .env
 
 In `.env`, replace `POSTGRES_PASSWORD=change-me` with the value printed by the second command. Save the file.
 
+Then set the sign-in values (ADR-0009). Run the command again for a new value:
+
+```powershell
+uv run --no-project python -c "import secrets; print(secrets.token_urlsafe(64))"
+notepad .env
+```
+
+- `JWT_SECRET_KEY`: the value just printed. The API refuses to start while it is missing, shorter than 32 characters or `change-me`.
+- `JWT_ACCESS_TOKEN_EXPIRE_MINUTES=60`.
+- `DEMO_USERS_PASSWORD`: a password of your choice with at least 12 characters, for the demo accounts (step 6).
+
 `.env` is listed in `.gitignore` and must never be committed.
 
 If port 5432 is taken on Windows (another PostgreSQL, or a port reserved by Windows), set `POSTGRES_HOST_PORT=5433` in `.env`.
@@ -138,6 +149,24 @@ Set-Location ..
 ```
 
 The quality report goes to `data/processed/quality_report.md`. Running the ETL again changes nothing. Details: [etl.md](etl.md).
+
+### Create users
+
+From the `backend` folder, with the database running and migrations applied:
+
+```powershell
+Set-Location backend
+uv run python -m app.cli create-demo-users
+Set-Location ..
+```
+
+This creates one account per role, all with the `DEMO_USERS_PASSWORD` from `.env`:
+`demo.admin@ooad.example`, `demo.operations@ooad.example`, `demo.maintenance@ooad.example`,
+`demo.analyst@ooad.example` and `demo.viewer@ooad.example`. Running it again creates only the
+missing ones. For a personal account, use `uv run python -m app.cli create-user --email ... --name "..." --role Administrator`; it asks for the password.
+
+To try the API: open <http://localhost:8000/docs>, click **Authorize**, enter a demo e-mail as
+`username` and the password, then call `GET /api/v1/auth/me`.
 
 ### Frontend with hot reload (optional)
 

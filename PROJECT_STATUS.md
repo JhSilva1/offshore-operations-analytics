@@ -4,7 +4,7 @@ Last updated: 2026-12-16
 
 ## Current phase
 
-**Phase 3 - Data engineering**, step 3.4: KPI catalog and reference SQL queries (last step of phase 3).
+**Phase 4 - MVP**, step 4.1: sign-in (Argon2 passwords, JWT in an httpOnly cookie, lockout, rate limit, audit).
 
 ## Completed
 
@@ -22,21 +22,37 @@ Last updated: 2026-12-16
 | 2026-12-16 | Dependabot updates merged: FastAPI 0.168, `@types/node` 26, `actions/checkout` v7, `actions/setup-node` v7 | `pytest` 11 passed and `npm test` 3 passed on Windows after `git pull` |
 | 2026-12-16 | Step 3.1 - Core data model: 20 tables (migration `0002`), reference data (migration `0003`), generated data dictionary | `alembic current` showed `0003 (head)` in Docker; `pytest` 27 passed on Windows against PostgreSQL 18; commit `c7f0342`; CI #13 green |
 | 2026-12-16 | Step 3.2 - Synthetic data generator (`pipelines/`) | `pytest` 25 passed on Windows; same row counts and identical SHA-256 checksums on Windows and Linux for seed 42; commit `906fe03`; CI #14 green (5 jobs) |
-| 2026-12-16 | Step 3.3 - ETL: validation, cleaning, idempotent load, quality report, `etl_runs` log | `pytest` 49 passed on Windows (no skips); ETL on the development database read 91,424, loaded 91,105, rejected 129; second run 0 inserted and 0 updated; `etl_runs` 2 rows `succeeded`; commit `a54f23e` (CI result not yet confirmed) |
+| 2026-12-16 | Step 3.3 - ETL: validation, cleaning, idempotent load, quality report, `etl_runs` log | `pytest` 49 passed on Windows (no skips); ETL on the development database read 91,424, loaded 91,105, rejected 129; second run 0 inserted and 0 updated; `etl_runs` 2 rows `succeeded`; commit `a54f23e`; CI #15 green |
+| 2026-12-16 | Step 3.4 - KPI catalog and reference SQL queries | `pytest` 74 passed on Windows; `ooad_pipelines.kpi` on the development database returned the catalog values; commit `edefc0a`; CI #16 green |
+| 2026-12-16 | **Phase 3 done** - gate met: full simulated dataset loaded, generator and ETL tests pass, quality report generated | Steps 3.1 to 3.4 above |
+| 2026-12-16 | Phase 4 plan approved: 12 steps; decisions D8 (token in httpOnly cookie), D9 (60-minute session, no refresh token), D10 (demo users from the command line), D11 (MVP edits: vessels and maintenance orders only) | Owner approval in chat |
 
 ## In progress
 
-Step 3.4 - KPI catalog (`docs/kpi-catalog.md`) and one reference SQL query per KPI (`analytics/sql/kpi/`). Done when:
+Step 4.1 - Sign-in, see ADR-0009. Done when:
 
-- [ ] `uv run pytest` passes in `pipelines/` (74 tests, including 25 KPI tests that compare each query with a separate Python calculation).
-- [ ] `uv run python -m ooad_pipelines.kpi` on the development database returns the values in the catalog's table.
-- [ ] CI green (also for `a54f23e`, step 3.3).
-
-Phase 3 gate (ROADMAP): full simulated dataset loaded, generator and ETL tests pass, quality report generated - all met on Windows on 2026-12-16.
+- [ ] `JWT_SECRET_KEY` and `DEMO_USERS_PASSWORD` set in `.env`; backend container healthy after `docker compose up -d --build`.
+- [ ] `uv run pytest` passes in `backend/` (66 tests, including 18 sign-in API tests against PostgreSQL 18).
+- [ ] `uv run python -m app.cli create-demo-users` creates the 5 demo accounts.
+- [ ] In Swagger (`/docs`): Authorize with a demo account, then `GET /api/v1/auth/me` returns 200.
+- [ ] The sixth wrong login within a minute returns 429.
+- [ ] CI green.
 
 ## Next steps
 
-1. Phase 4 - MVP: auth and RBAC, then the dashboard endpoints that run the KPI reference queries, then the React pages.
+Phase 4 plan (approved 2026-12-16):
+
+1. 4.2 Permissions per role on every endpoint (401/403), audit of every change, least-privilege database user.
+2. 4.3 Dashboard API: the 8 KPIs from the reference queries, monthly trend, vessel comparison; test API = SQL.
+3. 4.4 Fleet API (list, detail, filters, create and edit for Administrator and Operations Manager, CSV).
+4. 4.5 Equipment API (by vessel, latest readings, simulated ranges, status).
+5. 4.6 Maintenance API (orders, filters, overdue, create and update, MTBF and MTTR per equipment).
+6. 4.7 Fuel and costs API (daily and monthly fuel, CO2, costs by category, vessel and cost center, monthly budget variance, CSV).
+7. 4.8 Frontend shell: routes, login page, sidebar, loading, empty and error states.
+8. 4.9 Executive dashboard page.
+9. 4.10 Fleet and equipment pages.
+10. 4.11 Maintenance, fuel and costs pages.
+11. 4.12 MVP acceptance checklist (clean Windows install, 80% coverage in `domain/`, Swagger examples, READMEs).
 
 ## Pending decisions
 
@@ -49,7 +65,7 @@ None.
 - On the owner's machine, Windows does not allow binding port 5432, so `.env` uses `POSTGRES_HOST_PORT=5433`.
 - The official PostgreSQL image creates `ooad_app` as a superuser. Fine for local development; a least-privilege application role is planned for phase 4 (auth and RBAC).
 - `btree_gist` must be allow-listed on Azure Database for PostgreSQL before migrations run there (phase 8).
-- Pytest shows 2 deprecation warnings that come from dependencies (FastAPI telemetry import and the Starlette test client using `httpx`). They do not affect the tests.
+- Pytest shows deprecation warnings that come from dependencies: the Starlette test client using `httpx`, and slowapi 0.1.10 calling `asyncio.iscoroutinefunction`, which Python 3.16 removes. Nothing breaks on Python 3.14; slowapi must be updated or replaced before any move to 3.16.
 
 ## Commands
 
@@ -76,4 +92,5 @@ Backend checks, from `backend/`:
 ```powershell
 uv run ruff check .
 uv run pytest
+uv run python -m app.cli create-demo-users   # one demo account per role (DEMO_USERS_PASSWORD)
 ```

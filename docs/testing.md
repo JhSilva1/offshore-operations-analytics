@@ -8,7 +8,11 @@ Last reviewed: 2026-12-16
 | --- | --- | --- |
 | `backend/tests/unit/` | Pure logic and project rules (e.g. migration history has one head) | No |
 | `backend/tests/api/` | HTTP endpoints with the database replaced by fakes | No |
-| `backend/tests/integration/` | Real database: connection, migrations up and down, schema rules (`test_schema.py`) | Yes |
+| `backend/tests/integration/` | Real database: connection, migrations up and down, schema rules (`test_schema.py`), sign-in API (`test_auth_api.py`) | Yes |
+
+Tests sign tokens with a random key of their own (`backend/tests/conftest.py`), so they never use the `JWT_SECRET_KEY` from `.env`.
+
+`test_auth_api.py` covers: the session cookie flags, cookie and bearer access to `/auth/me`, the same 401 for a wrong password and an unknown e-mail, lockout after 5 wrong passwords and its expiry after 15 minutes, 429 on the sixth attempt in a minute, inactive users and expired tokens, logout, audit rows, user creation rules and the demo accounts.
 
 Integration tests are marked `integration` and are **skipped automatically** when PostgreSQL is not reachable, so `pytest` never fails just because Docker is off.
 

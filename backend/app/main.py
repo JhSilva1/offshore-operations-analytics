@@ -6,14 +6,19 @@ Interactive API docs:                    http://localhost:8000/docs
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi.errors import RateLimitExceeded
 
 from app.core.config import get_settings
+from app.core.rate_limit import limiter, rate_limit_exceeded
+from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
 
 API_V1_PREFIX = "/api/v1"
 
 
 def create_app() -> FastAPI:
+    # Fail at start, with a clear message, instead of at the first login.
+    get_settings().require_jwt_secret()
     app = FastAPI(
         title="Offshore Operations Analytics Dashboard API",
         version="0.1.0",
@@ -31,7 +36,10 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
+    app.state.limiter = limiter
+    app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded)
     app.include_router(health_router, prefix=API_V1_PREFIX)
+    app.include_router(auth_router, prefix=API_V1_PREFIX)
     return app
 
 

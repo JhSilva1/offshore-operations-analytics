@@ -6,9 +6,9 @@ the application refuses to start instead of failing later at runtime.
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -36,11 +36,31 @@ class Settings(BaseSettings):
     # NoDecode: read the raw string instead of expecting JSON, then split it below.
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
 
+    # Authentication (phase 4). Needed by the API only: migrations and the ETL run without it.
+    jwt_secret_key: SecretStr | None = None
+    jwt_algorithm: Literal["HS256"] = "HS256"
+    jwt_access_token_expire_minutes: int = Field(default=60, ge=5, le=1440)
+    # Secure cookies are sent only over HTTPS; browsers also allow them on http://localhost.
+    auth_cookie_secure: bool = True
+    login_rate_limit: str = "5/minute"  # per client IP, on the login endpoints
+    # Shared password of the demo accounts created by `python -m app.cli create-demo-users`.
+    demo_users_password: SecretStr | None = None
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
         if isinstance(value, str):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+    def require_jwt_secret(self) -> str:
+        """The signing key, or a clear error if it is missing or weak (checked at API start)."""
+        value = self.jwt_secret_key.get_secret_value() if self.jwt_secret_key else ""
+        if len(value) < 32 or "change-me" in value:
+            raise RuntimeError(
+                "JWT_SECRET_KEY is missing or weak. Set at least 32 random characters in .env: "
+                'python -c "import secrets; print(secrets.token_urlsafe(64))"'
+            )
         return value
 
     @property

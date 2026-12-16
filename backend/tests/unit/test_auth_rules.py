@@ -1,0 +1,55 @@
+"""Pure sign-in rules: lockout and password policy."""
+
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from app.domain.auth import (
+    LOCK_DURATION,
+    MAX_FAILED_ATTEMPTS,
+    after_failed_attempt,
+    is_locked,
+    normalize_email,
+    password_problems,
+)
+
+NOW = datetime(2026, 12, 16, 12, 0, tzinfo=UTC)
+
+
+def test_failures_below_the_limit_only_count() -> None:
+    assert after_failed_attempt(0, NOW) == (1, None)
+    assert after_failed_attempt(MAX_FAILED_ATTEMPTS - 2, NOW) == (MAX_FAILED_ATTEMPTS - 1, None)
+
+
+def test_last_allowed_failure_locks_and_resets_the_counter() -> None:
+    assert after_failed_attempt(MAX_FAILED_ATTEMPTS - 1, NOW) == (0, NOW + LOCK_DURATION)
+
+
+def test_lock_lasts_until_its_end_time() -> None:
+    until = NOW + LOCK_DURATION
+    assert is_locked(until, NOW)
+    assert is_locked(until, until - timedelta(seconds=1))
+    assert not is_locked(until, until)
+    assert not is_locked(None, NOW)
+
+
+@pytest.mark.parametrize(
+    ("password", "expected"),
+    [
+        ("correct horse battery", []),
+        ("short", ["must have at least 12 characters"]),
+        ("x" * 129, ["must have at most 128 characters"]),
+        ("my-anasouza-2026", ["must not contain the e-mail name"]),
+        (" leading space ok?", ["must not start or end with a space"]),
+    ],
+)
+def test_password_rules(password: str, expected: list[str]) -> None:
+    assert password_problems(password, "anasouza@example.com") == expected
+
+
+def test_short_email_names_are_not_checked_inside_the_password() -> None:
+    assert password_problems("ana-long-password", "ana@example.com") == []
+
+
+def test_email_is_compared_without_case_and_spaces() -> None:
+    assert normalize_email("  Ana.Souza@Example.COM ") == "ana.souza@example.com"
