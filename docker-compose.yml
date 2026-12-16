@@ -38,7 +38,10 @@ services:
       start_period: 10s
 
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      additional_contexts:
+        analytics: ./analytics  # KPI reference queries, copied into the image
     container_name: ooad-backend
     restart: unless-stopped
     environment:
@@ -66,7 +69,10 @@ services:
   # One-off task, not a service: `docker compose run --rm migrate` applies the migrations with
   # the owner role. Kept apart so the API container never holds the owner's password.
   migrate:
-    build: ./backend
+    build:
+      context: ./backend
+      additional_contexts:
+        analytics: ./analytics
     profiles: ["tools"]
     command: ["alembic", "upgrade", "head"]
     environment:

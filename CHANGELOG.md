@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 4, step 4.3)
+
+- Dashboard API (permission `dashboard:read`): `GET /api/v1/dashboard/kpis` (8 cards and overdue orders), `/dashboard/monthly` (trend per calendar month) and `/dashboard/vessels` (one row per vessel), filtered by period and vessel.
+- Every number comes from the KPI reference queries in `analytics/sql/kpi`; decimals are sent as JSON strings so they equal the SQL exactly.
+- Cost values are hidden (`restricted`, `null`) for roles without `costs:read`.
+- Period rules in `app/domain/kpi.py`: default last 12 complete months, end exclusive, at most 5 years, month slices, flag for partial budget months.
+- 21 tests: period rules, each card linked to its query, API equal to the reference SQL (whole fleet and one vessel), known values of a small dataset, cost restriction per role, monthly totals, vessel rows, errors, and the dashboard running with the `ooad_api` role's rights.
+
+### Changed
+
+- The backend image now contains `analytics/sql`, through a named build context (`additional_contexts` in `docker-compose.yml`, `--build-context` in CI); the image smoke test checks the files are there.
+
 ### Added (phase 4, step 4.2)
 
 - `require_permission()` dependency: 401 when not signed in, 403 when the role lacks the permission; roles reload on every request.

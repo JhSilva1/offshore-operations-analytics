@@ -18,6 +18,21 @@ uv run python -m ooad_pipelines.kpi                                   # full yea
 uv run python -m ooad_pipelines.kpi --start 2026-03-01 --end 2026-04-01 --vessel SIM-PSV-03
 ```
 
+## API
+
+The dashboard endpoints (permission `dashboard:read`) run these same queries:
+
+| Endpoint | What it returns |
+| --- | --- |
+| `GET /api/v1/dashboard/kpis` | The 8 cards with their value and the query's other columns, plus overdue orders at the period end |
+| `GET /api/v1/dashboard/monthly` | Per calendar month: utilization, fuel, CO2 and, with `costs:read`, cost, actual and budget |
+| `GET /api/v1/dashboard/vessels` | Per vessel: utilization, fuel, fuel per hour and, with `costs:read`, cost and budget variance |
+
+Parameters: `start` (inclusive), `end` (exclusive), `vessel_code`. Without them, the period is
+the last 12 complete months. Numbers are JSON strings (`"54.5"`) so no digit is lost. Roles
+without `costs:read` (Viewer) get cost cards with `"restricted": true` and `null` values. A test
+in `backend/tests/integration/test_dashboard_api.py` checks that each card equals its query.
+
 ## Common rules
 
 - **Period:** `:period_start` inclusive, `:period_end` exclusive, both dates. All times are UTC.

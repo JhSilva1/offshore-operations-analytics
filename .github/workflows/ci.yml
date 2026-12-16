@@ -173,13 +173,13 @@ jobs:
           persist-credentials: false
 
       - name: Build backend image
-        run: docker build --tag ooad-backend:ci ./backend
+        run: docker build --build-context analytics=./analytics --tag ooad-backend:ci ./backend
 
       # Building is not enough: run Python inside the image as its normal (non-root) user
       # and import the main libraries. Catches broken virtual environments and wrong Python versions.
       - name: Smoke test backend image
         run: |
-          docker run --rm ooad-backend:ci python -c "import sys; assert sys.version_info[:2] == (3, 14), sys.version; import fastapi, sqlalchemy, psycopg, alembic, jwt, pwdlib, slowapi, multipart; from pwdlib import PasswordHash; assert PasswordHash.recommended().hash('x').startswith('\$argon2id\$'); print('backend image OK', sys.version)"
+          docker run --rm ooad-backend:ci python -c "import sys; assert sys.version_info[:2] == (3, 14), sys.version; import fastapi, sqlalchemy, psycopg, alembic, jwt, pwdlib, slowapi, multipart; from pwdlib import PasswordHash; assert PasswordHash.recommended().hash('x').startswith('\$argon2id\$'); from app.modules.dashboard.repository import KPI_SQL_DIR; assert (KPI_SQL_DIR / 'mtbf.sql').is_file(), KPI_SQL_DIR; print('backend image OK', sys.version)"
 
       - name: Build frontend image
         run: docker build --tag ooad-frontend:ci ./frontend

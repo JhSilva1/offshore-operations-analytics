@@ -23,6 +23,11 @@ COPY app ./app
 # Migrations travel with the image so `alembic upgrade head` can run inside the container.
 COPY alembic.ini ./
 COPY migrations ./migrations
+# KPI reference queries, the single definition of each KPI (docs/kpi-catalog.md). They live in
+# analytics/, outside this build context, so they come from a named build context "analytics"
+# (docker-compose.yml: additional_contexts; CI: --build-context). In the image, REPO_ROOT is "/",
+# so the app finds them at /analytics/sql/kpi, the same relative path as in the repository.
+COPY --from=analytics sql /analytics/sql
 
 # Do not run as root inside the container.
 RUN useradd --create-home --uid 1000 appuser

@@ -4,7 +4,7 @@ Last updated: 2026-12-16
 
 ## Current phase
 
-**Phase 4 - MVP**, step 4.2: permissions per endpoint, audit of changes, least-privilege database role for the API.
+**Phase 4 - MVP**, step 4.3: dashboard API (8 KPIs, monthly trend, vessel comparison) on the reference queries.
 
 ## Completed
 
@@ -27,31 +27,30 @@ Last updated: 2026-12-16
 | 2026-12-16 | **Phase 3 done** - gate met: full simulated dataset loaded, generator and ETL tests pass, quality report generated | Steps 3.1 to 3.4 above |
 | 2026-12-16 | Phase 4 plan approved: 12 steps; decisions D8 (token in httpOnly cookie), D9 (60-minute session, no refresh token), D10 (demo users from the command line), D11 (MVP edits: vessels and maintenance orders only) | Owner approval in chat |
 | 2026-12-16 | Step 4.1 - Sign-in: Argon2, JWT in httpOnly cookie, lockout, rate limit, audit (ADR-0009) | `pytest` 66 passed on Windows; 5 demo accounts created; Swagger Authorize worked; 6th wrong login in a minute got 429; commit `223d4ea`; CI green |
+| 2026-12-16 | Step 4.2 - Permissions per endpoint, user administration, audit of changes, database role `ooad_api` (ADR-0010) | `pytest` 107 passed on Windows; `0004 (head)`; API connected as `ooad_api` (`pg_stat_activity`); `DELETE` as `ooad_api` refused with "permission denied"; Swagger: admin 200 on `/users`; commit `120d578`; CI green |
 
 ## In progress
 
-Step 4.2 - Permissions and database roles, see ADR-0010. Done when:
+Step 4.3 - Dashboard API, see `docs/kpi-catalog.md` (section API). Done when:
 
-- [ ] `POSTGRES_API_PASSWORD` set in `.env`; `docker compose run --rm migrate` shows `0004 (head)`; `set-api-db-password` done; backend healthy as `ooad_api`.
-- [ ] `uv run pytest` passes in `backend/` (107 tests).
-- [ ] In Swagger, `GET /api/v1/users` returns 200 for `demo.admin` and 403 for `demo.viewer`.
-- [ ] As `ooad_api`, `DELETE FROM vessels` is refused with "permission denied".
+- [ ] `docker compose up -d --build` with the KPI queries copied into the backend image (build context `analytics`); backend healthy.
+- [ ] `uv run pytest` passes in `backend/` (128 tests, including 12 dashboard API tests).
+- [ ] In Swagger, `GET /api/v1/dashboard/kpis` with `start=2025-12-01` and `end=2026-12-01` returns the values in the catalog table; as `demo.viewer`, the two cost cards are restricted.
 - [ ] CI green.
 
 ## Next steps
 
 Phase 4 plan (approved 2026-12-16):
 
-1. 4.3 Dashboard API: the 8 KPIs from the reference queries, monthly trend, vessel comparison; test API = SQL.
-2. 4.4 Fleet API (list, detail, filters, create and edit for Administrator and Operations Manager, CSV).
-3. 4.5 Equipment API (by vessel, latest readings, simulated ranges, status).
-4. 4.6 Maintenance API (orders, filters, overdue, create and update, MTBF and MTTR per equipment).
-5. 4.7 Fuel and costs API (daily and monthly fuel, CO2, costs by category, vessel and cost center, monthly budget variance, CSV).
-6. 4.8 Frontend shell: routes, login page, sidebar, loading, empty and error states.
-7. 4.9 Executive dashboard page.
-8. 4.10 Fleet and equipment pages.
-9. 4.11 Maintenance, fuel and costs pages.
-10. 4.12 MVP acceptance checklist (clean Windows install, 80% coverage in `domain/`, Swagger examples, READMEs).
+1. 4.4 Fleet API (list, detail, filters, create and edit for Administrator and Operations Manager, CSV).
+2. 4.5 Equipment API (by vessel, latest readings, simulated ranges, status).
+3. 4.6 Maintenance API (orders, filters, overdue, create and update, MTBF and MTTR per equipment).
+4. 4.7 Fuel and costs API (daily and monthly fuel, CO2, costs by category, vessel and cost center, monthly budget variance, CSV).
+5. 4.8 Frontend shell: routes, login page, sidebar, loading, empty and error states.
+6. 4.9 Executive dashboard page.
+7. 4.10 Fleet and equipment pages.
+8. 4.11 Maintenance, fuel and costs pages.
+9. 4.12 MVP acceptance checklist (clean Windows install, 80% coverage in `domain/`, Swagger examples, READMEs).
 
 ## Pending decisions
 
