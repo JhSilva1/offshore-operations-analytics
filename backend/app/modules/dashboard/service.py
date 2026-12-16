@@ -8,6 +8,7 @@ from datetime import date
 from sqlalchemy.orm import Session
 
 from app.domain.kpi import CARDS, month_slices, whole_months
+from app.modules.auth.dependencies import has_permission
 from app.modules.auth.models import User
 from app.modules.dashboard import repository
 from app.modules.dashboard.schemas import (
@@ -26,7 +27,7 @@ class VesselNotFoundError(Exception):
 
 
 def can_see_costs(user: User) -> bool:
-    return any(permission.code == "costs:read" for permission in user.role.permissions)
+    return has_permission(user, "costs:read")
 
 
 def _params(start: date, end: date, vessel_code: str | None) -> dict:

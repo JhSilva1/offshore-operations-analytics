@@ -24,6 +24,7 @@ Answer: `{"items": [...], "total": 3, "page": 1, "page_size": 50, "pages": 1}`.
 ## Writes
 
 - Records are addressed by their code (`/vessels/SIM-PSV-01`), not by database ids.
+- Some codes are chosen by the user (vessels, starting with `SIM-`); others are assigned by the API from a database sequence (maintenance orders: `SIM-MO-A00001`), so they never clash with the codes the ETL loads.
 - `POST` returns 201 with a `Location` header; `PATCH` changes only the fields sent.
 - Unknown fields are refused (422). Codes of simulated records start with `SIM-`.
 - Nothing is deleted (decision D11): records leave by changing status (for example `inactive`).

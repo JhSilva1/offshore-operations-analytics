@@ -4,7 +4,7 @@ Last updated: 2026-12-16
 
 ## Current phase
 
-**Phase 4 - MVP**, step 4.5: equipment API (list, detail with health against simulated ranges, reading series, CSV).
+**Phase 4 - MVP**, step 4.6: maintenance API (orders, workflow, reliability, CSV).
 
 ## Completed
 
@@ -30,26 +30,27 @@ Last updated: 2026-12-16
 | 2026-12-16 | Step 4.2 - Permissions per endpoint, user administration, audit of changes, database role `ooad_api` (ADR-0010) | `pytest` 107 passed on Windows; `0004 (head)`; API connected as `ooad_api` (`pg_stat_activity`); `DELETE` as `ooad_api` refused with "permission denied"; Swagger: admin 200 on `/users`; commit `120d578`; CI green |
 | 2026-12-16 | Step 4.3 - Dashboard API on the KPI reference queries | `pytest` 128 passed on Windows; Swagger `/dashboard/kpis` for 2025-12-01 to 2026-12-01 returned the catalog values; as `demo.viewer` the two cost cards were restricted; commit `aa561dd`; CI green |
 | 2026-12-16 | Step 4.4 - Fleet API: list, detail, create, update, CSV export | Swagger: Viewer got 403 on `PATCH /vessels/SIM-PSV-03`, Operations Manager got 200; `audit_logs` showed each status change before and after; CSV export downloaded 24 vessels; commit `2c9ea8b`; CI green |
+| 2026-12-16 | Step 4.5 - Equipment API: list, detail with health, readings, CSV; database sessions in UTC | `pytest` 185 passed on Windows; Swagger checks done; commit `a684646`; CI green |
 
 ## In progress
 
-Step 4.5 - Equipment API (read-only, decision D11). Done when:
+Step 4.6 - Maintenance API. Done when:
 
-- [ ] `uv run pytest` passes in `backend/` (185 tests, including 13 equipment API tests).
-- [ ] In Swagger: `GET /api/v1/equipment?vessel_code=SIM-PSV-03` lists its 6 items; `GET /api/v1/equipment/{code}` shows ranges, latest reading with flags and health; `GET /api/v1/equipment/{code}/readings` returns the 30 days up to the latest reading.
+- [ ] `docker compose run --rm migrate` shows `0005 (head)` (sequence for application order codes).
+- [ ] `uv run pytest` passes in `backend/` (219 tests) and in `pipelines/` (77 tests).
+- [ ] In Swagger: `GET /api/v1/maintenance/orders?overdue=true` lists the overdue orders; as `demo.maintenance`, `POST /api/v1/maintenance/orders` opens `SIM-MO-A00001`, then `PATCH` moves it to `in_progress` and `completed`; `GET /api/v1/maintenance/reliability` matches the catalog MTBF and MTTR.
 - [ ] CI green.
 
 ## Next steps
 
 Phase 4 plan (approved 2026-12-16):
 
-1. 4.6 Maintenance API (orders, filters, overdue, create and update, MTBF and MTTR per equipment).
-2. 4.7 Fuel and costs API (daily and monthly fuel, CO2, costs by category, vessel and cost center, monthly budget variance, CSV).
-3. 4.8 Frontend shell: routes, login page, sidebar, loading, empty and error states.
-4. 4.9 Executive dashboard page.
-5. 4.10 Fleet and equipment pages.
-6. 4.11 Maintenance, fuel and costs pages.
-7. 4.12 MVP acceptance checklist (clean Windows install, 80% coverage in `domain/`, Swagger examples, READMEs).
+1. 4.7 Fuel and costs API (daily and monthly fuel, CO2, costs by category, vessel and cost center, monthly budget variance, CSV).
+2. 4.8 Frontend shell: routes, login page, sidebar, loading, empty and error states.
+3. 4.9 Executive dashboard page.
+4. 4.10 Fleet and equipment pages.
+5. 4.11 Maintenance, fuel and costs pages.
+6. 4.12 MVP acceptance checklist (clean Windows install, 80% coverage in `domain/`, Swagger examples, READMEs).
 
 ## Pending decisions
 
@@ -70,7 +71,7 @@ See `docs/installation.md`. Short version, from the repository root:
 
 ```powershell
 docker compose up -d --build   # start db + backend + frontend (http://localhost:8080)
-docker compose run --rm migrate   # apply migrations as the owner role (now up to 0004)
+docker compose run --rm migrate   # apply migrations as the owner role (now up to 0005)
 docker compose ps              # both must be "healthy"
 docker compose down            # stop, keeps data
 ```

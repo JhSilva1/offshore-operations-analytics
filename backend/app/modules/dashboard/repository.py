@@ -1,29 +1,13 @@
-"""Runs the KPI reference queries (analytics/sql/kpi/) and the few lookups the dashboard needs.
+"""Data access of the dashboard: the KPI reference queries (app/db/reference_queries.py) and the
+vessel lookups it needs."""
 
-The SQL files are the single definition of each KPI (docs/kpi-catalog.md). In the Docker image
-they are copied to /analytics/sql/kpi, which is REPO_ROOT/analytics/sql/kpi there too.
-"""
-
-from functools import lru_cache
-from typing import Any
-
-from sqlalchemy import TextClause, select, text
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.config import REPO_ROOT
+from app.db.reference_queries import KPI_SQL_DIR, run_kpi, run_kpi_rows
 from app.modules.fleet.models import Vessel, VesselType
 
-KPI_SQL_DIR = REPO_ROOT / "analytics" / "sql" / "kpi"
-
-
-@lru_cache
-def _query(name: str) -> TextClause:
-    """Read one reference query once per process. Names come from domain.kpi, never from input."""
-    return text((KPI_SQL_DIR / f"{name}.sql").read_text(encoding="utf-8"))
-
-
-def run_kpi(session: Session, name: str, **params: Any) -> dict[str, Any]:
-    return dict(session.execute(_query(name), params).mappings().one())
+__all__ = ["KPI_SQL_DIR", "list_vessels", "run_kpi", "run_kpi_rows", "vessel_exists"]
 
 
 def vessel_exists(session: Session, code: str) -> bool:

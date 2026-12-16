@@ -27,6 +27,7 @@ The dashboard endpoints (permission `dashboard:read`) run these same queries:
 | `GET /api/v1/dashboard/kpis` | The 8 cards with their value and the query's other columns, plus overdue orders at the period end |
 | `GET /api/v1/dashboard/monthly` | Per calendar month: utilization, fuel, CO2 and, with `costs:read`, cost, actual and budget |
 | `GET /api/v1/dashboard/vessels` | Per vessel: utilization, fuel, fuel per hour and, with `costs:read`, cost and budget variance |
+| `GET /api/v1/maintenance/reliability` | Fleet MTBF and MTTR (`mtbf.sql`, `mttr.sql`) and the per-item rows (`reliability_by_equipment.sql`); permission `maintenance:read` |
 
 Parameters: `start` (inclusive), `end` (exclusive), `vessel_code`. Without them, the period is
 the last 12 complete months. Numbers are JSON strings (`"54.5"`) so no digit is lost. Roles
@@ -54,7 +55,8 @@ in `backend/tests/integration/test_dashboard_api.py` checks that each card equal
 | 7 | [MTTR](#mttr) | h | lower | 42.2 |
 | 8 | [Maintenance compliance](#maintenance-compliance) | % | higher | 85.5 |
 
-Supporting KPI for the maintenance module: [Overdue orders](#overdue-orders) (8 at 2026-12-01).
+Supporting KPIs for the maintenance module: [Overdue orders](#overdue-orders) (8 at 2026-12-01) and
+[Reliability by equipment](#reliability-by-equipment) (MTBF and MTTR per item).
 
 The values in the table are what the queries return for seed 42 after the ETL. They change
 with the seed and with the generator's rules.
@@ -138,6 +140,15 @@ with the seed and with the generator's rules.
 - **Formula:** orders open, scheduled or in progress with `due_date` before `:as_of`.
 - **Notes:** a snapshot at one date, not a total over a period.
 - **SQL:** `analytics/sql/kpi/overdue_orders.sql`
+
+## Reliability by equipment
+
+- **Question:** which equipment fails most, and how long do its repairs take?
+- **Formula:** the MTBF and MTTR definitions above, computed per equipment item.
+- **Notes:** one row per item in scope, including items without failures (MTBF `NULL`). The
+  fleet values are the rows added up (run hours, failures, repairs), not the average of the
+  per-item MTBF. Sorted by failures, then MTTR. A test checks that the rows add up to the fleet.
+- **SQL:** `analytics/sql/kpi/reliability_by_equipment.sql`
 
 ## Not in the MVP
 

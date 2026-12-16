@@ -51,6 +51,10 @@ def get_current_user(
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
+def has_permission(user: User, permission: str) -> bool:
+    return any(item.code == permission for item in user.role.permissions)
+
+
 def require_permission(permission: str):
     """Dependency factory: the signed-in user must have `permission` (e.g. "vessels:write").
 
@@ -59,7 +63,7 @@ def require_permission(permission: str):
     """
 
     def check(user: CurrentUser) -> User:
-        if permission not in {item.code for item in user.role.permissions}:
+        if not has_permission(user, permission):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"Your role does not have the permission {permission}",

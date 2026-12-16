@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 4, step 4.6)
+
+- Maintenance API: `GET /api/v1/maintenance/orders` (newest first; filters by vessel, equipment, type, status, priority, overdue and opening dates; search), `GET /api/v1/maintenance/orders/{code}`, `POST /api/v1/maintenance/orders` and `PATCH /api/v1/maintenance/orders/{code}` (permission `maintenance:write`: Administrator and Maintenance Analyst), `GET /api/v1/maintenance/orders/export.csv`, `GET /api/v1/maintenance/reliability`.
+- Order workflow in `app/domain/maintenance.py`: open -> scheduled -> in_progress -> completed, or cancelled; completed and cancelled are final; starting records `started_at`, completing records `completed_at` and the downtime; corrective orders need a failure mode.
+- Migration `0005`: sequence for orders opened in the application (`SIM-MO-A00001` ...), so they never collide with the codes the ETL loads; `ooad_api` may use it.
+- Reference query `analytics/sql/kpi/reliability_by_equipment.sql` (MTBF and MTTR per item) and a catalog entry; a pipelines test checks that the rows add up to the fleet values.
+- Labour and parts costs are `null` for roles without `costs:read`.
+- 34 tests in the backend (16 workflow-rule tests and 18 maintenance API tests: filters, overdue, cost restriction, order codes, 403 for Viewer, Data Analyst and Operations Manager on writes, validation, workflow, reliability against the reference queries, CSV, audit, `ooad_api` role) and 3 in the pipelines.
+
+### Changed
+
+- The reference-query runner moved to `app/db/reference_queries.py`, shared by the dashboard and maintenance modules; `has_permission()` in the auth module replaces the dashboard's own check.
+- `python -m ooad_pipelines.kpi` shows the row count of per-item queries.
+
 ### Added (phase 4, step 4.5)
 
 - Equipment API (permission `equipment:read`, read-only in the MVP): `GET /api/v1/equipment` (pages, filters by vessel, type, status and criticality, search, sort), `GET /api/v1/equipment/{code}` (simulated normal ranges, latest reading with `ok`/`low`/`high` flags, `health`, open orders), `GET /api/v1/equipment/{code}/readings` (oldest first; default the 30 days up to the latest reading; up to 5,000 points with a `truncated` flag), `GET /api/v1/equipment/export.csv` (also `reports:export`, audited).

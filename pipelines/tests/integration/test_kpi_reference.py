@@ -13,7 +13,7 @@ import pandas as pd
 import psycopg
 import pytest
 
-from ooad_pipelines.kpi import KPI_SQL, run_all, run_query
+from ooad_pipelines.kpi import KPI_SQL, run_all, run_query, run_rows
 
 pytestmark = pytest.mark.integration
 
@@ -241,6 +241,29 @@ def test_command_runs_every_query_read_only(etl_settings) -> None:
     results = run_all(etl_settings, params)
     assert set(results) == {path.stem for path in KPI_SQL.glob("*.sql")}
     assert results["mtbf"]["failures"] == 45
+    assert results["reliability_by_equipment"]["rows"] == 150
+
+
+@pytest.mark.parametrize(("start", "end", "vessel"), SCENARIOS)
+def test_reliability_by_equipment_adds_up_to_the_fleet(etl_settings, frames, start, end, vessel):
+    params = {"period_start": start, "period_end": end, "vessel_code": vessel}
+    with psycopg.connect(**etl_settings.connect_kwargs()) as connection:
+        rows = run_rows(connection, KPI_SQL / "reliability_by_equipment.sql", params)
+    mtbf = run_kpi(etl_settings, "mtbf", **params)
+    mttr = run_kpi(etl_settings, "mttr", **params)
+    owner = _equipment_vessel(frames)
+    expected_items = sum(1 for code in owner if owner[code] in _vessel_codes(frames, vessel))
+    assert len(rows) == expected_items  # every item, also those without failures
+    assert sum(row["run_hours"] for row in rows) == mtbf["run_hours"]
+    assert sum(row["failures"] for row in rows) == mtbf["failures"]
+    assert sum(row["repairs"] for row in rows) == mttr["repairs"]
+    failures = [row["failures"] for row in rows]
+    assert failures == sorted(failures, reverse=True)  # most failures first
+    for row in rows:
+        if row["failures"]:
+            assert row["mtbf_h"] == _round(row["run_hours"] / row["failures"], "0.1")
+        else:
+            assert row["mtbf_h"] is None
 
 
 def test_every_reference_query_is_tested() -> None:
@@ -248,5 +271,6 @@ def test_every_reference_query_is_tested() -> None:
     tested = {
         "fleet_utilization", "total_operating_cost", "budget_variance", "fuel_consumption",
         "co2_emissions", "mtbf", "mttr", "maintenance_compliance", "overdue_orders",
+        "reliability_by_equipment",
     }  # fmt: skip
     assert names == tested

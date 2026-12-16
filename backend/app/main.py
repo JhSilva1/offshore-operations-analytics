@@ -16,6 +16,7 @@ from app.modules.dashboard.router import router as dashboard_router
 from app.modules.equipment.router import router as equipment_router
 from app.modules.fleet.router import router as fleet_router
 from app.modules.health.router import router as health_router
+from app.modules.maintenance.router import router as maintenance_router
 
 API_V1_PREFIX = "/api/v1"
 # Every router of the API, in one list: the app includes them all, and a test checks that each
@@ -27,6 +28,7 @@ ROUTERS = [
     dashboard_router,
     fleet_router,
     equipment_router,
+    maintenance_router,
 ]
 
 

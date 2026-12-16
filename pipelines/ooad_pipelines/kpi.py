@@ -19,6 +19,7 @@ from ooad_pipelines.settings import REPO_ROOT, DatabaseSettings
 
 KPI_SQL = REPO_ROOT / "analytics" / "sql" / "kpi"
 NAMED = re.compile(r"(?<!:):(\w+)")  # :name, but not the cast operator ::type
+MULTI_ROW = {"reliability_by_equipment"}  # one row per equipment item
 
 
 def to_psycopg(text: str) -> str:
@@ -33,12 +34,24 @@ def run_query(connection: psycopg.Connection, path: Path, params: dict) -> dict:
     return dict(zip([column.name for column in cursor.description], row, strict=True))
 
 
+def run_rows(connection: psycopg.Connection, path: Path, params: dict) -> list[dict]:
+    cursor = connection.execute(to_psycopg(path.read_text(encoding="utf-8")), params)
+    names = [column.name for column in cursor.description]
+    return [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
+
+
 def run_all(settings: DatabaseSettings, params: dict) -> dict[str, dict]:
+    """One-row queries as they are; for per-item queries, the row count and the first row."""
+    results = {}
     with psycopg.connect(**settings.connect_kwargs()) as connection:
         connection.read_only = True
-        return {
-            path.stem: run_query(connection, path, params) for path in sorted(KPI_SQL.glob("*.sql"))
-        }
+        for path in sorted(KPI_SQL.glob("*.sql")):
+            if path.stem in MULTI_ROW:
+                rows = run_rows(connection, path, params)
+                results[path.stem] = {"rows": len(rows), "first": rows[0] if rows else None}
+            else:
+                results[path.stem] = run_query(connection, path, params)
+    return results
 
 
 def main(argv: list[str] | None = None) -> int:
