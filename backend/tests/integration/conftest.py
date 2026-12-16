@@ -9,7 +9,7 @@ from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
 
 from app.core.rate_limit import limiter
-from app.db.session import get_db
+from app.db.session import CONNECT_ARGS, get_db
 from app.main import create_app
 from tests.integration.helpers import (
     alembic_config,
@@ -25,7 +25,7 @@ def migrated_engine() -> Iterator[Engine]:
     """A throwaway database migrated to the latest revision, shared by the whole session."""
     url = create_throwaway_database(SCHEMA_TEST_DATABASE)
     command.upgrade(alembic_config(url), "head")
-    engine = create_engine(url)
+    engine = create_engine(url, connect_args=CONNECT_ARGS)  # same session settings as the app
     yield engine
     engine.dispose()
     drop_throwaway_database(SCHEMA_TEST_DATABASE)

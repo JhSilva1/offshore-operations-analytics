@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 4, step 4.5)
+
+- Equipment API (permission `equipment:read`, read-only in the MVP): `GET /api/v1/equipment` (pages, filters by vessel, type, status and criticality, search, sort), `GET /api/v1/equipment/{code}` (simulated normal ranges, latest reading with `ok`/`low`/`high` flags, `health`, open orders), `GET /api/v1/equipment/{code}/readings` (oldest first; default the 30 days up to the latest reading; up to 5,000 points with a `truncated` flag), `GET /api/v1/equipment/export.csv` (also `reports:export`, audited).
+- The generator's answer key `injected_anomaly` is never sent by the API; it is kept for measuring the anomaly detection of phase 6.
+- `app/core/csv_export.py`, shared by the fleet and equipment exports.
+- 18 tests: reading flags against ranges, and 13 equipment API tests (filters, health, default window, limits, invalid windows, 404, CSV and audit, 401, and the module with the `ooad_api` role's rights).
+
+### Fixed
+
+- Database sessions now always use UTC (`-c timezone=UTC`), so timestamps leave the API as `...Z` even if the server's `TimeZone` is not UTC.
+
 ### Added (phase 4, step 4.4)
 
 - Fleet API: `GET /api/v1/vessels` (pages, filters by type and status, text search, sort), `GET /api/v1/vessels/{code}` (with equipment count, open orders and current mission), `POST /api/v1/vessels` and `PATCH /api/v1/vessels/{code}` (permission `vessels:write`: Administrator and Operations Manager), `GET /api/v1/vessels/export.csv` (also `reports:export`).

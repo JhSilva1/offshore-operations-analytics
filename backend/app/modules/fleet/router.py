@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
+from app.core.csv_export import csv_response
 from app.core.pagination import Page, Paging
 from app.db.session import get_db
 from app.domain.listing import SortError, parse_sort
@@ -97,11 +98,7 @@ def export_vessels(
     """The filtered list as a CSV file (simulated data). The download is audited."""
     filters = _filters(vessel_type, status_, search, sort)
     content, _rows = service.export_csv(db, actor, filters, client_info(request))
-    return Response(
-        content=content,
-        media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": 'attachment; filename="vessels.csv"'},
-    )
+    return csv_response(content, "vessels.csv")
 
 
 @router.get(

@@ -44,7 +44,8 @@ Answer: `{"items": [...], "total": 3, "page": 1, "page_size": 50, "pages": 1}`.
 ## Numbers and dates
 
 - Decimals are JSON strings (`"4200.00"`), so no digit is lost; money is never a float.
-- Timestamps are ISO 8601 in UTC; dates are `YYYY-MM-DD`; period ends are exclusive.
+- Timestamps are ISO 8601 in UTC (`2026-11-29T10:00:00Z`): every database session runs with `timezone=UTC`. Dates are `YYYY-MM-DD`; period ends are exclusive.
+- Timestamps sent to the API need a time zone (`Z` or `-03:00`); without one they are refused.
 
 ## CSV export
 

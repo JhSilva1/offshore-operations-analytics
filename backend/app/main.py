@@ -13,13 +13,21 @@ from app.core.rate_limit import limiter, rate_limit_exceeded
 from app.modules.auth.router import router as auth_router
 from app.modules.auth.user_router import router as user_router
 from app.modules.dashboard.router import router as dashboard_router
+from app.modules.equipment.router import router as equipment_router
 from app.modules.fleet.router import router as fleet_router
 from app.modules.health.router import router as health_router
 
 API_V1_PREFIX = "/api/v1"
 # Every router of the API, in one list: the app includes them all, and a test checks that each
 # endpoint is public on purpose or requires a permission (tests/api/test_route_permissions.py).
-ROUTERS = [health_router, auth_router, user_router, dashboard_router, fleet_router]
+ROUTERS = [
+    health_router,
+    auth_router,
+    user_router,
+    dashboard_router,
+    fleet_router,
+    equipment_router,
+]
 
 
 def create_app() -> FastAPI:

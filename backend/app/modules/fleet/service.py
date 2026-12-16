@@ -1,15 +1,13 @@
 """Fleet use cases: list, detail, create, update and export vessels. Every change is audited."""
 
-import csv
-import io
 from typing import Any
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.csv_export import EXPORT_LIMIT, to_csv
 from app.domain.audit import changed_fields
 from app.domain.fleet import is_active_for
-from app.domain.listing import csv_safe
 from app.modules.audit import service as audit
 from app.modules.auth.models import User
 from app.modules.auth.service import ClientInfo
@@ -27,7 +25,6 @@ EXPORT_COLUMNS = (
     "code", "name", "vessel_type", "status", "is_active", "deadweight_t", "deck_area_m2",
     "fuel_capacity_m3", "crew_capacity", "build_year", "home_port",
 )  # fmt: skip
-EXPORT_LIMIT = 10_000
 
 
 class VesselNotFoundError(Exception):
@@ -175,12 +172,7 @@ def export_csv(
 ) -> tuple[str, int]:
     """The filtered list as CSV text (at most EXPORT_LIMIT rows), and the row count. Audited."""
     vessels, _ = repository.list_vessels(session, offset=0, limit=EXPORT_LIMIT, **filters)
-    buffer = io.StringIO()
-    writer = csv.writer(buffer, lineterminator="\n")
-    writer.writerow(EXPORT_COLUMNS)
-    for vessel in vessels:
-        row = to_out(vessel).model_dump()
-        writer.writerow([csv_safe(row[column]) for column in EXPORT_COLUMNS])
+    content = to_csv(EXPORT_COLUMNS, (to_out(vessel).model_dump() for vessel in vessels))
     audit.record(
         session,
         "EXPORT",
@@ -194,4 +186,4 @@ def export_csv(
         },
     )
     session.commit()
-    return buffer.getvalue(), len(vessels)
+    return content, len(vessels)

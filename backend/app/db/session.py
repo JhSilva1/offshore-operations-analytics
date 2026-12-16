@@ -12,6 +12,13 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import get_settings
 
+# Every connection works in UTC, whatever the server's TimeZone setting: timestamps leave the
+# API as ...Z and dates are cut at UTC midnight, the same as in the KPI reference queries.
+CONNECT_ARGS = {
+    "connect_timeout": 3,  # fail fast instead of hanging a request
+    "options": "-c timezone=UTC",
+}
+
 
 @lru_cache
 def get_engine() -> Engine:
@@ -19,7 +26,7 @@ def get_engine() -> Engine:
     return create_engine(
         settings.database_url,
         pool_pre_ping=True,  # test each pooled connection before use; survives DB restarts
-        connect_args={"connect_timeout": 3},  # fail fast instead of hanging a request
+        connect_args=CONNECT_ARGS,
     )
 
 
