@@ -1,6 +1,6 @@
 # Backend image: Python 3.14 + dependencies installed by uv from the lockfile.
 
-FROM python:3.14-slim
+FROM python:3.15-slim
 
 # Official way to get uv inside an image: copy the binary from its image.
 COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /uvx /bin/
