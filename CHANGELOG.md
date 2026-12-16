@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (documentation)
+
+- The working rules, constraints and commands for contributors are now `docs/development-guide.md`.
+
 ### Added (phase 4, step 4.8)
 
 - Frontend shell with React Router: sign-in page (cookie session, demo account list, messages for a wrong password with the lockout rule, too many attempts and API down), protected routes that return to the page asked for, sidebar and small-screen menu showing only the modules the role may open, user name and role with Sign out, "No access" and "Page not found" pages, skip link.
@@ -30,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- `docs/installation.md` and `CLAUDE.md`: migrations run with `docker compose run --rm --build migrate`, because `docker compose up -d --build` does not rebuild the one-off `migrate` image.
+- `docs/installation.md` and the development guide: migrations run with `docker compose run --rm --build migrate`, because `docker compose up -d --build` does not rebuild the one-off `migrate` image.
 - The dashboard schemas take `NOTICE` and `Period` from `app/core/period.py`.
 
 ### Added (phase 4, step 4.6)
@@ -186,7 +190,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `POSTGRES_HOST_PORT` in `.env.example`.
 - `docs/installation.md` for Windows, including virtualization troubleshooting.
 - Repository skeleton following the approved layout.
-- Project context files: `CLAUDE.md`, `PROJECT_CONTEXT.md`, `PROJECT_STATUS.md`, `ROADMAP.md`.
+- Project context files: `PROJECT_CONTEXT.md`, `PROJECT_STATUS.md`, `ROADMAP.md` and a development guide (now `docs/development-guide.md`).
 - English and Portuguese READMEs with the simulated-data disclaimer.
 - Architecture document and ADRs 0001 to 0005.
 - `.gitignore`, `.gitattributes` (LF line endings), `.editorconfig` and `.env.example`.

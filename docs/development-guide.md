@@ -1,30 +1,27 @@
-# CLAUDE.md
+# Development guide
 
-Instructions for any AI assistant working in this repository.
-Read `PROJECT_CONTEXT.md` and `PROJECT_STATUS.md` before proposing changes.
+How to work in this repository: process rules, constraints that every change must respect,
+where things are and the everyday commands. Read `PROJECT_CONTEXT.md` and `PROJECT_STATUS.md`
+before proposing a change.
 
 ## Project in one line
 
 Offshore Operations Analytics Dashboard (OOAD): a solo portfolio project with 100% simulated data.
-The owner is learning while building and must be able to explain every line in a job interview.
 
 ## Working rules
 
-1. Never generate the whole system at once. Work in small, verifiable steps.
-2. State the goal of each step and list the files it creates or changes.
-3. Give complete code when a file is new or mostly changed.
-4. Commands must work on Windows PowerShell. Say where to run each one.
-5. Never invent test results, libraries, APIs or features.
-6. Read a file before overwriting it. Preserve what already works.
-7. No fake implementations presented as finished. Label mocks and temporary code explicitly.
-8. Ask before destructive operations (dropping data, deleting files, rewriting history).
-9. Ask before using any paid service (cloud resources, paid LLM APIs).
-10. Keep code and documentation in sync in the same commit.
-11. Explain the technical concepts behind each step.
-12. Use Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`).
-13. Record relevant architectural decisions in `docs/decisions/` (ADR format).
-14. State limitations, risks and pending work at the end of each step.
-15. Never claim a feature works without command output or reproducible test steps.
+1. Work in small, verifiable steps; never change the whole system at once.
+2. Each step states its goal and lists the files it creates or changes.
+3. Commands must work on Windows PowerShell, with the folder to run them from.
+4. Read a file before overwriting it. Preserve what already works.
+5. No fake implementations presented as finished. Label mocks and temporary code explicitly.
+6. Destructive operations (dropping data, deleting files, rewriting history) need the owner's approval first.
+7. Paid services (cloud resources, paid LLM APIs) need the owner's approval first.
+8. Keep code and documentation in sync in the same commit.
+9. Use Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`).
+10. Record relevant architectural decisions in `docs/decisions/` (ADR format).
+11. State limitations, risks and pending work at the end of each step (`PROJECT_STATUS.md`).
+12. Never claim a feature works without command output or reproducible test steps.
 
 ## Hard constraints
 
@@ -76,7 +73,7 @@ uv run ruff check .     # lint
 uv run ruff format .    # format
 uv run pytest           # tests (integration tests need the db running)
 uv run alembic upgrade head                    # apply migrations (outside Docker)
-uv run alembic revision --autogenerate --rev-id 0004 -m "..."  # next migration; ids are sequential
+uv run alembic revision --autogenerate --rev-id 0006 -m "..."  # next migration; ids are sequential
 uv run python -m app.db.data_dictionary         # regenerate docs/data-dictionary.md
 uv run python -m app.cli create-user --email ... --name "..." --role Viewer   # asks for the password
 uv run python -m app.cli create-demo-users      # one demo account per role (DEMO_USERS_PASSWORD)

@@ -40,7 +40,7 @@ As versões exatas são travadas em lockfiles quando cada parte é criada.
 
 Um monólito modular. O backend é organizado por módulo funcional (`fleet`, `equipment`, `maintenance`, `fuel`, `costs`, `dashboard`, `auth`), e cada módulo tem suas camadas de router, serviço e repositório. O PostgreSQL é a fonte única dos cálculos de KPI: a API e o Power BI leem as mesmas views analíticas, então um KPI mostra o mesmo valor em todo lugar. A camada de IA (fase 6) nunca acessa o banco diretamente; ela só interpreta resultados devolvidos por ferramentas predefinidas e somente leitura.
 
-Veja [docs/architecture.md](docs/architecture.md) e os [registros de decisão arquitetural](docs/decisions/).
+Veja [docs/architecture.md](docs/architecture.md) e os [registros de decisão arquitetural](docs/decisions/). Regras e comandos para trabalhar no código: [docs/development-guide.md](docs/development-guide.md) (em inglês).
 
 ## Estrutura do repositório
 

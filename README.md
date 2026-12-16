@@ -40,7 +40,7 @@ Exact versions are pinned in lockfiles when each part is created.
 
 A modular monolith. The backend is organized by functional module (`fleet`, `equipment`, `maintenance`, `fuel`, `costs`, `dashboard`, `auth`), and each module has its own router, service and repository layers. PostgreSQL is the single source of truth for KPI calculations: the API and Power BI read the same analytical views, so a KPI shows the same value everywhere. The AI layer (phase 6) never touches the database directly; it only interprets results returned by predefined, read-only tools.
 
-See [docs/architecture.md](docs/architecture.md) and the [architecture decision records](docs/decisions/).
+See [docs/architecture.md](docs/architecture.md) and the [architecture decision records](docs/decisions/). Rules and commands for working on the code: [docs/development-guide.md](docs/development-guide.md).
 
 ## Repository layout
 
