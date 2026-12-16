@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Backend image pinned back to `python:3.14-slim`. With 3.15, uv downloaded a separate Python 3.14 into root's home during the build, which the non-root `appuser` could not access, so the container never became healthy.
+
+### Changed
+
+- CI Docker job runs smoke tests inside the built images (Python version and imports as the non-root user; frontend build files present).
+- Dependabot ignores Python minor/major and Node major image upgrades; runtime upgrades are manual decisions.
+- Dependencies updated by Dependabot: FastAPI 0.168, `@types/node` 26, `actions/checkout` v7, `actions/setup-node` v7.
+
 ### Added
 
 - GitHub Actions CI (`.github/workflows/ci.yml`): backend lint and tests with a PostgreSQL 18 service, frontend type check, tests and build, Docker image builds, Gitleaks secret scan.

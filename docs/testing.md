@@ -53,7 +53,7 @@ The development database `ooad` is only read by the tests, never changed.
 | --- | --- |
 | Backend - lint and tests | Ruff lint and format check; Pytest with coverage against a PostgreSQL 18 service container |
 | Frontend - types, tests and build | `npm ci`, TypeScript check, Vitest, Vite production build |
-| Docker images build | Builds the backend and frontend images from their Dockerfiles |
+| Docker images build | Builds the backend and frontend images, then runs a smoke test inside each one (backend: Python 3.14 and main imports as the non-root user; frontend: built files present) |
 | Secret scan (Gitleaks) | Scans the full Git history for committed secrets |
 
 In CI the variable `REQUIRE_DATABASE=1` is set, so a missing database makes the integration tests **fail** instead of being skipped. This guarantees that a green build really ran them.

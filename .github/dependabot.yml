@@ -31,3 +31,10 @@ updates:
       - /frontend
     schedule:
       interval: monthly
+    # Language runtime upgrades are deliberate decisions (pyproject.toml, uv.lock,
+    # .python-version, CI and the developer machine change together), not automatic bumps.
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]

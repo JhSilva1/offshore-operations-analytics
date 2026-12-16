@@ -4,7 +4,7 @@ Last updated: 2026-12-15
 
 ## Current phase
 
-**Phase 2 - Technical foundation**, step 2.6: GitHub Actions CI. Last step of phase 2.
+**Phase 2 - Technical foundation: complete.** Next: phase 3 - data engineering.
 
 ## Completed
 
@@ -17,13 +17,15 @@ Last updated: 2026-12-15
 | 2026-12-15 | Step 2.3 - FastAPI skeleton with `/api/v1/health` | Ruff clean; `pytest` 6 passed on Windows against PostgreSQL 18.7; both containers healthy; `/health` returned ok, and 503 with the db stopped; commit `8f32bfb` |
 | 2026-12-15 | Step 2.4 - Alembic and migration `0001` (`btree_gist`, `analytics` schema) | `alembic current` showed `0001 (head)` in Docker; `pytest` 10 passed on Windows, including the migration round trip on `ooad_test`; `/health` returned 503 with the db stopped (curl); commit `f6dcc03` |
 | 2026-12-15 | Step 2.5 - React frontend, nginx `/api` proxy, CORS | All 3 containers healthy on Windows; `npm test` 3 passed; `npm run build` OK (Vite 8.4.4); `pytest` 11 passed; commit `d2792a1` |
+| 2026-12-15 | Step 2.6 - GitHub Actions CI and Dependabot | CI #1 on `266c574`: 4 jobs green (backend 29s, frontend 22s, Docker 25s, Gitleaks 12s) |
+| 2026-12-16 | Dependabot updates merged: FastAPI 0.168, `@types/node` 26, `actions/checkout` v7, `actions/setup-node` v7 | `pytest` 11 passed and `npm test` 3 passed on Windows after `git pull` |
 
 ## In progress
 
-Step 2.6 - Continuous integration. Done when:
+Fix after merging the Dependabot PR that changed the backend image to `python:3.15-slim`: the backend container became unhealthy. Done when:
 
-- [ ] The first run of the **CI** workflow on GitHub has all 4 jobs green: backend, frontend, Docker images, secret scan.
-- [ ] The CI badge in the README shows "passing".
+- [ ] `backend/Dockerfile` is back on `python:3.14-slim` and `docker compose ps` shows all 3 containers healthy.
+- [ ] CI is green, including the new image smoke tests.
 
 ## Next steps
 
@@ -34,6 +36,8 @@ Step 2.6 - Continuous integration. Done when:
 None.
 
 ## Known issues
+
+- Lesson learned (2026-12-16): a green CI that only *builds* images did not catch a broken runtime. The Docker job now also runs a smoke test inside each image, and Dependabot no longer proposes Python minor or Node major upgrades.
 
 - On the owner's machine, Windows does not allow binding port 5432, so `.env` uses `POSTGRES_HOST_PORT=5433`.
 - The official PostgreSQL image creates `ooad_app` as a superuser. Fine for local development; a least-privilege application role is planned for phase 4 (auth and RBAC).
