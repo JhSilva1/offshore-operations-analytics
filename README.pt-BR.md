@@ -55,7 +55,7 @@ scripts/          Scripts auxiliares em PowerShell
 
 ## Como executar
 
-As instruções de instalação chegam na fase 2, junto com o `docker-compose.yml`. Pré-requisitos: Docker Desktop com WSL 2, Git, uv e Node.js 26 LTS.
+Por enquanto só o banco de dados roda. Veja [docs/installation.md](docs/installation.md) (em inglês). Pré-requisitos: Docker Desktop com WSL 2, Git, uv e Node.js 26 LTS.
 
 ## Licença
 

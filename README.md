@@ -55,7 +55,7 @@ scripts/          PowerShell helper scripts
 
 ## Getting started
 
-Installation instructions will be added in phase 2, together with `docker-compose.yml`. Prerequisites: Docker Desktop with WSL 2, Git, uv and Node.js 26 LTS.
+Currently only the database runs. See [docs/installation.md](docs/installation.md). Prerequisites: Docker Desktop with WSL 2, Git, uv and Node.js 26 LTS.
 
 ## License
 

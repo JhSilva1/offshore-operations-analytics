@@ -44,4 +44,10 @@ The owner is learning while building and must be able to explain every line in a
 
 ## Commands
 
-No runnable code yet. Commands are added here as each phase is delivered.
+Run from the repository root in PowerShell. Full guide: `docs/installation.md`.
+
+```powershell
+docker compose up -d      # start PostgreSQL
+docker compose ps         # db must be "healthy"
+docker compose down       # stop, keeps data (never add -v without asking)
+```

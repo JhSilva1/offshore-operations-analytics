@@ -1,0 +1,40 @@
+# Offshore Operations Analytics Dashboard - local environment
+#
+# Usage (PowerShell, from the repository root):
+#   docker compose up -d      start the services in the background
+#   docker compose ps         check status (db must show "healthy")
+#   docker compose down       stop and remove containers (data is kept)
+#
+# Values come from the .env file in this folder. Copy .env.example to .env first.
+
+name: ooad
+
+services:
+  db:
+    # Debian-based image (not alpine) so text sorting and collation match
+    # what a managed PostgreSQL server uses.
+    image: postgres:18
+    container_name: ooad-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      # Published on 127.0.0.1 only: reachable from this computer, not from the network.
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      # Since PostgreSQL 18 the official image keeps its data under
+      # /var/lib/postgresql/<major>/docker, so the volume is mounted one level up.
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  db_data:

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `docker-compose.yml` with PostgreSQL 18, a named volume, a health check and a port bound to `127.0.0.1`.
+- `POSTGRES_HOST_PORT` in `.env.example`.
+- `docs/installation.md` for Windows, including virtualization troubleshooting.
 - Repository skeleton following the approved layout.
 - Project context files: `CLAUDE.md`, `PROJECT_CONTEXT.md`, `PROJECT_STATUS.md`, `ROADMAP.md`.
 - English and Portuguese READMEs with the simulated-data disclaimer.
