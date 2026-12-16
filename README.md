@@ -15,8 +15,8 @@ OOAD is a web platform for monitoring and analyzing simulated offshore support o
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1 | Planning: requirements, architecture, data model | Done |
-| 2 | Technical foundation: Docker, PostgreSQL, FastAPI, React, migrations, CI | In progress |
-| 3 | Data engineering: synthetic data generator and ETL | Planned |
+| 2 | Technical foundation: Docker, PostgreSQL, FastAPI, React, migrations, CI | Done |
+| 3 | Data engineering: synthetic data generator and ETL | In progress |
 | 4 | MVP: dashboard, fleet, equipment, maintenance, fuel, costs | Planned |
 | 5 | Business intelligence: analytical views and Power BI | Planned |
 | 6 | AI: anomaly detection and assistant | Planned (optional) |

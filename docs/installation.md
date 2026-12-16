@@ -113,6 +113,20 @@ Set-Location ..
 
 Details: [testing.md](testing.md).
 
+### Generate the simulated data
+
+From the `pipelines` folder (no database needed):
+
+```powershell
+Set-Location pipelines
+uv sync
+uv run pytest
+uv run python -m ooad_pipelines.generate --seed 42
+Set-Location ..
+```
+
+The CSV files, `injected_issues.csv` and `manifest.json` go to `data/raw/`, which git ignores. Running it again with the same seed overwrites them with identical files. What the data contains: [simulation-assumptions.md](simulation-assumptions.md).
+
 ### Frontend with hot reload (optional)
 
 For fast UI work, run the Vite dev server on your machine instead of the container. It forwards `/api` to the backend on port 8000:

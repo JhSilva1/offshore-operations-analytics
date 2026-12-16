@@ -4,7 +4,7 @@ Last updated: 2026-12-16
 
 ## Current phase
 
-**Phase 3 - Data engineering**, step 3.1: core data model (migrations 0002 and 0003).
+**Phase 3 - Data engineering**, step 3.2: synthetic data generator.
 
 ## Completed
 
@@ -20,20 +20,20 @@ Last updated: 2026-12-16
 | 2026-12-15 | Step 2.6 - GitHub Actions CI and Dependabot | CI #1 on `266c574`: 4 jobs green (backend 29s, frontend 22s, Docker 25s, Gitleaks 12s) |
 | 2026-12-16 | Fix: backend image back to Python 3.14; image smoke tests in CI; Dependabot ignores runtime upgrades | All 3 containers healthy; CI #12 green on `6d21529` |
 | 2026-12-16 | Dependabot updates merged: FastAPI 0.168, `@types/node` 26, `actions/checkout` v7, `actions/setup-node` v7 | `pytest` 11 passed and `npm test` 3 passed on Windows after `git pull` |
+| 2026-12-16 | Step 3.1 - Core data model: 20 tables (migration `0002`), reference data (migration `0003`), generated data dictionary | `alembic current` showed `0003 (head)` in Docker; `pytest` 27 passed on Windows against PostgreSQL 18; commit `c7f0342` |
 
 ## In progress
 
-Step 3.1 - Core data model: 20 tables (migration `0002`), reference data (migration `0003`), generated data dictionary. Done when:
+Step 3.2 - Synthetic data generator (`pipelines/`), see `docs/simulation-assumptions.md`. Done when:
 
-- [ ] `docker compose exec backend alembic upgrade head` shows `0003 (head)` in `alembic current`.
-- [ ] `uv run pytest` passes in `backend/` (27 tests), including `test_schema.py` against PostgreSQL 18.
-- [ ] CI green.
+- [ ] `uv run pytest` passes in `pipelines/` (25 tests).
+- [ ] `uv run python -m ooad_pipelines.generate --seed 42` writes 8 CSV files, `injected_issues.csv` and `manifest.json` to `data/raw/`.
+- [ ] CI green, including the new Pipelines job. CI for step 3.1 (`c7f0342`) also still to be confirmed.
 
 ## Next steps
 
-1. Step 3.2: synthetic data generator with configurable seed (vessels, equipment, missions, fuel, maintenance, readings, costs, budgets) writing CSV files to `data/raw/`.
-2. Step 3.3: ETL - validation, duplicates, missing values, idempotent load into PostgreSQL, `etl_runs` log, quality report.
-3. Step 3.4: simulation assumptions document and KPI groundwork.
+1. Step 3.3: ETL - validation, duplicates, missing values, idempotent load into PostgreSQL, `etl_runs` log, quality report.
+2. Step 3.4: KPI definitions and groundwork, building on `docs/simulation-assumptions.md`.
 
 ## Pending decisions
 
@@ -43,6 +43,7 @@ None.
 
 - Lesson learned (2026-12-16): a green CI that only *builds* images did not catch a broken runtime. The Docker job now also runs a smoke test inside each image, and Dependabot no longer proposes Python minor or Node major upgrades.
 
+- The generator writes byte-identical files for the same seed on Linux (tests and CI). It has not yet been compared on Windows: row counts there should match `docs/simulation-assumptions.md`.
 - On the owner's machine, Windows does not allow binding port 5432, so `.env` uses `POSTGRES_HOST_PORT=5433`.
 - The official PostgreSQL image creates `ooad_app` as a superuser. Fine for local development; a least-privilege application role is planned for phase 4 (auth and RBAC).
 - `btree_gist` must be allow-listed on Azure Database for PostgreSQL before migrations run there (phase 8).
@@ -57,6 +58,13 @@ docker compose up -d --build   # start db + backend + frontend (http://localhost
 docker compose exec backend alembic upgrade head   # apply migrations (now up to 0003)
 docker compose ps              # both must be "healthy"
 docker compose down            # stop, keeps data
+```
+
+Generator, from `pipelines/`:
+
+```powershell
+uv run pytest
+uv run python -m ooad_pipelines.generate --seed 42   # CSV files in data/raw/
 ```
 
 Backend checks, from `backend/`:

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 3, step 3.2)
+
+- Synthetic data generator (`pipelines/`, run with `uv run python -m ooad_pipelines.generate --seed 42`): one simulated year for 24 fictitious vessels, written as 8 CSV files plus `manifest.json` to `data/raw/`. Vessels, equipment, missions, fuel records, sensor readings, maintenance orders, cost ledger and monthly budgets all come from one daily plan per vessel, so they agree with each other.
+- Planted facts for later analysis (dry docks, a laid-up vessel, a vessel with 18% higher fuel use, 45 failures and 25 early warnings with drifting readings) and 430 planted data problems listed in `injected_issues.csv` for the ETL to handle (`--clean` turns them off).
+- 25 generator tests: byte-identical output for the same seed, codes match migration `0003`, cross-table consistency and database rules, planted problems at the listed rows.
+- `docs/simulation-assumptions.md`: what is simulated, the rules and their limits.
+- CI job "Pipelines - lint and generator tests"; Dependabot also watches `pipelines/`.
+
 ### Added (phase 3, step 3.1)
 
 - ORM models for the 20 tables, one `models.py` per module (`auth`, `fleet`, `equipment`, `maintenance`, `fuel`, `costs`, `missions`, `alerts`, `audit`, `etl`).

@@ -36,6 +36,7 @@ The owner is learning while building and must be able to explain every line in a
 - Money is `NUMERIC(14,2)`, never float. Units go in column names (`fuel_consumed_m3`).
 - Every new table or column: change the model, generate a migration with `--autogenerate`, review it by hand, regenerate the data dictionary. Reference data goes in its own data migration.
 - Business rules that must hold for every row live in the schema (ADR-0007) and get a test in `tests/integration/test_schema.py`.
+- Generated data must stay reproducible: same seed, same bytes. Simulated parameters live in `pipelines/ooad_pipelines/generators/catalog.py` and are explained in `docs/simulation-assumptions.md`; reference codes there must match migration `0003` (a test checks this).
 - The frontend calls only relative `/api/v1/...` URLs; never hard-code `http://localhost:8000` in frontend code.
 - UI text is in English; colors come from the `@theme` tokens in `frontend/src/index.css`.
 
@@ -44,6 +45,7 @@ The owner is learning while building and must be able to explain every line in a
 - Architecture: `docs/architecture.md`
 - Decisions: `docs/decisions/`
 - Current phase, pending work and commands: `PROJECT_STATUS.md`
+- What the simulated data contains and why: `docs/simulation-assumptions.md`
 - Phases and gates: `ROADMAP.md`
 
 ## Commands
@@ -66,6 +68,15 @@ uv run pytest           # tests (integration tests need the db running)
 uv run alembic upgrade head                    # apply migrations (outside Docker)
 uv run alembic revision --autogenerate --rev-id 0004 -m "..."  # next migration; ids are sequential
 uv run python -m app.db.data_dictionary         # regenerate docs/data-dictionary.md
+```
+
+Pipelines (generator), from `pipelines/`:
+
+```powershell
+uv sync                                      # install locked dependencies
+uv run ruff check .                          # lint
+uv run pytest                                # generator tests (no database needed)
+uv run python -m ooad_pipelines.generate --seed 42   # write simulated CSV files to data/raw/
 ```
 
 Frontend, from `frontend/`:

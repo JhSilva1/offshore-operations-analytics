@@ -1,6 +1,6 @@
 # Testing guide
 
-Last reviewed: 2026-12-15
+Last reviewed: 2026-12-16
 
 ## Test layers (backend)
 
@@ -34,6 +34,25 @@ uv run pytest --cov=app             # with coverage report
 
 Component tests cover the three states of the System status card: healthy, database unavailable (HTTP 503) and API unreachable.
 
+## Pipelines tests (synthetic data generator)
+
+From `pipelines/` (no database needed):
+
+```powershell
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
+```
+
+| File | What it checks |
+| --- | --- |
+| `test_determinism.py` | Same seed gives byte-identical files; another seed gives other data; `manifest.json` lists every file with its row count; `--clean` writes no issue list |
+| `test_catalog.py` | Codes and simulated ranges match migration `0003` |
+| `test_coherence.py` | The tables agree with each other and with the database rules: no overlapping missions, nothing during dry dock or lay-up, 24 h per vessel-day, order dates in order, readings unique with run hours only going up, fuel and maintenance ledger lines equal their sources, budgets on day 1 |
+| `test_quality_issues.py` | Every planted data problem is at the row and column `injected_issues.csv` says, at most one per row, and the counts match the manifest |
+
+The coherence tests use the clean output (`--clean`); the other tests use the default output with planted problems.
+
 ## Throwaway test databases
 
 Tests never change the development database `ooad`. They create databases next to it and drop them at the end:
@@ -55,11 +74,12 @@ uv run python -m app.db.data_dictionary
 
 ## Continuous integration (GitHub Actions)
 
-`.github/workflows/ci.yml` runs on every push to `main` and on every pull request. Four jobs run in parallel:
+`.github/workflows/ci.yml` runs on every push to `main` and on every pull request. Five jobs run in parallel:
 
 | Job | What it does |
 | --- | --- |
 | Backend - lint and tests | Ruff lint and format check; Pytest with coverage against a PostgreSQL 18 service container |
+| Pipelines - lint and generator tests | Ruff lint and format check; Pytest; runs the generator from the command line |
 | Frontend - types, tests and build | `npm ci`, TypeScript check, Vitest, Vite production build |
 | Docker images build | Builds the backend and frontend images, then runs a smoke test inside each one (backend: Python 3.14 and main imports as the non-root user; frontend: built files present) |
 | Secret scan (Gitleaks) | Scans the full Git history for committed secrets |
@@ -68,7 +88,7 @@ In CI the variable `REQUIRE_DATABASE=1` is set, so a missing database makes the 
 
 Results: the **Actions** tab of the GitHub repository, and the CI badge at the top of the README.
 
-Dependabot (`.github/dependabot.yml`) opens monthly pull requests for Python, npm, GitHub Actions and Docker base image updates. CI must pass before merging them.
+Dependabot (`.github/dependabot.yml`) opens monthly pull requests for Python (backend and pipelines), npm, GitHub Actions and Docker base image updates. CI must pass before merging them.
 
 ## Known warnings
 

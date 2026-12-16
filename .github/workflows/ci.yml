@@ -1,5 +1,5 @@
 # Continuous integration: runs on every push to main and on every pull request.
-# Four independent jobs run in parallel; the commit is green only if all of them pass.
+# Five independent jobs run in parallel; the commit is green only if all of them pass.
 
 name: CI
 
@@ -71,6 +71,36 @@ jobs:
 
       - name: Tests with coverage (Pytest)
         run: uv run pytest --cov=app --cov-report=term-missing
+
+  pipelines:
+    name: Pipelines - lint and generator tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pipelines
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        run: pipx install uv==0.13.15
+
+      - name: Install dependencies from the lockfile
+        run: uv sync --frozen
+
+      - name: Lint (Ruff)
+        run: uv run ruff check .
+
+      - name: Formatting (Ruff)
+        run: uv run ruff format --check .
+
+      - name: Tests (Pytest)
+        run: uv run pytest
+
+      - name: Generator runs from the command line
+        run: uv run python -m ooad_pipelines.generate --seed 42 --output "$RUNNER_TEMP/raw"
 
   frontend:
     name: Frontend - types, tests and build
