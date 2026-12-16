@@ -1,10 +1,10 @@
 # Project status
 
-Last updated: 2026-12-15
+Last updated: 2026-12-16
 
 ## Current phase
 
-**Phase 2 - Technical foundation: complete.** Next: phase 3 - data engineering.
+**Phase 3 - Data engineering**, step 3.1: core data model (migrations 0002 and 0003).
 
 ## Completed
 
@@ -18,18 +18,22 @@ Last updated: 2026-12-15
 | 2026-12-15 | Step 2.4 - Alembic and migration `0001` (`btree_gist`, `analytics` schema) | `alembic current` showed `0001 (head)` in Docker; `pytest` 10 passed on Windows, including the migration round trip on `ooad_test`; `/health` returned 503 with the db stopped (curl); commit `f6dcc03` |
 | 2026-12-15 | Step 2.5 - React frontend, nginx `/api` proxy, CORS | All 3 containers healthy on Windows; `npm test` 3 passed; `npm run build` OK (Vite 8.4.4); `pytest` 11 passed; commit `d2792a1` |
 | 2026-12-15 | Step 2.6 - GitHub Actions CI and Dependabot | CI #1 on `266c574`: 4 jobs green (backend 29s, frontend 22s, Docker 25s, Gitleaks 12s) |
+| 2026-12-16 | Fix: backend image back to Python 3.14; image smoke tests in CI; Dependabot ignores runtime upgrades | All 3 containers healthy; CI #12 green on `6d21529` |
 | 2026-12-16 | Dependabot updates merged: FastAPI 0.168, `@types/node` 26, `actions/checkout` v7, `actions/setup-node` v7 | `pytest` 11 passed and `npm test` 3 passed on Windows after `git pull` |
 
 ## In progress
 
-Fix after merging the Dependabot PR that changed the backend image to `python:3.15-slim`: the backend container became unhealthy. Done when:
+Step 3.1 - Core data model: 20 tables (migration `0002`), reference data (migration `0003`), generated data dictionary. Done when:
 
-- [ ] `backend/Dockerfile` is back on `python:3.14-slim` and `docker compose ps` shows all 3 containers healthy.
-- [ ] CI is green, including the new image smoke tests.
+- [ ] `docker compose exec backend alembic upgrade head` shows `0003 (head)` in `alembic current`.
+- [ ] `uv run pytest` passes in `backend/` (27 tests), including `test_schema.py` against PostgreSQL 18.
+- [ ] CI green.
 
 ## Next steps
 
-1. Phase 3 - Data engineering: data model migrations (20 tables), synthetic data generator with seed, ETL with validation and quality report.
+1. Step 3.2: synthetic data generator with configurable seed (vessels, equipment, missions, fuel, maintenance, readings, costs, budgets) writing CSV files to `data/raw/`.
+2. Step 3.3: ETL - validation, duplicates, missing values, idempotent load into PostgreSQL, `etl_runs` log, quality report.
+3. Step 3.4: simulation assumptions document and KPI groundwork.
 
 ## Pending decisions
 
@@ -50,7 +54,7 @@ See `docs/installation.md`. Short version, from the repository root:
 
 ```powershell
 docker compose up -d --build   # start db + backend + frontend (http://localhost:8080)
-docker compose exec backend alembic upgrade head   # apply migrations
+docker compose exec backend alembic upgrade head   # apply migrations (now up to 0003)
 docker compose ps              # both must be "healthy"
 docker compose down            # stop, keeps data
 ```

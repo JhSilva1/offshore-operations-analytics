@@ -34,6 +34,8 @@ The owner is learning while building and must be able to explain every line in a
 - KPIs are calculated in the backend or the database, never by an LLM.
 - The AI assistant uses predefined read-only tools. No arbitrary SQL, no writes, no autonomous decisions.
 - Money is `NUMERIC(14,2)`, never float. Units go in column names (`fuel_consumed_m3`).
+- Every new table or column: change the model, generate a migration with `--autogenerate`, review it by hand, regenerate the data dictionary. Reference data goes in its own data migration.
+- Business rules that must hold for every row live in the schema (ADR-0007) and get a test in `tests/integration/test_schema.py`.
 - The frontend calls only relative `/api/v1/...` URLs; never hard-code `http://localhost:8000` in frontend code.
 - UI text is in English; colors come from the `@theme` tokens in `frontend/src/index.css`.
 
@@ -62,7 +64,8 @@ uv run ruff check .     # lint
 uv run ruff format .    # format
 uv run pytest           # tests (integration tests need the db running)
 uv run alembic upgrade head                    # apply migrations (outside Docker)
-uv run alembic revision --rev-id 0002 -m "..." # new migration; ids are sequential
+uv run alembic revision --autogenerate --rev-id 0004 -m "..."  # next migration; ids are sequential
+uv run python -m app.db.data_dictionary         # regenerate docs/data-dictionary.md
 ```
 
 Frontend, from `frontend/`:

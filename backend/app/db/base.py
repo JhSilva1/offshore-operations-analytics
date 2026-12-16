@@ -21,5 +21,5 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
 
-# Every module's models.py is imported here so Alembic autogenerate sees all tables.
-# Example, added in phase 3:  from app.modules.fleet import models as fleet_models  # noqa: F401
+# Models are registered on Base.metadata when their module is imported.
+# app/db/all_models.py imports all of them for Alembic and the schema tests.

@@ -11,7 +11,7 @@ from alembic import context
 from sqlalchemy import create_engine, pool
 
 from app.core.config import get_settings
-from app.db.base import Base  # importing base registers every model on Base.metadata
+from app.db.all_models import Base  # imports every module's models, so all tables are known
 
 config = context.config
 

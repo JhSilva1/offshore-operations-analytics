@@ -59,6 +59,10 @@ Details: `docs/architecture.md`.
 
 Deferred to phases 6 and 7: `operational_events`, `safety_incidents`, `weather_records`, `ai_insights`.
 
+Implemented in migrations `0002` (schema) and `0003` (reference data). Full description: `docs/data-dictionary.md` (generated from the models).
+
+Vessel types: PSV, AHTS, RSV, OSRV, CREW. Business rules in the schema: ADR-0007.
+
 Conventions: `BIGINT GENERATED ALWAYS AS IDENTITY` keys, unique business `code` columns, `TIMESTAMPTZ` in UTC, `NUMERIC(14,2)` money, units in column names, `VARCHAR` + `CHECK` for statuses.
 
 ## User roles

@@ -8,7 +8,7 @@ Last reviewed: 2026-12-15
 | --- | --- | --- |
 | `backend/tests/unit/` | Pure logic and project rules (e.g. migration history has one head) | No |
 | `backend/tests/api/` | HTTP endpoints with the database replaced by fakes | No |
-| `backend/tests/integration/` | Real database: connection, migrations up and down | Yes |
+| `backend/tests/integration/` | Real database: connection, migrations up and down, schema rules (`test_schema.py`) | Yes |
 
 Integration tests are marked `integration` and are **skipped automatically** when PostgreSQL is not reachable, so `pytest` never fails just because Docker is off.
 
@@ -34,16 +34,24 @@ uv run pytest --cov=app             # with coverage report
 
 Component tests cover the three states of the System status card: healthy, database unavailable (HTTP 503) and API unreachable.
 
-## The disposable test database
+## Throwaway test databases
 
-Migration tests downgrade the schema all the way to empty. Running that against the development database would destroy its data, so `tests/integration/test_migrations.py`:
+Tests never change the development database `ooad`. They create databases next to it and drop them at the end:
 
-1. connects to the development server;
-2. creates a separate database called `ooad_test`;
-3. runs `upgrade head`, `downgrade base` and `upgrade head` again there;
-4. drops `ooad_test` at the end.
+| Database | Used by | What happens there |
+| --- | --- | --- |
+| `ooad_test_migrations` | `test_migrations.py` | `upgrade head`, `downgrade base`, `upgrade head` again |
+| `ooad_test_schema` | `test_schema.py` (fixture `migrated_engine` in `conftest.py`) | Migrated once per test session; each test runs in a transaction that is rolled back |
 
-The development database `ooad` is only read by the tests, never changed.
+`test_schema.py` tries to break each business rule directly in PostgreSQL (simulated codes, overlapping missions, fuel hours, budget month, completed orders, e-mail case, audit trail) and expects the database to refuse. It also compares the models with the migrated schema, like `alembic check`.
+
+## Data dictionary check
+
+`tests/unit/test_data_dictionary.py` fails when `docs/data-dictionary.md` no longer matches the models. After changing a model, regenerate it from `backend/`:
+
+```powershell
+uv run python -m app.db.data_dictionary
+```
 
 ## Continuous integration (GitHub Actions)
 

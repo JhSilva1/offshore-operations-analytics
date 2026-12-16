@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 3, step 3.1)
+
+- ORM models for the 20 tables, one `models.py` per module (`auth`, `fleet`, `equipment`, `maintenance`, `fuel`, `costs`, `missions`, `alerts`, `audit`, `etl`).
+- Migration `0002`: core data model with `CHECK` constraints, foreign keys, indexes (including partial indexes), identity primary keys, a generated fuel cost column, an `EXCLUDE` constraint that prevents overlapping missions per vessel, and an append-only trigger on `audit_logs`.
+- Migration `0003`: reference data - 5 roles, 19 permissions and the role-permission matrix, 5 vessel types, 6 equipment types with simulated ranges, 4 maintenance types, 7 cost categories, 6 mission types.
+- `docs/data-dictionary.md`, generated from the models (`uv run python -m app.db.data_dictionary`), with a test that fails when it is out of date.
+- Schema integration tests that try to break each business rule directly in PostgreSQL, and a check that models and migrations describe the same schema.
+- ADR-0007: business rules enforced in the database.
+
+### Changed
+
+- Integration tests use separate throwaway databases (`ooad_test_schema`, `ooad_test_migrations`).
+- Vessel type `OSV` from the planning document became `OSRV` (Oil Spill Response Vessel), which says what the vessel does.
+
 ### Fixed
 
 - Backend image pinned back to `python:3.14-slim`. With 3.15, uv downloaded a separate Python 3.14 into root's home during the build, which the non-root `appuser` could not access, so the container never became healthy.
