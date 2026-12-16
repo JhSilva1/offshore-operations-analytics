@@ -42,6 +42,7 @@ The owner is learning while building and must be able to explain every line in a
 - Authentication follows ADR-0009: never return the token to the web app in a body or store it in `localStorage`; refused sign-ins always get the same 401 message; passwords only as Argon2 hashes; tests use their own random `JWT_SECRET_KEY` (`backend/tests/conftest.py`).
 - Every endpoint uses `require_permission(...)` unless it is listed as public or signed-in only in `tests/api/test_route_permissions.py`; new routers go in `ROUTERS` in `app/main.py`. A migration that adds a table the API must write also grants that write to `ooad_api` (never `DELETE` without a decision).
 - Dashboard numbers come only from the reference queries (`app/modules/dashboard/repository.py` runs `analytics/sql/kpi/*.sql`); never re-implement a KPI formula in Python or TypeScript. Card definitions are in `app/domain/kpi.py`. The backend image gets `analytics/sql` through the named build context `analytics`.
+- New list and write endpoints follow `docs/api-conventions.md`: `Page[...]` with `Paging`, `parse_sort` with an allow-list, `like_pattern` for search, `csv_safe` for exports, codes in URLs, no delete, audit on every write and export.
 - The frontend calls only relative `/api/v1/...` URLs; never hard-code `http://localhost:8000` in frontend code.
 - UI text is in English; colors come from the `@theme` tokens in `frontend/src/index.css`.
 

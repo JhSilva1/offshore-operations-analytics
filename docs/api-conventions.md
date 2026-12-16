@@ -1,0 +1,54 @@
+# API conventions
+
+Rules every endpoint follows, so the modules of the MVP behave the same way. Interactive docs:
+<http://localhost:8000/docs>.
+
+## Access
+
+- Sign-in: `POST /api/v1/auth/login` (web app, cookie) or `/auth/token` (Bearer) - ADR-0009.
+- Each endpoint needs one permission (`resource:action`); 401 means not signed in, 403 means the
+  role lacks the permission - ADR-0010. A test fails if an endpoint has no check.
+- Cost values need `costs:read`; without it they come back as `null` with `restricted: true`.
+
+## Lists
+
+| Parameter | Meaning |
+| --- | --- |
+| `page`, `page_size` | Page number from 1; up to 200 items per page (default 50) |
+| `sort` | One allowed field; `-` in front for descending (`-build_year`). Ties are broken by code |
+| `search` | Text anywhere in the code or name, any letter case; `%` and `_` are matched literally |
+| Filters | Named after the field (`vessel_type`, `status`); invalid values are a 422 |
+
+Answer: `{"items": [...], "total": 3, "page": 1, "page_size": 50, "pages": 1}`.
+
+## Writes
+
+- Records are addressed by their code (`/vessels/SIM-PSV-01`), not by database ids.
+- `POST` returns 201 with a `Location` header; `PATCH` changes only the fields sent.
+- Unknown fields are refused (422). Codes of simulated records start with `SIM-`.
+- Nothing is deleted (decision D11): records leave by changing status (for example `inactive`).
+- Every create, update and export is written to `audit_logs`; updates keep only the changed
+  fields, before and after.
+
+## Errors
+
+| Code | When |
+| --- | --- |
+| 401 | Not signed in, or the session expired |
+| 403 | The role lacks the permission |
+| 404 | No record with that code |
+| 409 | A unique value (code, name) is already used |
+| 422 | Invalid input: `{"detail": "message"}` for business rules, FastAPI's list format for field checks |
+| 429 | Too many sign-in attempts |
+
+## Numbers and dates
+
+- Decimals are JSON strings (`"4200.00"`), so no digit is lost; money is never a float.
+- Timestamps are ISO 8601 in UTC; dates are `YYYY-MM-DD`; period ends are exclusive.
+
+## CSV export
+
+- `GET .../export.csv` with the same filters as the list; needs `reports:export` too.
+- At most 10,000 rows; UTF-8; one header row.
+- Cells that start with `=`, `+`, `-`, `@`, tab or carriage return get a leading `'`, so a
+  spreadsheet does not run them as formulas (CSV injection). Numbers are written unchanged.

@@ -64,3 +64,27 @@ def client(db: Session) -> Iterator[TestClient]:
     with TestClient(app, base_url="https://testserver") as test_client:
         yield test_client
     limiter.reset()
+
+
+DEMO_PASSWORD = "demo password 2026"
+
+
+@pytest.fixture
+def demo_users(db: Session) -> None:
+    """The five demo accounts (one per role), inside the rolled-back test transaction."""
+    from app.cli import create_demo_users
+
+    create_demo_users(db, DEMO_PASSWORD)
+
+
+def auth_headers(client: TestClient, role: str) -> dict[str, str]:
+    """Bearer header of the demo account of `role` (cookies cleared, so only the header counts)."""
+    from app.cli import DEMO_USERS
+
+    email = {r: e for e, _, r in DEMO_USERS}[role]
+    response = client.post(
+        "/api/v1/auth/token", data={"username": email, "password": DEMO_PASSWORD}
+    )
+    assert response.status_code == 200, response.text
+    client.cookies.clear()
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}

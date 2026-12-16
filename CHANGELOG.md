@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 4, step 4.4)
+
+- Fleet API: `GET /api/v1/vessels` (pages, filters by type and status, text search, sort), `GET /api/v1/vessels/{code}` (with equipment count, open orders and current mission), `POST /api/v1/vessels` and `PATCH /api/v1/vessels/{code}` (permission `vessels:write`: Administrator and Operations Manager), `GET /api/v1/vessels/export.csv` (also `reports:export`).
+- Every create, update and export is audited; an update records only the changed fields. Status `inactive` sets `is_active` false; there is no delete.
+- Shared list rules: `app/core/pagination.py` and `app/domain/listing.py` (allow-listed sort fields, literal `%`/`_` in search, CSV cells that cannot run as spreadsheet formulas).
+- `docs/api-conventions.md`: access, lists, writes, errors, numbers and CSV export rules for every module.
+- 39 tests: listing rules, CSV injection, and 24 fleet API tests (filters, pages, detail, create and update rules, 403 for Viewer, Data Analyst and Maintenance Analyst on writes, audit content, CSV, and the module running with the `ooad_api` role's rights).
+
 ### Added (phase 4, step 4.3)
 
 - Dashboard API (permission `dashboard:read`): `GET /api/v1/dashboard/kpis` (8 cards and overdue orders), `/dashboard/monthly` (trend per calendar month) and `/dashboard/vessels` (one row per vessel), filtered by period and vessel.
