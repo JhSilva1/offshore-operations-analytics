@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 3, step 3.4)
+
+- `docs/kpi-catalog.md`: the 8 dashboard KPIs (fleet utilization, total operating cost, budget variance, fuel consumption and fuel per operating hour, estimated CO2, MTBF, MTTR, maintenance compliance) plus overdue orders, each with question, formula, unit, notes and the value for seed 42.
+- `analytics/sql/kpi/`: one reference SQL query per KPI, with `:period_start`, `:period_end` and `:vessel_code` parameters.
+- `uv run python -m ooad_pipelines.kpi`: runs every reference query, read-only, with optional period and vessel filters.
+- 25 tests that run each query on the ETL-loaded database and compare it with a calculation done separately in Python, for the full year, one month and one vessel.
+
 ### Added (phase 3, step 3.3)
 
 - ETL (`uv run python -m ooad_pipelines.etl`): reads `data/raw/`, validates every column against a spec that matches the database, removes duplicates, corrects what is certain (code format, dd/mm/yyyy dates, litres instead of m3), imputes missing fuel prices from the month's price, and rejects the rest with the reason.

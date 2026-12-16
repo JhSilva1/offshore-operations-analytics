@@ -1,0 +1,130 @@
+# KPI catalog
+
+> **All values come from simulated data.** The formulas follow common industry practice, but
+> the numbers describe a fictitious fleet. They are not benchmarks for any real company or
+> vessel. The one external parameter, the CO2 emission factor, is cited where it is used.
+
+Each KPI has one reference SQL query in `analytics/sql/kpi/`. The dashboard (phase 4) and
+Power BI (phase 5) must give the same value as that query for the same filters. Tests in
+`pipelines/tests/integration/test_kpi_reference.py` run every query on the loaded data and
+compare it with a calculation done separately in Python.
+
+## How to run
+
+From `pipelines/`, on the database in `.env` (read-only):
+
+```powershell
+uv run python -m ooad_pipelines.kpi                                   # full year, whole fleet
+uv run python -m ooad_pipelines.kpi --start 2026-03-01 --end 2026-04-01 --vessel SIM-PSV-03
+```
+
+## Common rules
+
+- **Period:** `:period_start` inclusive, `:period_end` exclusive, both dates. All times are UTC.
+- **Vessel filter:** `:vessel_code`; `NULL` means the whole fleet.
+- **No data:** a ratio with nothing to divide by returns `NULL` (shown as "-"), never 0.
+- **Money:** USD, `NUMERIC`, rounded only in the final value.
+- **Parameters** use the `:name` style, which SQLAlchemy `text()` accepts as is.
+
+## Dashboard cards (MVP)
+
+| # | KPI | Unit | Better when | Seed 42, full year, whole fleet |
+| ---: | --- | --- | --- | ---: |
+| 1 | [Fleet utilization](#fleet-utilization) | % | higher | 54.5 |
+| 2 | [Total operating cost](#total-operating-cost) | USD | lower | 168,742,730.14 |
+| 3 | [Budget variance](#budget-variance) | % | close to 0 | -0.34 |
+| 4 | [Fuel consumption](#fuel-consumption) | m3 (and m3/h) | lower | 61,253.008 (0.5117 m3/h) |
+| 5 | [CO2 emissions](#co2-emissions) | t CO2 | lower | 166,920.6 |
+| 6 | [MTBF](#mtbf) | h | higher | 9,410.1 |
+| 7 | [MTTR](#mttr) | h | lower | 42.2 |
+| 8 | [Maintenance compliance](#maintenance-compliance) | % | higher | 85.5 |
+
+Supporting KPI for the maintenance module: [Overdue orders](#overdue-orders) (8 at 2026-12-01).
+
+The values in the table are what the queries return for seed 42 after the ETL. They change
+with the seed and with the generator's rules.
+
+## Fleet utilization
+
+- **Question:** how much of the fleet's time went into paid work?
+- **Formula:** mission hours in the period / (vessels x hours in the period) x 100.
+- **Mission hours:** completed and in-progress missions, from actual start to actual end (or
+  planned end while still running), cut to the period. Planned and cancelled missions do not count.
+- **Notes:** the denominator counts every vessel, including one laid up or in dry dock, because
+  an idle asset is exactly what this KPI should show.
+- **SQL:** `analytics/sql/kpi/fleet_utilization.sql`
+
+## Total operating cost
+
+- **Question:** how much did the operation cost?
+- **Formula:** sum of `operational_costs.amount` with `incurred_on` in the period.
+- **Notes:** includes every category (fuel, maintenance, crew, logistics, equipment, services,
+  operations). With a vessel filter, head office lines (no vessel) are left out.
+- **SQL:** `analytics/sql/kpi/total_operating_cost.sql`
+
+## Budget variance
+
+- **Question:** did we spend more or less than planned?
+- **Formula:** (actual - budget) / budget x 100. Positive means over budget.
+- **Actual:** cost lines tied to a vessel. Head office overhead has no budget, so it is left out
+  of both sides.
+- **Notes:** use whole months; budgets are monthly. The simulated budgets are derived from the
+  simulated year (see `docs/simulation-assumptions.md`), so the yearly variance is close to 0
+  and the monthly variance carries the information.
+- **SQL:** `analytics/sql/kpi/budget_variance.sql`
+
+## Fuel consumption
+
+- **Question:** how much fuel did we burn, and how efficiently?
+- **Formulas:** total = sum of `fuel_consumed_m3`; rate = fuel at sea / hours at sea (m3/h).
+- **Hours at sea:** transit, dynamic positioning and standby. Port time is in the total but
+  not in the rate, so a vessel waiting alongside does not look efficient.
+- **SQL:** `analytics/sql/kpi/fuel_consumption.sql`
+
+## CO2 emissions
+
+- **Question:** how much CO2 did the fuel produce?
+- **Formula:** fuel (m3) x 0.85 t/m3 x 3.206 t CO2 / t fuel.
+- **3.206:** default emission factor for diesel/gas oil (ISO 8217 grades DMX to DMB) in
+  Regulation (EU) 2015/757 (EU MRV), Annex I.
+- **0.85 t/m3:** marine gas oil density, a **project assumption**. Real reporting uses the
+  density on each bunker delivery note.
+- **Notes:** an estimate for analysis, not an emissions report.
+- **SQL:** `analytics/sql/kpi/co2_emissions.sql`
+
+## MTBF
+
+- **Question:** how long does equipment run, on average, between failures?
+- **Formula:** equipment run hours in the period / corrective orders opened in the period.
+- **Run hours:** for each item, highest minus lowest hour-meter reading inside the period.
+  Hours before the first or after the last reading in the period are not counted.
+- **Notes:** a fleet MTBF mixes engines, pumps and winches. Filter by vessel, or later by
+  equipment type, for a sharper view. `NULL` when there was no failure.
+- **SQL:** `analytics/sql/kpi/mtbf.sql`
+
+## MTTR
+
+- **Question:** how long does a repair take?
+- **Formula:** average `downtime_hours` of corrective orders completed in the period.
+- **Notes:** an order in progress at the end of the period counts in the period it is completed.
+- **SQL:** `analytics/sql/kpi/mttr.sql`
+
+## Maintenance compliance
+
+- **Question:** is planned maintenance done on time?
+- **Formula:** preventive orders due in the period and completed on or before their due date /
+  preventive orders due in the period x 100.
+- **Notes:** read it after the period has ended, or orders due in the last days look late.
+- **SQL:** `analytics/sql/kpi/maintenance_compliance.sql`
+
+## Overdue orders
+
+- **Question:** how much maintenance is late right now?
+- **Formula:** orders open, scheduled or in progress with `due_date` before `:as_of`.
+- **Notes:** a snapshot at one date, not a total over a period.
+- **SQL:** `analytics/sql/kpi/overdue_orders.sql`
+
+## Not in the MVP
+
+Ideas for later phases: availability (needs a history of vessel status), cost per operating day,
+fuel per nautical mile, and MTBF by equipment type.

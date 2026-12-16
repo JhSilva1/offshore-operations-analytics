@@ -38,6 +38,7 @@ The owner is learning while building and must be able to explain every line in a
 - Business rules that must hold for every row live in the schema (ADR-0007) and get a test in `tests/integration/test_schema.py`.
 - Generated data must stay reproducible: same seed, same bytes. Simulated parameters live in `pipelines/ooad_pipelines/generators/catalog.py` and are explained in `docs/simulation-assumptions.md`; reference codes there must match migration `0003` (a test checks this).
 - The ETL fixes a value only when the result is certain; otherwise it rejects the row and logs why (`docs/etl.md`). Loads are idempotent upserts in one transaction (ADR-0008); it never deletes rows except generated cost lines it replaces.
+- A KPI has one definition: the reference query in `analytics/sql/kpi/`. Changing a formula means changing the query, `docs/kpi-catalog.md` and `test_kpi_reference.py` together. API and Power BI must return the same value as the query.
 - The frontend calls only relative `/api/v1/...` URLs; never hard-code `http://localhost:8000` in frontend code.
 - UI text is in English; colors come from the `@theme` tokens in `frontend/src/index.css`.
 
@@ -48,6 +49,7 @@ The owner is learning while building and must be able to explain every line in a
 - Current phase, pending work and commands: `PROJECT_STATUS.md`
 - What the simulated data contains and why: `docs/simulation-assumptions.md`
 - How the ETL cleans and loads it: `docs/etl.md`
+- KPI definitions and reference SQL: `docs/kpi-catalog.md`, `analytics/sql/kpi/`
 - Phases and gates: `ROADMAP.md`
 
 ## Commands
@@ -81,6 +83,7 @@ uv run pytest                                # generator tests (no database need
 uv run python -m ooad_pipelines.generate --seed 42   # write simulated CSV files to data/raw/
 uv run python -m ooad_pipelines.etl --dry-run        # validate and write the quality report only
 uv run python -m ooad_pipelines.etl                  # load data/raw/ into the database in .env
+uv run python -m ooad_pipelines.kpi                  # run the KPI reference queries (read-only)
 ```
 
 Frontend, from `frontend/`:

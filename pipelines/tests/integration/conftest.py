@@ -14,6 +14,7 @@ import psycopg
 import pytest
 from psycopg import sql
 
+from ooad_pipelines.etl import EtlOutcome, run_etl
 from ooad_pipelines.settings import REPO_ROOT, DatabaseSettings
 
 TEST_DB = "ooad_test_etl"
@@ -53,3 +54,9 @@ def etl_settings() -> Iterator[DatabaseSettings]:
     finally:
         with _admin_connection(settings) as connection:
             connection.execute(drop)
+
+
+@pytest.fixture(scope="session")
+def loaded(etl_settings, generated_dir, tmp_path_factory) -> EtlOutcome:
+    """The ETL run once on the default generated files (with planted problems)."""
+    return run_etl(generated_dir, tmp_path_factory.mktemp("processed"), settings=etl_settings)

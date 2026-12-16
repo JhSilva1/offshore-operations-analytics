@@ -4,7 +4,7 @@ Last updated: 2026-12-16
 
 ## Current phase
 
-**Phase 3 - Data engineering**, step 3.3: ETL (validation, cleaning, idempotent load, quality report).
+**Phase 3 - Data engineering**, step 3.4: KPI catalog and reference SQL queries (last step of phase 3).
 
 ## Completed
 
@@ -22,19 +22,21 @@ Last updated: 2026-12-16
 | 2026-12-16 | Dependabot updates merged: FastAPI 0.168, `@types/node` 26, `actions/checkout` v7, `actions/setup-node` v7 | `pytest` 11 passed and `npm test` 3 passed on Windows after `git pull` |
 | 2026-12-16 | Step 3.1 - Core data model: 20 tables (migration `0002`), reference data (migration `0003`), generated data dictionary | `alembic current` showed `0003 (head)` in Docker; `pytest` 27 passed on Windows against PostgreSQL 18; commit `c7f0342`; CI #13 green |
 | 2026-12-16 | Step 3.2 - Synthetic data generator (`pipelines/`) | `pytest` 25 passed on Windows; same row counts and identical SHA-256 checksums on Windows and Linux for seed 42; commit `906fe03`; CI #14 green (5 jobs) |
+| 2026-12-16 | Step 3.3 - ETL: validation, cleaning, idempotent load, quality report, `etl_runs` log | `pytest` 49 passed on Windows (no skips); ETL on the development database read 91,424, loaded 91,105, rejected 129; second run 0 inserted and 0 updated; `etl_runs` 2 rows `succeeded`; commit `a54f23e` (CI result not yet confirmed) |
 
 ## In progress
 
-Step 3.3 - ETL (`pipelines/`), see `docs/etl.md` and ADR-0008. Done when:
+Step 3.4 - KPI catalog (`docs/kpi-catalog.md`) and one reference SQL query per KPI (`analytics/sql/kpi/`). Done when:
 
-- [ ] `uv run pytest` passes in `pipelines/` (49 tests, including the load tests against PostgreSQL 18 in the throwaway database `ooad_test_etl`).
-- [ ] `uv run python -m ooad_pipelines.etl` loads the development database: 91,424 rows read, 91,105 loaded, 129 rejected.
-- [ ] A second run reports 0 inserted and 0 updated.
-- [ ] CI green.
+- [ ] `uv run pytest` passes in `pipelines/` (74 tests, including 25 KPI tests that compare each query with a separate Python calculation).
+- [ ] `uv run python -m ooad_pipelines.kpi` on the development database returns the values in the catalog's table.
+- [ ] CI green (also for `a54f23e`, step 3.3).
+
+Phase 3 gate (ROADMAP): full simulated dataset loaded, generator and ETL tests pass, quality report generated - all met on Windows on 2026-12-16.
 
 ## Next steps
 
-1. Step 3.4: KPI definitions and groundwork, building on `docs/simulation-assumptions.md`.
+1. Phase 4 - MVP: auth and RBAC, then the dashboard endpoints that run the KPI reference queries, then the React pages.
 
 ## Pending decisions
 
@@ -66,6 +68,7 @@ Generator and ETL, from `pipelines/`:
 uv run pytest
 uv run python -m ooad_pipelines.generate --seed 42   # CSV files in data/raw/
 uv run python -m ooad_pipelines.etl                  # clean and load into the database
+uv run python -m ooad_pipelines.kpi                  # KPI reference queries, read-only
 ```
 
 Backend checks, from `backend/`:

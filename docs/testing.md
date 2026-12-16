@@ -53,6 +53,7 @@ uv run pytest
 | `test_etl_transform.py` | ETL cleaning against the answer key: each planted problem gets the expected outcome, corrections restore the original value, clean files raise no issue, single rules (imputation, duplicate key, bad number, bad date, missing column) |
 | `test_specs.py` | The ETL's allowed values match the database `CHECK` constraints in the backend models |
 | `integration/test_etl_load.py` | Load into the throwaway database `ooad_test_etl` (migrated with the backend's Alembic): row counts, a second run with 0 inserted and 0 updated, the `etl_runs` log, a failed run that writes nothing, manual cost lines untouched, fuel ledger against fuel records |
+| `integration/test_kpi_reference.py` | Each query in `analytics/sql/kpi/` on the loaded database against a separate pandas/Decimal calculation, for the full year, one month and one vessel; every query file has a test |
 
 The coherence tests use the clean output (`--clean`); the other tests use the default output with planted problems.
 
@@ -64,7 +65,7 @@ Tests never change the development database `ooad`. They create databases next t
 | --- | --- | --- |
 | `ooad_test_migrations` | `test_migrations.py` | `upgrade head`, `downgrade base`, `upgrade head` again |
 | `ooad_test_schema` | `test_schema.py` (fixture `migrated_engine` in `conftest.py`) | Migrated once per test session; each test runs in a transaction that is rolled back |
-| `ooad_test_etl` | `pipelines/tests/integration/` | Created and migrated once per session, loaded by the ETL, dropped at the end |
+| `ooad_test_etl` | `pipelines/tests/integration/` | Created and migrated once per session, loaded once by the ETL (fixture `loaded`), dropped at the end |
 
 `test_schema.py` tries to break each business rule directly in PostgreSQL (simulated codes, overlapping missions, fuel hours, budget month, completed orders, e-mail case, audit trail) and expects the database to refuse. It also compares the models with the migrated schema, like `alembic check`.
 

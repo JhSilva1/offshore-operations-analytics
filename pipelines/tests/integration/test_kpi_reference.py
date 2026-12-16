@@ -1,0 +1,252 @@
+"""Reference SQL of each KPI (analytics/sql/kpi/) against an independent calculation.
+
+The SQL runs on the database loaded by the ETL. The expected value is computed in Python
+(pandas and Decimal) from the same accepted rows, without SQL. If both agree, the formula in
+docs/kpi-catalog.md is implemented as written.
+"""
+
+from datetime import UTC, date, datetime
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+
+import pandas as pd
+import psycopg
+import pytest
+
+from ooad_pipelines.kpi import KPI_SQL, run_all, run_query
+
+pytestmark = pytest.mark.integration
+
+SCENARIOS = [
+    pytest.param(date(2025, 12, 1), date(2026, 12, 1), None, id="year-fleet"),
+    pytest.param(date(2026, 3, 1), date(2026, 4, 1), None, id="march-fleet"),
+    pytest.param(date(2025, 12, 1), date(2026, 12, 1), "SIM-PSV-03", id="year-one-vessel"),
+]
+
+
+def run_kpi(settings, name: str, **params) -> dict:
+    with psycopg.connect(**settings.connect_kwargs()) as connection:
+        return run_query(connection, KPI_SQL / f"{name}.sql", params)
+
+
+def _round(value: Decimal, places: str) -> Decimal:
+    return value.quantize(Decimal(places), rounding=ROUND_HALF_UP)
+
+
+def _utc(day: date) -> datetime:
+    return datetime(day.year, day.month, day.day, tzinfo=UTC)
+
+
+def _ts(series: pd.Series) -> pd.Series:
+    return pd.to_datetime(series.where(series != ""), utc=True, format="ISO8601")
+
+
+def _dec(series: pd.Series) -> list[Decimal]:
+    return [Decimal(v) for v in series if v != ""]
+
+
+@pytest.fixture(scope="module")
+def frames(loaded) -> dict[str, pd.DataFrame]:
+    return {table: result.clean for table, result in loaded.results.items()}
+
+
+def _vessel_codes(frames, vessel):
+    return {vessel} if vessel else set(frames["vessels"]["code"])
+
+
+def _equipment_vessel(frames) -> dict[str, str]:
+    equipment = frames["equipment"]
+    return dict(zip(equipment["code"], equipment["vessel_code"], strict=True))
+
+
+@pytest.mark.parametrize(("start", "end", "vessel"), SCENARIOS)
+def test_fleet_utilization(etl_settings, frames, start, end, vessel) -> None:
+    missions = frames["missions"]
+    missions = missions[
+        missions["status"].isin(["completed", "in_progress"])
+        & missions["vessel_code"].isin(_vessel_codes(frames, vessel))
+    ]
+    begin = _ts(missions["actual_start"])
+    finish = _ts(missions["actual_end"]).fillna(_ts(missions["planned_end"]))
+    overlap = (finish.clip(upper=_utc(end)) - begin.clip(lower=_utc(start))).dt.total_seconds()
+    hours = overlap.clip(lower=0).sum() / 3600
+    available = len(_vessel_codes(frames, vessel)) * (end - start).days * 24
+    row = run_kpi(
+        etl_settings, "fleet_utilization", period_start=start, period_end=end, vessel_code=vessel
+    )
+    assert float(row["mission_hours"]) == pytest.approx(hours, abs=0.051)
+    assert float(row["fleet_utilization_pct"]) == pytest.approx(100 * hours / available, abs=0.051)
+    assert 0 < row["fleet_utilization_pct"] <= 100
+
+
+@pytest.mark.parametrize(("start", "end", "vessel"), SCENARIOS)
+def test_total_operating_cost(etl_settings, frames, start, end, vessel) -> None:
+    costs = frames["operational_costs"]
+    in_period = (costs["incurred_on"] >= start.isoformat()) & (
+        costs["incurred_on"] < end.isoformat()
+    )
+    if vessel:
+        in_period &= costs["vessel_code"] == vessel
+    expected = sum(_dec(costs.loc[in_period, "amount"]), Decimal(0))
+    row = run_kpi(
+        etl_settings, "total_operating_cost", period_start=start, period_end=end, vessel_code=vessel
+    )
+    assert row["total_operating_cost_usd"] == expected
+
+
+@pytest.mark.parametrize(("start", "end", "vessel"), SCENARIOS)
+def test_budget_variance(etl_settings, frames, start, end, vessel) -> None:
+    codes = _vessel_codes(frames, vessel)
+    costs = frames["operational_costs"]
+    actual_rows = (
+        (costs["incurred_on"] >= start.isoformat())
+        & (costs["incurred_on"] < end.isoformat())
+        & costs["vessel_code"].isin(codes)
+    )
+    budgets = frames["cost_budgets"]
+    budget_rows = (
+        (budgets["budget_month"] >= start.isoformat())
+        & (budgets["budget_month"] < end.isoformat())
+        & budgets["vessel_code"].isin(codes)
+    )
+    actual = sum(_dec(costs.loc[actual_rows, "amount"]), Decimal(0))
+    budget = sum(_dec(budgets.loc[budget_rows, "amount"]), Decimal(0))
+    row = run_kpi(
+        etl_settings, "budget_variance", period_start=start, period_end=end, vessel_code=vessel
+    )
+    assert (row["actual_usd"], row["budget_usd"]) == (actual, budget)
+    assert row["budget_variance_pct"] == _round(100 * (actual - budget) / budget, "0.01")
+
+
+@pytest.mark.parametrize(("start", "end", "vessel"), SCENARIOS)
+def test_fuel_consumption_and_co2(etl_settings, frames, start, end, vessel) -> None:
+    fuel = frames["fuel_records"]
+    rows = (
+        (fuel["record_date"] >= start.isoformat())
+        & (fuel["record_date"] < end.isoformat())
+        & fuel["vessel_code"].isin(_vessel_codes(frames, vessel))
+    )
+    at_sea = rows & (fuel["operating_mode"] != "port")
+    total = sum(_dec(fuel.loc[rows, "fuel_consumed_m3"]), Decimal(0))
+    sea_fuel = sum(_dec(fuel.loc[at_sea, "fuel_consumed_m3"]), Decimal(0))
+    sea_hours = sum(_dec(fuel.loc[at_sea, "operating_hours"]), Decimal(0))
+    params = {"period_start": start, "period_end": end, "vessel_code": vessel}
+    row = run_kpi(etl_settings, "fuel_consumption", **params)
+    assert row["fuel_consumed_m3"] == total
+    assert row["operating_hours"] == sea_hours
+    assert row["fuel_m3_per_operating_hour"] == _round(sea_fuel / sea_hours, "0.0001")
+    co2 = run_kpi(etl_settings, "co2_emissions", **params)
+    assert co2["co2_estimated_t"] == _round(total * Decimal("0.85") * Decimal("3.206"), "0.1")
+
+
+@pytest.mark.parametrize(("start", "end", "vessel"), SCENARIOS)
+def test_mtbf(etl_settings, frames, start, end, vessel) -> None:
+    owner = _equipment_vessel(frames)
+    codes = _vessel_codes(frames, vessel)
+    readings = frames["equipment_readings"]
+    at = _ts(readings["recorded_at"])
+    rows = (
+        (at >= _utc(start)) & (at < _utc(end)) & readings["equipment_code"].map(owner).isin(codes)
+    )
+    run_hours = Decimal(0)
+    for _, group in readings[rows].groupby("equipment_code"):
+        values = [Decimal(v) for v in group["operating_hours"]]
+        run_hours += max(values) - min(values)
+    orders = frames["maintenance_orders"]
+    opened = _ts(orders["opened_at"])
+    failures = int(
+        (
+            (orders["maintenance_type_code"] == "CORRECTIVE")
+            & (opened >= _utc(start))
+            & (opened < _utc(end))
+            & orders["equipment_code"].map(owner).isin(codes)
+        ).sum()
+    )
+    row = run_kpi(etl_settings, "mtbf", period_start=start, period_end=end, vessel_code=vessel)
+    assert (row["run_hours"], row["failures"]) == (run_hours, failures)
+    expected = _round(run_hours / failures, "0.1") if failures else None
+    assert row["mtbf_h"] == expected
+
+
+@pytest.mark.parametrize(("start", "end", "vessel"), SCENARIOS)
+def test_mttr(etl_settings, frames, start, end, vessel) -> None:
+    owner = _equipment_vessel(frames)
+    orders = frames["maintenance_orders"]
+    completed = _ts(orders["completed_at"])
+    rows = (
+        (orders["maintenance_type_code"] == "CORRECTIVE")
+        & (orders["status"] == "completed")
+        & (completed >= _utc(start))
+        & (completed < _utc(end))
+        & orders["equipment_code"].map(owner).isin(_vessel_codes(frames, vessel))
+    )
+    downtime = _dec(orders.loc[rows, "downtime_hours"])
+    row = run_kpi(etl_settings, "mttr", period_start=start, period_end=end, vessel_code=vessel)
+    assert row["repairs"] == len(downtime)
+    expected = _round(sum(downtime, Decimal(0)) / len(downtime), "0.1") if downtime else None
+    assert row["mttr_h"] == expected
+
+
+@pytest.mark.parametrize(("start", "end", "vessel"), SCENARIOS)
+def test_maintenance_compliance(etl_settings, frames, start, end, vessel) -> None:
+    owner = _equipment_vessel(frames)
+    orders = frames["maintenance_orders"]
+    due = (
+        (orders["maintenance_type_code"] == "PREVENTIVE")
+        & (orders["due_date"] >= start.isoformat())
+        & (orders["due_date"] < end.isoformat())
+        & orders["equipment_code"].map(owner).isin(_vessel_codes(frames, vessel))
+    )
+    done_day = _ts(orders["completed_at"]).dt.strftime("%Y-%m-%d")
+    on_time = due & (orders["status"] == "completed") & (done_day <= orders["due_date"])
+    row = run_kpi(
+        etl_settings,
+        "maintenance_compliance",
+        period_start=start,
+        period_end=end,
+        vessel_code=vessel,
+    )
+    assert (row["orders_due"], row["completed_on_time"]) == (int(due.sum()), int(on_time.sum()))
+    if due.sum():
+        expected = _round(Decimal(100) * int(on_time.sum()) / int(due.sum()), "0.1")
+        assert row["maintenance_compliance_pct"] == expected
+
+
+@pytest.mark.parametrize("vessel", [None, "SIM-PSV-03"])
+def test_overdue_orders(etl_settings, frames, vessel) -> None:
+    owner = _equipment_vessel(frames)
+    orders = frames["maintenance_orders"]
+    as_of = date(2026, 12, 1)
+    expected = int(
+        (
+            orders["status"].isin(["open", "scheduled", "in_progress"])
+            & (orders["due_date"] != "")
+            & (orders["due_date"] < as_of.isoformat())
+            & orders["equipment_code"].map(owner).isin(_vessel_codes(frames, vessel))
+        ).sum()
+    )
+    row = run_kpi(etl_settings, "overdue_orders", as_of=as_of, vessel_code=vessel)
+    assert row["overdue_orders"] == expected
+    if vessel is None:
+        assert expected > 0  # the generator leaves some preventive work overdue on purpose
+
+
+def test_command_runs_every_query_read_only(etl_settings) -> None:
+    params = {
+        "period_start": date(2025, 12, 1),
+        "period_end": date(2026, 12, 1),
+        "vessel_code": None,
+        "as_of": date(2026, 12, 1),
+    }
+    results = run_all(etl_settings, params)
+    assert set(results) == {path.stem for path in KPI_SQL.glob("*.sql")}
+    assert results["mtbf"]["failures"] == 45
+
+
+def test_every_reference_query_is_tested() -> None:
+    names = {path.stem for path in Path(KPI_SQL).glob("*.sql")}
+    tested = {
+        "fleet_utilization", "total_operating_cost", "budget_variance", "fuel_consumption",
+        "co2_emissions", "mtbf", "mttr", "maintenance_compliance", "overdue_orders",
+    }  # fmt: skip
+    assert names == tested

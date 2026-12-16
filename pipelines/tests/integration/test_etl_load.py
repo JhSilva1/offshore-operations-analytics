@@ -26,9 +26,8 @@ def _table_counts(settings: DatabaseSettings) -> dict[str, int]:
 
 
 @pytest.fixture(scope="module")
-def first_run(etl_settings, generated_dir: Path, tmp_path_factory):
-    report = tmp_path_factory.mktemp("processed")
-    return run_etl(generated_dir, report, settings=etl_settings)
+def first_run(loaded):
+    return loaded
 
 
 def test_first_run_loads_every_accepted_row(first_run, etl_settings) -> None:
@@ -110,6 +109,10 @@ def test_manual_cost_lines_are_never_touched(first_run, etl_settings, generated_
             "description, source) SELECT id, 'CC-TEST', '2026-06-01', 123.45, 'typed by hand', "
             "'manual' FROM cost_categories WHERE code = 'SERVICES'"
         )
-    run_etl(generated_dir, tmp_path, settings=etl_settings)
-    rows = _query(etl_settings, "SELECT amount FROM operational_costs WHERE source = 'manual'")
-    assert [float(r[0]) for r in rows] == [123.45]
+    try:
+        run_etl(generated_dir, tmp_path, settings=etl_settings)
+        rows = _query(etl_settings, "SELECT amount FROM operational_costs WHERE source = 'manual'")
+        assert [float(r[0]) for r in rows] == [123.45]
+    finally:  # leave the ledger as the ETL loaded it, for the KPI tests
+        with psycopg.connect(**etl_settings.connect_kwargs()) as connection:
+            connection.execute("DELETE FROM operational_costs WHERE source = 'manual'")
