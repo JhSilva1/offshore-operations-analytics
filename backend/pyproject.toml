@@ -5,7 +5,7 @@ description = "Offshore Operations Analytics Dashboard - FastAPI backend (simula
 license = "MIT"
 requires-python = ">=3.14,<3.15"
 dependencies = [
-    "fastapi>=0.140,<0.150",
+    "fastapi>=0.140,<0.169",
     "uvicorn[standard]>=0.30",
     "pydantic-settings>=2.6",
     "sqlalchemy>=2.1,<2.2",
