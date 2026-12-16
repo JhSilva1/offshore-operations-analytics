@@ -4,7 +4,7 @@ Last updated: 2026-12-16
 
 ## Current phase
 
-**Phase 4 - MVP**, step 4.7: fuel and costs API (summaries, daily and monthly series, breakdowns, budget variance, CSV).
+**Phase 4 - MVP**, step 4.8: frontend shell (routes, sign-in page, sidebar by role, loading, empty and error states).
 
 ## Completed
 
@@ -32,25 +32,25 @@ Last updated: 2026-12-16
 | 2026-12-16 | Step 4.4 - Fleet API: list, detail, create, update, CSV export | Swagger: Viewer got 403 on `PATCH /vessels/SIM-PSV-03`, Operations Manager got 200; `audit_logs` showed each status change before and after; CSV export downloaded 24 vessels; commit `2c9ea8b`; CI green |
 | 2026-12-16 | Step 4.5 - Equipment API: list, detail with health, readings, CSV; database sessions in UTC | `pytest` 185 passed on Windows; Swagger checks done; commit `a684646`; CI green |
 | 2026-12-16 | Step 4.6 - Maintenance API: orders, workflow, reliability by equipment, CSV; migration `0005` | `pytest` 219 passed in `backend/` and 77 in `pipelines/` on Windows; `alembic current` showed `0005 (head)` after rebuilding the `migrate` image; Swagger: overdue list, `POST` opened `SIM-MO-A00001` (201), `PATCH` to `in_progress` and `completed`, then 422 on the completed order; commit `2dc726c`; CI green |
+| 2026-12-16 | Step 4.7 - Fuel and costs API: summaries, daily and monthly series, breakdowns by mode, category, vessel and cost center, budget variance, CSV | `pytest` 254 passed in `backend/` and 86 in `pipelines/` on Windows; Swagger values confirmed by the owner (fuel, CO2, total cost and budget variance equal the catalog; Viewer 403 on costs); commit `a8c334e`; CI green |
 
 ## In progress
 
-Step 4.7 - Fuel and costs API. No migration. Done when:
+Step 4.8 - Frontend shell. No backend change. Done when:
 
-- [ ] `uv run pytest` passes in `backend/` (254 tests) and in `pipelines/` (86 tests).
-- [ ] In Swagger, for `start=2025-12-01` and `end=2026-12-01`: `GET /api/v1/fuel/summary` shows the catalog fuel (61253.008 m3, 0.5117 m3/h) and CO2 (166920.6 t); `GET /api/v1/costs/summary` shows the catalog total (168742730.14); `GET /api/v1/costs/monthly` shows `period_total.budget_variance_pct` -0.34.
-- [ ] As `demo.viewer`: `GET /api/v1/costs/summary` is 403 and `GET /api/v1/fuel/records` has `null` prices and costs.
+- [ ] In `frontend/`: `npm ci`, `npm run typecheck`, `npm test` (25 tests) and `npm run build` pass.
+- [ ] At <http://localhost:8080>: opening `/fleet` signed out shows the sign-in page; signing in as `demo.viewer` returns to Fleet; the menu has no Costs item and `/costs` shows "No access"; as `demo.admin` the menu has every module; Sign out returns to the sign-in page.
+- [ ] A wrong password shows the lockout message; the System status page shows API `online` and Database `connected`.
 - [ ] CI green.
 
 ## Next steps
 
 Phase 4 plan (approved 2026-12-16):
 
-1. 4.8 Frontend shell: routes, login page, sidebar, loading, empty and error states.
-2. 4.9 Executive dashboard page.
-3. 4.10 Fleet and equipment pages.
-4. 4.11 Maintenance, fuel and costs pages.
-5. 4.12 MVP acceptance checklist (clean Windows install, 80% coverage in `domain/`, Swagger examples, READMEs).
+1. 4.9 Executive dashboard page.
+2. 4.10 Fleet and equipment pages.
+3. 4.11 Maintenance, fuel and costs pages.
+4. 4.12 MVP acceptance checklist (clean Windows install, 80% coverage in `domain/`, Swagger examples, READMEs).
 
 ## Pending decisions
 

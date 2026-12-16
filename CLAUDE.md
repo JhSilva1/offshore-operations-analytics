@@ -41,11 +41,12 @@ The owner is learning while building and must be able to explain every line in a
 - A KPI has one definition: the reference query in `analytics/sql/kpi/`. Changing a formula means changing the query, `docs/kpi-catalog.md` and `test_kpi_reference.py` together. API and Power BI must return the same value as the query.
 - Authentication follows ADR-0009: never return the token to the web app in a body or store it in `localStorage`; refused sign-ins always get the same 401 message; passwords only as Argon2 hashes; tests use their own random `JWT_SECRET_KEY` (`backend/tests/conftest.py`).
 - Every endpoint uses `require_permission(...)` unless it is listed as public or signed-in only in `tests/api/test_route_permissions.py`; new routers go in `ROUTERS` in `app/main.py`. A migration that adds a table the API must write also grants that write to `ooad_api` (never `DELETE` without a decision).
-- Dashboard and reliability numbers come only from the reference queries (`app/db/reference_queries.py` runs `analytics/sql/kpi/*.sql`); never re-implement a KPI formula in Python or TypeScript. Card definitions are in `app/domain/kpi.py`. The backend image gets `analytics/sql` through the named build context `analytics`.
+- Dashboard, reliability, fuel and cost numbers come only from the reference queries (`app/db/reference_queries.py` runs `analytics/sql/kpi/*.sql`); never re-implement a KPI formula in Python or TypeScript. Card definitions are in `app/domain/kpi.py`. The backend image gets `analytics/sql` through the named build context `analytics`.
 - New list and write endpoints follow `docs/api-conventions.md`: `Page[...]` with `Paging`, `parse_sort` with an allow-list, `like_pattern` for search, `csv_safe` for exports, codes in URLs, no delete, audit on every write and export.
 - Database sessions run in UTC (`CONNECT_ARGS` in `app/db/session.py`); test engines use the same arguments. Never expose `equipment_readings.injected_anomaly` through the API.
 - The frontend calls only relative `/api/v1/...` URLs; never hard-code `http://localhost:8000` in frontend code.
 - UI text is in English; colors come from the `@theme` tokens in `frontend/src/index.css`.
+- Frontend API calls go through `apiRequest()` (`frontend/src/lib/api.ts`) with TanStack Query; pages show `LoadingState`, `EmptyState` and `ErrorState` (`frontend/src/components/ui/states.tsx`). A page needs `RequirePermission` with the same permission its API checks; hiding a menu item is never the only protection. The session lives only in the httpOnly cookie.
 
 ## Where things are
 

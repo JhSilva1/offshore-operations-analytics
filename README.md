@@ -28,7 +28,7 @@ Nothing is runnable yet. This section is updated as each phase is delivered with
 ## Planned stack
 
 - **Backend:** Python 3.14, FastAPI, SQLAlchemy 2.1, Pydantic 2, Alembic, PostgreSQL 18
-- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS 4, Recharts, TanStack Query
+- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS 4, React Router, Recharts, TanStack Query
 - **Data:** Pandas, NumPy, Faker, ETL pipeline with quality reports
 - **BI:** Power BI Desktop, DAX, star schema views in PostgreSQL
 - **Quality:** Pytest, Ruff, Vitest, GitHub Actions (lint, tests with a real PostgreSQL, Docker builds, Gitleaks secret scan), Dependabot

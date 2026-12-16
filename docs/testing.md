@@ -36,7 +36,14 @@ uv run pytest --cov=app             # with coverage report
 | `npm test` | Component tests with Vitest and Testing Library, `fetch` replaced by fakes |
 | `npm run build` | Type check + production bundle |
 
-Component tests cover the three states of the System status card: healthy, database unavailable (HTTP 503) and API unreachable.
+Component tests (`frontend/tests/`, 25 tests) cover:
+
+- the System status card: healthy, database unavailable (HTTP 503) and API unreachable;
+- sign-in: redirect to the sign-in page and back, wrong password (lockout text), too many attempts (429), demo account list, sign-out, API down;
+- the layout: menu items per role, the current page marked, `No access` for a page the role cannot open, page not found, the small-screen menu, the simulated-data notice;
+- the HTTP client: error messages from the API's `detail`, field errors, network failure, and the user being signed out locally when any request answers 401.
+
+`tests/helpers.tsx` replaces `fetch` with fake API answers per `METHOD /path`.
 
 ## Pipelines tests (generator and ETL)
 

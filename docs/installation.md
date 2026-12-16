@@ -104,7 +104,7 @@ docker compose ps
 
 Wait until `ooad-db`, `ooad-backend` and `ooad-frontend` all show `(healthy)`. Then open:
 
-- Web portal: <http://localhost:8080> - the System status card must show API `online` and Database `connected`
+- Web portal: <http://localhost:8080> - sign in with a demo account (see [Create users](#create-users); the password is `DEMO_USERS_PASSWORD` from `.env`); the System status page must show API `online` and Database `connected`
 - Health check: <http://localhost:8000/api/v1/health> - expected `{"status":"ok","database":"ok"}`
 - Interactive API docs (Swagger): <http://localhost:8000/docs>
 

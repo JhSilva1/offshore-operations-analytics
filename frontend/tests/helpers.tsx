@@ -1,0 +1,58 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+import { render } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { vi } from "vitest";
+
+import { App } from "../src/app/App.tsx";
+import { createQueryClient } from "../src/lib/queryClient.ts";
+import type { User } from "../src/types/api.ts";
+
+const ALL_READS = [
+  "dashboard:read", "vessels:read", "equipment:read", "maintenance:read", "fuel:read",
+  "missions:read", "alerts:read",
+];
+
+export const ADMIN: User = {
+  id: 1,
+  email: "demo.admin@ooad.example",
+  full_name: "Demo Administrator",
+  role: "Administrator",
+  permissions: [...ALL_READS, "costs:read", "reports:export"],
+};
+
+export const VIEWER: User = {
+  id: 5,
+  email: "demo.viewer@ooad.example",
+  full_name: "Demo Viewer",
+  role: "Viewer",
+  permissions: ALL_READS,
+};
+
+type Answer = { status: number; body?: unknown };
+
+/** Replaces fetch: each "METHOD /path" gets its answer; anything else is a 404. */
+export function mockApi(routes: Record<string, Answer | (() => Answer)>) {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input), "http://localhost");
+    const key = `${init?.method ?? "GET"} ${url.pathname.replace("/api/v1", "")}`;
+    const route = routes[key];
+    const answer = typeof route === "function" ? route() : (route ?? { status: 404 });
+    return new Response(answer.body === undefined ? null : JSON.stringify(answer.body), {
+      status: answer.status,
+      headers: { "Content-Type": "application/json" },
+    });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+export function renderApp(path: string) {
+  const client = createQueryClient(false);
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}

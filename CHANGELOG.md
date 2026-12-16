@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 4, step 4.8)
+
+- Frontend shell with React Router: sign-in page (cookie session, demo account list, messages for a wrong password with the lockout rule, too many attempts and API down), protected routes that return to the page asked for, sidebar and small-screen menu showing only the modules the role may open, user name and role with Sign out, "No access" and "Page not found" pages, skip link.
+- Shared states in `frontend/src/components/ui/states.tsx` (loading, empty, error with retry, no access) and `PageHeader`.
+- `apiRequest()` in `frontend/src/lib/api.ts`: same-origin calls with the session cookie, the API's `detail` as the error message, status 0 for a network failure. Any 401 signs the user out locally (`frontend/src/lib/queryClient.ts`); 4xx answers are never retried.
+- Module pages (dashboard, fleet, equipment, maintenance, fuel, costs) say which later step builds them and which API they will use; no made-up numbers.
+- 22 frontend tests (sign-in, layout per role, HTTP client, error messages).
+
+### Changed
+
+- The System status card moved to its own page, `/system`.
+- `frontend/package.json`: dependency `react-router` 8; Node 22.22 or newer (needed by React Router 8; Docker and CI use Node 26).
+
 ### Added (phase 4, step 4.7)
 
 - Fuel API (permission `fuel:read`, read-only): `GET /api/v1/fuel/summary` (fuel, hours at sea, fuel per hour, estimated CO2, fuel per operating mode), `GET /api/v1/fuel/daily` (at most 366 days), `GET /api/v1/fuel/monthly`, `GET /api/v1/fuel/records` (pages, filters by vessel, mode and dates, sort) and `GET /api/v1/fuel/records/export.csv` (also `reports:export`, audited). Fuel prices and costs are `null` for roles without `costs:read`.
