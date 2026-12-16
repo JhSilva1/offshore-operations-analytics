@@ -131,7 +131,7 @@ the monthly variance shows the events of the year (dry docks, failures, the laid
 ## Planted data problems
 
 By default, the generator damages a small number of rows so the ETL has realistic problems to
-handle. Each one is listed in `injected_issues.csv` with its file, row (counted from 1, header
+handle ([etl.md](etl.md) explains what the ETL does with each one). Each one is listed in `injected_issues.csv` with its file, row (counted from 1, header
 not counted), column, original value and planted value. Each row has at most one problem.
 
 | File | Problem | Rows |
@@ -155,5 +155,5 @@ not counted), column, original value and planted value. Each row has at most one
 - Weather, sea state, cargo volumes and charter rates are not simulated.
 - Equipment does not age within the period: failure risk does not depend on run hours.
 - One fuel type (marine gas oil) and one currency (USD).
-- Output is identical across runs on the same machine. NumPy's generators are designed to give
-  the same numbers on every platform, but this was only tested on Linux (CI).
+- Output was checked byte for byte on Linux and Windows (same SHA-256 checksums for seed 42).
+  Other platforms have not been checked.

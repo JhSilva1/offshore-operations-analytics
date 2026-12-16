@@ -34,9 +34,9 @@ uv run pytest --cov=app             # with coverage report
 
 Component tests cover the three states of the System status card: healthy, database unavailable (HTTP 503) and API unreachable.
 
-## Pipelines tests (synthetic data generator)
+## Pipelines tests (generator and ETL)
 
-From `pipelines/` (no database needed):
+From `pipelines/`. The load tests in `tests/integration/` need PostgreSQL (same `.env` as the backend) and are skipped when it is not reachable; the other tests need no database:
 
 ```powershell
 uv run ruff check .
@@ -50,6 +50,9 @@ uv run pytest
 | `test_catalog.py` | Codes and simulated ranges match migration `0003` |
 | `test_coherence.py` | The tables agree with each other and with the database rules: no overlapping missions, nothing during dry dock or lay-up, 24 h per vessel-day, order dates in order, readings unique with run hours only going up, fuel and maintenance ledger lines equal their sources, budgets on day 1 |
 | `test_quality_issues.py` | Every planted data problem is at the row and column `injected_issues.csv` says, at most one per row, and the counts match the manifest |
+| `test_etl_transform.py` | ETL cleaning against the answer key: each planted problem gets the expected outcome, corrections restore the original value, clean files raise no issue, single rules (imputation, duplicate key, bad number, bad date, missing column) |
+| `test_specs.py` | The ETL's allowed values match the database `CHECK` constraints in the backend models |
+| `integration/test_etl_load.py` | Load into the throwaway database `ooad_test_etl` (migrated with the backend's Alembic): row counts, a second run with 0 inserted and 0 updated, the `etl_runs` log, a failed run that writes nothing, manual cost lines untouched, fuel ledger against fuel records |
 
 The coherence tests use the clean output (`--clean`); the other tests use the default output with planted problems.
 
@@ -61,6 +64,7 @@ Tests never change the development database `ooad`. They create databases next t
 | --- | --- | --- |
 | `ooad_test_migrations` | `test_migrations.py` | `upgrade head`, `downgrade base`, `upgrade head` again |
 | `ooad_test_schema` | `test_schema.py` (fixture `migrated_engine` in `conftest.py`) | Migrated once per test session; each test runs in a transaction that is rolled back |
+| `ooad_test_etl` | `pipelines/tests/integration/` | Created and migrated once per session, loaded by the ETL, dropped at the end |
 
 `test_schema.py` tries to break each business rule directly in PostgreSQL (simulated codes, overlapping missions, fuel hours, budget month, completed orders, e-mail case, audit trail) and expects the database to refuse. It also compares the models with the migrated schema, like `alembic check`.
 
@@ -79,7 +83,7 @@ uv run python -m app.db.data_dictionary
 | Job | What it does |
 | --- | --- |
 | Backend - lint and tests | Ruff lint and format check; Pytest with coverage against a PostgreSQL 18 service container |
-| Pipelines - lint and generator tests | Ruff lint and format check; Pytest; runs the generator from the command line |
+| Pipelines - generator and ETL tests | Ruff lint and format check; Pytest with a PostgreSQL 18 service (ETL load tests); runs the generator and an ETL dry run from the command line |
 | Frontend - types, tests and build | `npm ci`, TypeScript check, Vitest, Vite production build |
 | Docker images build | Builds the backend and frontend images, then runs a smoke test inside each one (backend: Python 3.14 and main imports as the non-root user; frontend: built files present) |
 | Secret scan (Gitleaks) | Scans the full Git history for committed secrets |

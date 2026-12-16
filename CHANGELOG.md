@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 3, step 3.3)
+
+- ETL (`uv run python -m ooad_pipelines.etl`): reads `data/raw/`, validates every column against a spec that matches the database, removes duplicates, corrects what is certain (code format, dd/mm/yyyy dates, litres instead of m3), imputes missing fuel prices from the month's price, and rejects the rest with the reason.
+- Idempotent load into PostgreSQL in one transaction: staging tables filled with `COPY`, then upsert on natural keys that leaves unchanged rows alone; generated cost lines are replaced, manual ones never touched (ADR-0008).
+- Every run is logged in `etl_runs`, including failed runs.
+- Quality report in `data/processed/`: `quality_report.md` and `.json`, `issues.csv`, `rejected/<file>.csv`, plus a reconciliation of fuel records and completed orders against the cost ledger.
+- `--dry-run` to check files and write the report without touching the database.
+- 24 ETL tests: every planted problem gets the expected outcome and fixes restore the original value; clean files raise no issue; allowed values match the database `CHECK` constraints; load tests in a throwaway database (`ooad_test_etl`) cover counts, a second run that changes nothing, the run log, a failed run that writes nothing, and manual cost lines left untouched.
+- `docs/etl.md` and ADR-0008.
+
+### Changed
+
+- CI job "Pipelines" now has a PostgreSQL 18 service and runs the ETL tests and a dry run.
+
 ### Added (phase 3, step 3.2)
 
 - Synthetic data generator (`pipelines/`, run with `uv run python -m ooad_pipelines.generate --seed 42`): one simulated year for 24 fictitious vessels, written as 8 CSV files plus `manifest.json` to `data/raw/`. Vessels, equipment, missions, fuel records, sensor readings, maintenance orders, cost ledger and monthly budgets all come from one daily plan per vessel, so they agree with each other.

@@ -127,6 +127,18 @@ Set-Location ..
 
 The CSV files, `injected_issues.csv` and `manifest.json` go to `data/raw/`, which git ignores. Running it again with the same seed overwrites them with identical files. What the data contains: [simulation-assumptions.md](simulation-assumptions.md).
 
+### Load the simulated data into the database
+
+With the database running and migrations applied (step 6), from the `pipelines` folder:
+
+```powershell
+Set-Location pipelines
+uv run python -m ooad_pipelines.etl
+Set-Location ..
+```
+
+The quality report goes to `data/processed/quality_report.md`. Running the ETL again changes nothing. Details: [etl.md](etl.md).
+
 ### Frontend with hot reload (optional)
 
 For fast UI work, run the Vite dev server on your machine instead of the container. It forwards `/api` to the backend on port 8000:

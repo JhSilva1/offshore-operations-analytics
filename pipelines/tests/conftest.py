@@ -33,6 +33,14 @@ def generated_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return folder
 
 
+@pytest.fixture(scope="session")
+def clean_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Files written with --clean: no planted data problems."""
+    folder = tmp_path_factory.mktemp("raw_clean")
+    generate(GeneratorConfig(seed=42, inject_quality_issues=False), folder)
+    return folder
+
+
 def read_csv(path: Path) -> list[dict[str, str]]:
     with path.open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))

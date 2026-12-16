@@ -37,6 +37,7 @@ The owner is learning while building and must be able to explain every line in a
 - Every new table or column: change the model, generate a migration with `--autogenerate`, review it by hand, regenerate the data dictionary. Reference data goes in its own data migration.
 - Business rules that must hold for every row live in the schema (ADR-0007) and get a test in `tests/integration/test_schema.py`.
 - Generated data must stay reproducible: same seed, same bytes. Simulated parameters live in `pipelines/ooad_pipelines/generators/catalog.py` and are explained in `docs/simulation-assumptions.md`; reference codes there must match migration `0003` (a test checks this).
+- The ETL fixes a value only when the result is certain; otherwise it rejects the row and logs why (`docs/etl.md`). Loads are idempotent upserts in one transaction (ADR-0008); it never deletes rows except generated cost lines it replaces.
 - The frontend calls only relative `/api/v1/...` URLs; never hard-code `http://localhost:8000` in frontend code.
 - UI text is in English; colors come from the `@theme` tokens in `frontend/src/index.css`.
 
@@ -46,6 +47,7 @@ The owner is learning while building and must be able to explain every line in a
 - Decisions: `docs/decisions/`
 - Current phase, pending work and commands: `PROJECT_STATUS.md`
 - What the simulated data contains and why: `docs/simulation-assumptions.md`
+- How the ETL cleans and loads it: `docs/etl.md`
 - Phases and gates: `ROADMAP.md`
 
 ## Commands
@@ -77,6 +79,8 @@ uv sync                                      # install locked dependencies
 uv run ruff check .                          # lint
 uv run pytest                                # generator tests (no database needed)
 uv run python -m ooad_pipelines.generate --seed 42   # write simulated CSV files to data/raw/
+uv run python -m ooad_pipelines.etl --dry-run        # validate and write the quality report only
+uv run python -m ooad_pipelines.etl                  # load data/raw/ into the database in .env
 ```
 
 Frontend, from `frontend/`:
