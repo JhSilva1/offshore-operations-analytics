@@ -43,7 +43,8 @@ notepad .env
 
 - `JWT_SECRET_KEY`: the value just printed. The API refuses to start while it is missing, shorter than 32 characters or `change-me`.
 - `JWT_ACCESS_TOKEN_EXPIRE_MINUTES=60`.
-- `DEMO_USERS_PASSWORD`: a password of your choice with at least 12 characters, for the demo accounts (step 6).
+- `DEMO_USERS_PASSWORD`: a password of your choice with at least 12 characters, for the demo accounts (step 7).
+- `POSTGRES_API_PASSWORD`: another value from the command above, for the API's database role (step 5).
 
 `.env` is listed in `.gitignore` and must never be committed.
 
@@ -68,7 +69,29 @@ docker compose exec db psql -U ooad_app -d ooad -c "SELECT version();"
 
 Expected: one row starting with `PostgreSQL 18.`
 
-## 5. Start the backend API and the frontend
+## 5. Apply database migrations and enable the API database role
+
+Migrations create and change the database structure. They run as the owner role
+(`POSTGRES_USER`), in a one-off container. Run them after the first start and after every pull
+that adds files to `backend/migrations/versions/`:
+
+```powershell
+docker compose run --rm migrate
+docker compose run --rm migrate alembic current
+```
+
+`alembic current` must show the newest revision followed by `(head)`.
+
+The running API does not use the owner role. It connects as `ooad_api`, which can read every
+table but write only where the MVP needs it, and can never delete or change the schema
+(ADR-0010). Once, after the first migration run, and again whenever you change
+`POSTGRES_API_PASSWORD` in `.env`:
+
+```powershell
+docker compose run --rm migrate python -m app.cli set-api-db-password
+```
+
+## 6. Start the backend API and the frontend
 
 ```powershell
 docker compose up -d --build
@@ -78,20 +101,12 @@ docker compose ps
 Wait until `ooad-db`, `ooad-backend` and `ooad-frontend` all show `(healthy)`. Then open:
 
 - Web portal: <http://localhost:8080> - the System status card must show API `online` and Database `connected`
-
 - Health check: <http://localhost:8000/api/v1/health> - expected `{"status":"ok","database":"ok"}`
 - Interactive API docs (Swagger): <http://localhost:8000/docs>
 
-## 6. Apply database migrations
-
-Migrations create and change the database structure. Run them after the first start and after every pull that adds files to `backend/migrations/versions/`:
-
-```powershell
-docker compose exec backend alembic upgrade head
-docker compose exec backend alembic current
-```
-
-`alembic current` must show the newest revision followed by `(head)`.
+If `ooad-backend` stays unhealthy, run `docker compose logs backend`. "password authentication
+failed for user ooad_api" means the role password was not set yet: run the
+`set-api-db-password` command above, then `docker compose up -d`.
 
 After changing code, rebuild only what changed: `docker compose up -d --build backend` or `docker compose up -d --build frontend`.
 

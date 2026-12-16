@@ -11,9 +11,13 @@ from slowapi.errors import RateLimitExceeded
 from app.core.config import get_settings
 from app.core.rate_limit import limiter, rate_limit_exceeded
 from app.modules.auth.router import router as auth_router
+from app.modules.auth.user_router import router as user_router
 from app.modules.health.router import router as health_router
 
 API_V1_PREFIX = "/api/v1"
+# Every router of the API, in one list: the app includes them all, and a test checks that each
+# endpoint is public on purpose or requires a permission (tests/api/test_route_permissions.py).
+ROUTERS = [health_router, auth_router, user_router]
 
 
 def create_app() -> FastAPI:
@@ -38,8 +42,8 @@ def create_app() -> FastAPI:
     )
     app.state.limiter = limiter
     app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded)
-    app.include_router(health_router, prefix=API_V1_PREFIX)
-    app.include_router(auth_router, prefix=API_V1_PREFIX)
+    for router in ROUTERS:
+        app.include_router(router, prefix=API_V1_PREFIX)
     return app
 
 

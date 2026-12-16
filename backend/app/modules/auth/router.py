@@ -19,7 +19,7 @@ INVALID = {"description": "Invalid email or password (same answer for every reas
 TOO_MANY = {"description": "Too many attempts from this address; wait a minute"}
 
 
-def _client(request: Request) -> service.ClientInfo:
+def client_info(request: Request) -> service.ClientInfo:
     return service.ClientInfo(
         ip_address=request.client.host if request.client else None,
         user_agent=request.headers.get("user-agent"),
@@ -28,7 +28,7 @@ def _client(request: Request) -> service.ClientInfo:
 
 def _login_or_401(db: Session, email: str, password: str, request: Request):
     try:
-        return service.login(db, email, password, _client(request), get_settings())
+        return service.login(db, email, password, client_info(request), get_settings())
     except service.AuthenticationError as error:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -80,7 +80,7 @@ def logout(
     request: Request, response: Response, user: CurrentUser, db: Annotated[Session, Depends(get_db)]
 ) -> None:
     """Removes the session cookie. A bearer token stays valid until it expires (60 minutes)."""
-    service.logout(db, user.id, _client(request))
+    service.logout(db, user.id, client_info(request))
     response.delete_cookie(
         SESSION_COOKIE,
         path="/api",

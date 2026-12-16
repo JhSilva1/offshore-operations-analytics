@@ -23,7 +23,15 @@ class HealthResponse(BaseModel):
 @router.get(
     "",
     response_model=HealthResponse,
-    responses={503: {"model": HealthResponse, "description": "Database unavailable"}},
+    responses={
+        503: {
+            "model": HealthResponse,
+            "description": "Database unavailable",
+            "content": {
+                "application/json": {"example": {"status": "degraded", "database": "unavailable"}}
+            },
+        }
+    },
 )
 def health(response: Response, db: Annotated[Session, Depends(get_db)]) -> HealthResponse:
     if database_is_reachable(db):

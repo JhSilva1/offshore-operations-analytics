@@ -4,7 +4,7 @@ Last updated: 2026-12-16
 
 ## Current phase
 
-**Phase 4 - MVP**, step 4.1: sign-in (Argon2 passwords, JWT in an httpOnly cookie, lockout, rate limit, audit).
+**Phase 4 - MVP**, step 4.2: permissions per endpoint, audit of changes, least-privilege database role for the API.
 
 ## Completed
 
@@ -26,33 +26,32 @@ Last updated: 2026-12-16
 | 2026-12-16 | Step 3.4 - KPI catalog and reference SQL queries | `pytest` 74 passed on Windows; `ooad_pipelines.kpi` on the development database returned the catalog values; commit `edefc0a`; CI #16 green |
 | 2026-12-16 | **Phase 3 done** - gate met: full simulated dataset loaded, generator and ETL tests pass, quality report generated | Steps 3.1 to 3.4 above |
 | 2026-12-16 | Phase 4 plan approved: 12 steps; decisions D8 (token in httpOnly cookie), D9 (60-minute session, no refresh token), D10 (demo users from the command line), D11 (MVP edits: vessels and maintenance orders only) | Owner approval in chat |
+| 2026-12-16 | Step 4.1 - Sign-in: Argon2, JWT in httpOnly cookie, lockout, rate limit, audit (ADR-0009) | `pytest` 66 passed on Windows; 5 demo accounts created; Swagger Authorize worked; 6th wrong login in a minute got 429; commit `223d4ea`; CI green |
 
 ## In progress
 
-Step 4.1 - Sign-in, see ADR-0009. Done when:
+Step 4.2 - Permissions and database roles, see ADR-0010. Done when:
 
-- [ ] `JWT_SECRET_KEY` and `DEMO_USERS_PASSWORD` set in `.env`; backend container healthy after `docker compose up -d --build`.
-- [ ] `uv run pytest` passes in `backend/` (66 tests, including 18 sign-in API tests against PostgreSQL 18).
-- [ ] `uv run python -m app.cli create-demo-users` creates the 5 demo accounts.
-- [ ] In Swagger (`/docs`): Authorize with a demo account, then `GET /api/v1/auth/me` returns 200.
-- [ ] The sixth wrong login within a minute returns 429.
+- [ ] `POSTGRES_API_PASSWORD` set in `.env`; `docker compose run --rm migrate` shows `0004 (head)`; `set-api-db-password` done; backend healthy as `ooad_api`.
+- [ ] `uv run pytest` passes in `backend/` (107 tests).
+- [ ] In Swagger, `GET /api/v1/users` returns 200 for `demo.admin` and 403 for `demo.viewer`.
+- [ ] As `ooad_api`, `DELETE FROM vessels` is refused with "permission denied".
 - [ ] CI green.
 
 ## Next steps
 
 Phase 4 plan (approved 2026-12-16):
 
-1. 4.2 Permissions per role on every endpoint (401/403), audit of every change, least-privilege database user.
-2. 4.3 Dashboard API: the 8 KPIs from the reference queries, monthly trend, vessel comparison; test API = SQL.
-3. 4.4 Fleet API (list, detail, filters, create and edit for Administrator and Operations Manager, CSV).
-4. 4.5 Equipment API (by vessel, latest readings, simulated ranges, status).
-5. 4.6 Maintenance API (orders, filters, overdue, create and update, MTBF and MTTR per equipment).
-6. 4.7 Fuel and costs API (daily and monthly fuel, CO2, costs by category, vessel and cost center, monthly budget variance, CSV).
-7. 4.8 Frontend shell: routes, login page, sidebar, loading, empty and error states.
-8. 4.9 Executive dashboard page.
-9. 4.10 Fleet and equipment pages.
-10. 4.11 Maintenance, fuel and costs pages.
-11. 4.12 MVP acceptance checklist (clean Windows install, 80% coverage in `domain/`, Swagger examples, READMEs).
+1. 4.3 Dashboard API: the 8 KPIs from the reference queries, monthly trend, vessel comparison; test API = SQL.
+2. 4.4 Fleet API (list, detail, filters, create and edit for Administrator and Operations Manager, CSV).
+3. 4.5 Equipment API (by vessel, latest readings, simulated ranges, status).
+4. 4.6 Maintenance API (orders, filters, overdue, create and update, MTBF and MTTR per equipment).
+5. 4.7 Fuel and costs API (daily and monthly fuel, CO2, costs by category, vessel and cost center, monthly budget variance, CSV).
+6. 4.8 Frontend shell: routes, login page, sidebar, loading, empty and error states.
+7. 4.9 Executive dashboard page.
+8. 4.10 Fleet and equipment pages.
+9. 4.11 Maintenance, fuel and costs pages.
+10. 4.12 MVP acceptance checklist (clean Windows install, 80% coverage in `domain/`, Swagger examples, READMEs).
 
 ## Pending decisions
 
@@ -63,7 +62,7 @@ None.
 - Lesson learned (2026-12-16): a green CI that only *builds* images did not catch a broken runtime. The Docker job now also runs a smoke test inside each image, and Dependabot no longer proposes Python minor or Node major upgrades.
 
 - On the owner's machine, Windows does not allow binding port 5432, so `.env` uses `POSTGRES_HOST_PORT=5433`.
-- The official PostgreSQL image creates `ooad_app` as a superuser. Fine for local development; a least-privilege application role is planned for phase 4 (auth and RBAC).
+- The official PostgreSQL image creates `ooad_app` as a superuser. Since step 4.2 only migrations, the ETL, admin commands and tests use it; the API runs as `ooad_api` (ADR-0010).
 - `btree_gist` must be allow-listed on Azure Database for PostgreSQL before migrations run there (phase 8).
 - Pytest shows deprecation warnings that come from dependencies: the Starlette test client using `httpx`, and slowapi 0.1.10 calling `asyncio.iscoroutinefunction`, which Python 3.16 removes. Nothing breaks on Python 3.14; slowapi must be updated or replaced before any move to 3.16.
 
@@ -73,7 +72,7 @@ See `docs/installation.md`. Short version, from the repository root:
 
 ```powershell
 docker compose up -d --build   # start db + backend + frontend (http://localhost:8080)
-docker compose exec backend alembic upgrade head   # apply migrations (now up to 0003)
+docker compose run --rm migrate   # apply migrations as the owner role (now up to 0004)
 docker compose ps              # both must be "healthy"
 docker compose down            # stop, keeps data
 ```

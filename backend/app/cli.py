@@ -3,19 +3,22 @@
     uv run python -m app.cli create-user --email ana@example.com --name "Ana Souza" \
         --role Administrator
     uv run python -m app.cli create-demo-users
+    uv run python -m app.cli set-api-db-password
 
 create-user asks for the password in the terminal (it is not echoed and never stored in plain
 text). create-demo-users creates one account per role, all with DEMO_USERS_PASSWORD from .env.
+set-api-db-password lets the database role ooad_api sign in, with POSTGRES_API_PASSWORD from .env.
 """
 
 import argparse
 import getpass
 import sys
 
+from psycopg import sql
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.db.session import get_session_factory
+from app.db.session import get_engine, get_session_factory
 from app.modules.auth import repository
 from app.modules.auth.service import UserCreationError, create_user
 
@@ -74,6 +77,38 @@ def _create_demo_users(_: argparse.Namespace) -> int:
     return 0
 
 
+API_DB_ROLE = "ooad_api"  # created by migration 0004
+MIN_DB_PASSWORD_LENGTH = 16
+
+
+def _set_api_db_password(_: argparse.Namespace) -> int:
+    """Turn on LOGIN for ooad_api with POSTGRES_API_PASSWORD. Runs as the owner role in .env."""
+    secret = get_settings().postgres_api_password
+    password = secret.get_secret_value() if secret else ""
+    if len(password) < MIN_DB_PASSWORD_LENGTH or "change-me" in password:
+        print(
+            f"Set POSTGRES_API_PASSWORD in .env first ({MIN_DB_PASSWORD_LENGTH}+ characters).",
+            file=sys.stderr,
+        )
+        return 1
+    statement = sql.SQL("ALTER ROLE {} WITH LOGIN PASSWORD {}").format(
+        sql.Identifier(API_DB_ROLE), sql.Literal(password)
+    )
+    connection = get_engine().raw_connection()
+    try:
+        with connection.driver_connection.cursor() as cursor:
+            cursor.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (API_DB_ROLE,))
+            if cursor.fetchone() is None:
+                print("Role ooad_api not found: run the migrations first.", file=sys.stderr)
+                return 1
+            cursor.execute(statement)
+        connection.commit()
+    finally:
+        connection.close()
+    print("Database role ooad_api can now sign in with POSTGRES_API_PASSWORD.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description="OOAD administration")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -84,6 +119,10 @@ def main(argv: list[str] | None = None) -> int:
     user.set_defaults(handler=_create_user)
     demo = commands.add_parser("create-demo-users", help="one demo account per role")
     demo.set_defaults(handler=_create_demo_users)
+    api_db = commands.add_parser(
+        "set-api-db-password", help="let the API's database role sign in (POSTGRES_API_PASSWORD)"
+    )
+    api_db.set_defaults(handler=_set_api_db_password)
     args = parser.parse_args(argv)
     return args.handler(args)
 

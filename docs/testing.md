@@ -7,8 +7,8 @@ Last reviewed: 2026-12-16
 | Folder | What it tests | Needs PostgreSQL? |
 | --- | --- | --- |
 | `backend/tests/unit/` | Pure logic and project rules (e.g. migration history has one head) | No |
-| `backend/tests/api/` | HTTP endpoints with the database replaced by fakes | No |
-| `backend/tests/integration/` | Real database: connection, migrations up and down, schema rules (`test_schema.py`), sign-in API (`test_auth_api.py`) | Yes |
+| `backend/tests/api/` | HTTP endpoints with the database replaced by fakes; `test_route_permissions.py` checks that every endpoint is public on purpose or protected | No |
+| `backend/tests/integration/` | Real database: connection, migrations up and down, schema rules (`test_schema.py`), sign-in API (`test_auth_api.py`), access per role (`test_permissions.py`), rights of the `ooad_api` database role (`test_api_db_role.py`) | Yes |
 
 Tests sign tokens with a random key of their own (`backend/tests/conftest.py`), so they never use the `JWT_SECRET_KEY` from `.env`.
 

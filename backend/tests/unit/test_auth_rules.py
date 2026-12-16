@@ -11,6 +11,7 @@ from app.domain.auth import (
     is_locked,
     normalize_email,
     password_problems,
+    self_change_problem,
 )
 
 NOW = datetime(2026, 12, 16, 12, 0, tzinfo=UTC)
@@ -53,3 +54,22 @@ def test_short_email_names_are_not_checked_inside_the_password() -> None:
 
 def test_email_is_compared_without_case_and_spaces() -> None:
     assert normalize_email("  Ana.Souza@Example.COM ") == "ana.souza@example.com"
+
+
+def test_administrator_cannot_remove_own_access() -> None:
+    assert self_change_problem(1, 1, None, False) == "You cannot deactivate your own account"
+    assert (
+        self_change_problem(1, 1, "Viewer", None) == "You cannot remove your own Administrator role"
+    )
+    assert self_change_problem(1, 1, "Administrator", True) is None
+    assert self_change_problem(1, 2, "Viewer", False) is None  # changing someone else is fine
+
+
+def test_api_db_password_command_refuses_a_missing_password(monkeypatch, capsys) -> None:
+    from types import SimpleNamespace
+
+    import app.cli as cli
+
+    monkeypatch.setattr(cli, "get_settings", lambda: SimpleNamespace(postgres_api_password=None))
+    assert cli.main(["set-api-db-password"]) == 1
+    assert "POSTGRES_API_PASSWORD" in capsys.readouterr().err

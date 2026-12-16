@@ -4,9 +4,13 @@ from collections.abc import Iterator
 
 import pytest
 from alembic import command
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
 
+from app.core.rate_limit import limiter
+from app.db.session import get_db
+from app.main import create_app
 from tests.integration.helpers import (
     alembic_config,
     create_throwaway_database,
@@ -43,3 +47,20 @@ def db(migrated_engine: Engine) -> Iterator[Session]:
         session.close()
         transaction.rollback()
         connection.close()
+
+
+@pytest.fixture
+def client(db: Session) -> Iterator[TestClient]:
+    """The API with its database session replaced by the rolled-back test session."""
+    app = create_app()
+
+    def _session() -> Iterator[Session]:
+        yield db
+
+    app.dependency_overrides[get_db] = _session
+    limiter.reset()
+    limiter.enabled = True
+    # https: the session cookie is Secure, so the test client sends it only over HTTPS
+    with TestClient(app, base_url="https://testserver") as test_client:
+        yield test_client
+    limiter.reset()

@@ -49,3 +49,17 @@ def password_problems(password: str, email: str) -> list[str]:
 def normalize_email(email: str) -> str:
     """E-mails are compared without case and surrounding spaces (unique index on lower(email))."""
     return email.strip().lower()
+
+
+def self_change_problem(
+    actor_id: int, target_id: int, new_role: str | None, new_active: bool | None
+) -> str | None:
+    """An administrator may not remove their own access: that could leave nobody able to
+    manage users. Returns the reason, or None when the change is allowed."""
+    if actor_id != target_id:
+        return None
+    if new_active is False:
+        return "You cannot deactivate your own account"
+    if new_role is not None and new_role != "Administrator":
+        return "You cannot remove your own Administrator role"
+    return None

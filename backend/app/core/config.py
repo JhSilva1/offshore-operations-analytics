@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     # Secure cookies are sent only over HTTPS; browsers also allow them on http://localhost.
     auth_cookie_secure: bool = True
     login_rate_limit: str = "5/minute"  # per client IP, on the login endpoints
+    # Password of the least-privilege database role ooad_api used by the running API (ADR-0010).
+    # Only `python -m app.cli set-api-db-password` and docker-compose.yml read it.
+    postgres_api_password: SecretStr | None = None
     # Shared password of the demo accounts created by `python -m app.cli create-demo-users`.
     demo_users_password: SecretStr | None = None
 

@@ -40,6 +40,7 @@ The owner is learning while building and must be able to explain every line in a
 - The ETL fixes a value only when the result is certain; otherwise it rejects the row and logs why (`docs/etl.md`). Loads are idempotent upserts in one transaction (ADR-0008); it never deletes rows except generated cost lines it replaces.
 - A KPI has one definition: the reference query in `analytics/sql/kpi/`. Changing a formula means changing the query, `docs/kpi-catalog.md` and `test_kpi_reference.py` together. API and Power BI must return the same value as the query.
 - Authentication follows ADR-0009: never return the token to the web app in a body or store it in `localStorage`; refused sign-ins always get the same 401 message; passwords only as Argon2 hashes; tests use their own random `JWT_SECRET_KEY` (`backend/tests/conftest.py`).
+- Every endpoint uses `require_permission(...)` unless it is listed as public or signed-in only in `tests/api/test_route_permissions.py`; new routers go in `ROUTERS` in `app/main.py`. A migration that adds a table the API must write also grants that write to `ooad_api` (never `DELETE` without a decision).
 - The frontend calls only relative `/api/v1/...` URLs; never hard-code `http://localhost:8000` in frontend code.
 - UI text is in English; colors come from the `@theme` tokens in `frontend/src/index.css`.
 
@@ -101,9 +102,9 @@ npm run dev           # dev server on http://localhost:5173 (proxies /api to :80
 
 Web portal in Docker: http://localhost:8080
 
-Inside Docker: `docker compose exec backend alembic upgrade head`.
+Inside Docker: `docker compose run --rm migrate` (owner role). The API container runs as `ooad_api` and cannot migrate (ADR-0010).
 Never run migration tests against the `ooad` database; they use the disposable `ooad_test`.
 
-CI: `.github/workflows/ci.yml`. Every change must keep all four jobs green. Do not weaken CI (skipping tests, removing `REQUIRE_DATABASE`, ignoring Gitleaks findings) to make a build pass.
+CI: `.github/workflows/ci.yml`. Every change must keep all five jobs green. Do not weaken CI (skipping tests, removing `REQUIRE_DATABASE`, ignoring Gitleaks findings) to make a build pass.
 
 API docs: http://localhost:8000/docs · Health: http://localhost:8000/api/v1/health

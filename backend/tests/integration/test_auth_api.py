@@ -3,7 +3,6 @@
 Each test runs inside a transaction that is rolled back, so users created here disappear.
 """
 
-from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -15,9 +14,7 @@ from app.cli import DEMO_USERS, create_demo_users
 from app.core.config import get_settings
 from app.core.rate_limit import limiter
 from app.core.security import create_access_token
-from app.db.session import get_db
 from app.domain.auth import MAX_FAILED_ATTEMPTS
-from app.main import create_app
 from app.modules.audit.models import AuditLog
 from app.modules.auth import service
 from app.modules.auth.dependencies import SESSION_COOKIE
@@ -27,22 +24,6 @@ pytestmark = pytest.mark.integration
 
 PASSWORD = "correct horse battery"
 CLIENT = service.ClientInfo(ip_address="10.0.0.1", user_agent="pytest")
-
-
-@pytest.fixture
-def client(db: Session) -> Iterator[TestClient]:
-    app = create_app()
-
-    def _session() -> Iterator[Session]:
-        yield db
-
-    app.dependency_overrides[get_db] = _session
-    limiter.reset()
-    limiter.enabled = True
-    # https: the session cookie is Secure, so the test client sends it only over HTTPS
-    with TestClient(app, base_url="https://testserver") as test_client:
-        yield test_client
-    limiter.reset()
 
 
 @pytest.fixture

@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 4, step 4.2)
+
+- `require_permission()` dependency: 401 when not signed in, 403 when the role lacks the permission; roles reload on every request.
+- User administration (Administrator only): `GET /api/v1/users`, `PATCH /api/v1/users/{id}` to change role, activate or deactivate, and unlock. An administrator cannot remove their own access.
+- Audit records of updates keep only the changed fields, before and after (`app/domain/audit.py`).
+- Migration `0004`: database role `ooad_api` for the running API - read everything, write only users (update), audit_logs (insert), vessels and maintenance_orders (insert, update); no delete, truncate or DDL (ADR-0010).
+- `python -m app.cli set-api-db-password` and the one-off `migrate` task in `docker-compose.yml`.
+- 41 tests: every endpoint public on purpose or protected (fails if a new endpoint forgets its check), access per role, audit content, self-lockout rule, and statements run as `ooad_api` (allowed ones pass, others get error 42501).
+
+### Changed
+
+- The API container connects as `ooad_api` with `POSTGRES_API_PASSWORD`; migrations run with `docker compose run --rm migrate` instead of `docker compose exec backend alembic ...`.
+- The Swagger example of the health 503 response now shows `degraded` / `unavailable`.
+
 ### Added (phase 4, step 4.1)
 
 - Sign-in: `POST /api/v1/auth/login` (web app, token in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie), `POST /api/v1/auth/token` (OAuth2 form for Swagger and API clients), `POST /api/v1/auth/logout`, `GET /api/v1/auth/me` (ADR-0009).
