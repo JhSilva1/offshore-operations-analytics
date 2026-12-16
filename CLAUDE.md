@@ -34,6 +34,8 @@ The owner is learning while building and must be able to explain every line in a
 - KPIs are calculated in the backend or the database, never by an LLM.
 - The AI assistant uses predefined read-only tools. No arbitrary SQL, no writes, no autonomous decisions.
 - Money is `NUMERIC(14,2)`, never float. Units go in column names (`fuel_consumed_m3`).
+- The frontend calls only relative `/api/v1/...` URLs; never hard-code `http://localhost:8000` in frontend code.
+- UI text is in English; colors come from the `@theme` tokens in `frontend/src/index.css`.
 
 ## Where things are
 
@@ -62,6 +64,18 @@ uv run pytest           # tests (integration tests need the db running)
 uv run alembic upgrade head                    # apply migrations (outside Docker)
 uv run alembic revision --rev-id 0002 -m "..." # new migration; ids are sequential
 ```
+
+Frontend, from `frontend/`:
+
+```powershell
+npm ci                # install locked dependencies
+npm run typecheck     # TypeScript
+npm test              # Vitest
+npm run build         # production bundle
+npm run dev           # dev server on http://localhost:5173 (proxies /api to :8000)
+```
+
+Web portal in Docker: http://localhost:8080
 
 Inside Docker: `docker compose exec backend alembic upgrade head`.
 Never run migration tests against the `ooad` database; they use the disposable `ooad_test`.

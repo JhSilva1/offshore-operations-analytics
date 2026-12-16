@@ -24,6 +24,16 @@ uv run pytest -m "not integration"  # only tests that do not need the database
 uv run pytest --cov=app             # with coverage report
 ```
 
+## Frontend tests
+
+| Command (from `frontend/`) | What it checks |
+| --- | --- |
+| `npm run typecheck` | TypeScript types (`tsc --noEmit`) |
+| `npm test` | Component tests with Vitest and Testing Library, `fetch` replaced by fakes |
+| `npm run build` | Type check + production bundle |
+
+Component tests cover the three states of the System status card: healthy, database unavailable (HTTP 503) and API unreachable.
+
 ## The disposable test database
 
 Migration tests downgrade the schema all the way to empty. Running that against the development database would destroy its data, so `tests/integration/test_migrations.py`:

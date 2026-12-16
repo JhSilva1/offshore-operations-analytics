@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+/* Design tokens: the approved OOAD palette. Use them as bg-navy-950, text-accent, etc. */
+@theme {
+  --color-navy-950: #0b1426;
+  --color-navy-900: #0f1b31;
+  --color-ocean-800: #123b5d;
+  --color-accent: #22d3ee;
+  --color-ok: #10b981;
+  --color-warn: #f59e0b;
+  --color-critical: #ef4444;
+  --color-ink: #e2e8f0;
+  --color-ink-muted: #94a3b8;
+
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-navy-950 font-sans text-ink antialiased;
+  }
+
+  /* Visible keyboard focus everywhere (accessibility). */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}

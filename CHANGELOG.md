@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- React frontend (`frontend/`): Vite 8, React 19, TypeScript 7, Tailwind CSS 4 with the OOAD palette, TanStack Query, Lucide icons.
+- Landing page with a System status card that polls `/api/v1/health` and shows healthy, degraded and unreachable states.
+- Frontend component tests (Vitest + Testing Library).
+- Frontend `Dockerfile` (Node build stage + unprivileged nginx), `nginx.conf` with `/api` proxy, security and cache headers; `frontend` service in Docker Compose on port 8080.
+- Configurable CORS in the backend (`CORS_ORIGINS`), with a test.
+- ADR-0006: same-origin API through a proxy.
 - Alembic migrations (`backend/alembic.ini`, `backend/migrations/`), reading the database URL from the application settings.
 - Migration `0001`: `btree_gist` extension and `analytics` schema.
 - `Base` declarative class with a naming convention for constraints and indexes.

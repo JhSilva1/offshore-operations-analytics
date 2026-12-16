@@ -45,7 +45,7 @@ Details: `docs/architecture.md`.
 | Backend | Python 3.14, FastAPI 0.14x (minor pinned), Pydantic 2, SQLAlchemy 2.1, Alembic, psycopg 3 |
 | Security | PyJWT, pwdlib with Argon2, slowapi for rate limiting |
 | Database | PostgreSQL 18 |
-| Frontend | Node.js 26 LTS, React 19.3, TypeScript 5, Vite 8.1, Tailwind CSS 4, Recharts, Lucide, React Router, TanStack Query |
+| Frontend | Node.js 26 LTS, React 19.3, TypeScript 7, Vite 8, Tailwind CSS 4, Recharts, Lucide, React Router, TanStack Query; nginx (unprivileged) serves the build in Docker |
 | Data | Pandas, NumPy, Faker |
 | Tests | Pytest, pytest-cov, Ruff, Vitest, Testing Library |
 | Infra | Docker Desktop + Docker Compose, GitHub Actions |

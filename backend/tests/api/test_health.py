@@ -52,3 +52,19 @@ def test_api_documentation_is_published(path):
     response = _client_with(_HealthySession()).get(path)
 
     assert response.status_code == 200
+
+
+def test_cors_allows_configured_frontend_origin(monkeypatch):
+    from app.core.config import get_settings
+
+    monkeypatch.setenv("CORS_ORIGINS", "http://localhost:5173, http://localhost:8080")
+    get_settings.cache_clear()
+    try:
+        client = _client_with(_HealthySession())
+        allowed = client.get("/api/v1/health", headers={"Origin": "http://localhost:8080"})
+        blocked = client.get("/api/v1/health", headers={"Origin": "http://evil.example"})
+    finally:
+        get_settings.cache_clear()
+
+    assert allowed.headers.get("access-control-allow-origin") == "http://localhost:8080"
+    assert "access-control-allow-origin" not in blocked.headers

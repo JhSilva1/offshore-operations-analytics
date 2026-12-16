@@ -4,7 +4,7 @@ Last updated: 2026-12-15
 
 ## Current phase
 
-**Phase 2 - Technical foundation**, step 2.4: Alembic and the first migration.
+**Phase 2 - Technical foundation**, step 2.5: React frontend served by Docker Compose.
 
 ## Completed
 
@@ -15,18 +15,20 @@ Last updated: 2026-12-15
 | 2026-12-15 | Step 2.1 - Repository skeleton, context files and first ADRs | Commit `c92a66c` pushed to GitHub |
 | 2026-12-15 | Step 2.2 - PostgreSQL 18 in Docker Compose | `ooad-db` healthy; `SELECT version()` returned PostgreSQL 18.7; test table survived `down`/`up`; commit `dd0caf2` |
 | 2026-12-15 | Step 2.3 - FastAPI skeleton with `/api/v1/health` | Ruff clean; `pytest` 6 passed on Windows against PostgreSQL 18.7; both containers healthy; `/health` returned ok, and 503 with the db stopped; commit `8f32bfb` |
+| 2026-12-15 | Step 2.4 - Alembic and migration `0001` (`btree_gist`, `analytics` schema) | `alembic current` showed `0001 (head)` in Docker; `pytest` 10 passed on Windows, including the migration round trip on `ooad_test`; `/health` returned 503 with the db stopped (curl); commit `f6dcc03` |
 
 ## In progress
 
-Step 2.4 - Alembic configured, first migration (`0001`: `btree_gist` extension and `analytics` schema). Done when:
+Step 2.5 - React + Vite + Tailwind frontend, nginx proxy, CORS. Done when:
 
-- [ ] `docker compose exec backend alembic upgrade head` runs and `alembic current` shows `0001 (head)`.
-- [ ] `uv run pytest` passes in `backend/`: 10 tests, including the migration round trip on the disposable `ooad_test` database.
+- [ ] `npm run typecheck`, `npm test` (3 tests) and `npm run build` pass in `frontend/`.
+- [ ] `uv run pytest` passes in `backend/` (11 tests, including CORS).
+- [ ] `docker compose ps` shows `ooad-db`, `ooad-backend` and `ooad-frontend` as `healthy`.
+- [ ] http://localhost:8080 shows API `online` and Database `connected`; with the db stopped it shows Database `unavailable`.
 
 ## Next steps
 
-1. Step 2.5: React + Vite + Tailwind skeleton served by Docker Compose.
-2. Step 2.6: GitHub Actions CI running Ruff and Pytest.
+1. Step 2.6: GitHub Actions CI running Ruff and Pytest.
 
 ## Pending decisions
 
@@ -44,7 +46,7 @@ None.
 See `docs/installation.md`. Short version, from the repository root:
 
 ```powershell
-docker compose up -d --build   # start db + backend
+docker compose up -d --build   # start db + backend + frontend (http://localhost:8080)
 docker compose exec backend alembic upgrade head   # apply migrations
 docker compose ps              # both must be "healthy"
 docker compose down            # stop, keeps data

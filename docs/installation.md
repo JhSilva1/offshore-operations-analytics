@@ -1,8 +1,8 @@
 # Installation guide (Windows)
 
-Last reviewed: 2026-12-15 · Covers: phase 2, step 2.4 (database, migrations, backend API)
+Last reviewed: 2026-12-15 · Covers: phase 2, step 2.5 (database, migrations, backend API, frontend)
 
-This guide grows with each step. Right now it starts PostgreSQL and the FastAPI backend.
+This guide grows with each step. Right now it starts PostgreSQL, the FastAPI backend and the React frontend.
 
 ## 1. Prerequisites
 
@@ -57,14 +57,16 @@ docker compose exec db psql -U ooad_app -d ooad -c "SELECT version();"
 
 Expected: one row starting with `PostgreSQL 18.`
 
-## 5. Start the backend API
+## 5. Start the backend API and the frontend
 
 ```powershell
 docker compose up -d --build
 docker compose ps
 ```
 
-Wait until both `ooad-db` and `ooad-backend` show `(healthy)`. Then open:
+Wait until `ooad-db`, `ooad-backend` and `ooad-frontend` all show `(healthy)`. Then open:
+
+- Web portal: <http://localhost:8080> - the System status card must show API `online` and Database `connected`
 
 - Health check: <http://localhost:8000/api/v1/health> - expected `{"status":"ok","database":"ok"}`
 - Interactive API docs (Swagger): <http://localhost:8000/docs>
@@ -80,9 +82,11 @@ docker compose exec backend alembic current
 
 `alembic current` must show the newest revision followed by `(head)`.
 
-After changing backend code, rebuild with `docker compose up -d --build backend`.
+After changing code, rebuild only what changed: `docker compose up -d --build backend` or `docker compose up -d --build frontend`.
 
-## 7. Run the backend tests (outside Docker)
+In Docker, the browser calls the API through nginx on port 8080 (`/api/...`), so it never talks to port 8000 directly. See [ADR-0006](decisions/ADR-0006-same-origin-api-proxy.md).
+
+## 7. Run the tests (outside Docker)
 
 From the `backend` folder, with the database running:
 
@@ -94,7 +98,31 @@ uv run pytest
 Set-Location ..
 ```
 
-Integration tests are skipped automatically when PostgreSQL is not reachable. Details: [testing.md](testing.md).
+Integration tests are skipped automatically when PostgreSQL is not reachable.
+
+Frontend, from the `frontend` folder:
+
+```powershell
+Set-Location frontend
+npm ci
+npm run typecheck
+npm test
+npm run build
+Set-Location ..
+```
+
+Details: [testing.md](testing.md).
+
+### Frontend with hot reload (optional)
+
+For fast UI work, run the Vite dev server on your machine instead of the container. It forwards `/api` to the backend on port 8000:
+
+```powershell
+Set-Location frontend
+npm run dev
+```
+
+Open <http://localhost:5173>. Edits to files in `src/` appear in the browser immediately. Stop with `Ctrl+C`.
 
 ## 8. Stop everything
 
