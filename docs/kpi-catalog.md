@@ -28,6 +28,11 @@ The dashboard endpoints (permission `dashboard:read`) run these same queries:
 | `GET /api/v1/dashboard/monthly` | Per calendar month: utilization, fuel, CO2 and, with `costs:read`, cost, actual and budget |
 | `GET /api/v1/dashboard/vessels` | Per vessel: utilization, fuel, fuel per hour and, with `costs:read`, cost and budget variance |
 | `GET /api/v1/maintenance/reliability` | Fleet MTBF and MTTR (`mtbf.sql`, `mttr.sql`) and the per-item rows (`reliability_by_equipment.sql`); permission `maintenance:read` |
+| `GET /api/v1/fuel/summary` | Fuel, hours at sea, fuel per hour and CO2 (`fuel_consumption.sql`, `co2_emissions.sql`) plus fuel per operating mode (`fuel_by_mode.sql`); permission `fuel:read` |
+| `GET /api/v1/fuel/daily` | One row per day with fuel records (`fuel_by_day.sql`), at most 366 days; permission `fuel:read` |
+| `GET /api/v1/fuel/monthly` | Per calendar month: `fuel_consumption.sql` and `co2_emissions.sql`; permission `fuel:read` |
+| `GET /api/v1/costs/summary` | Total cost (`total_operating_cost.sql`) split by category, vessel and cost center (`cost_by_*.sql`); permission `costs:read` |
+| `GET /api/v1/costs/monthly` | Per calendar month: total cost and `budget_variance.sql`, plus the variance of the whole period; permission `costs:read` |
 
 Parameters: `start` (inclusive), `end` (exclusive), `vessel_code`. Without them, the period is
 the last 12 complete months. Numbers are JSON strings (`"54.5"`) so no digit is lost. Roles
@@ -56,7 +61,8 @@ in `backend/tests/integration/test_dashboard_api.py` checks that each card equal
 | 8 | [Maintenance compliance](#maintenance-compliance) | % | higher | 85.5 |
 
 Supporting KPIs for the maintenance module: [Overdue orders](#overdue-orders) (8 at 2026-12-01) and
-[Reliability by equipment](#reliability-by-equipment) (MTBF and MTTR per item).
+[Reliability by equipment](#reliability-by-equipment) (MTBF and MTTR per item). Fuel and cost
+reports use the [fuel and cost breakdowns](#fuel-and-cost-breakdowns).
 
 The values in the table are what the queries return for seed 42 after the ETL. They change
 with the seed and with the generator's rules.
@@ -149,6 +155,26 @@ with the seed and with the generator's rules.
   fleet values are the rows added up (run hours, failures, repairs), not the average of the
   per-item MTBF. Sorted by failures, then MTTR. A test checks that the rows add up to the fleet.
 - **SQL:** `analytics/sql/kpi/reliability_by_equipment.sql`
+
+## Fuel and cost breakdowns
+
+These queries split a KPI above into rows. They add no new formula: each one repeats the
+definition of the KPI it splits, and a test checks that the rows add up to that KPI.
+
+| Query | One row per | Adds up to |
+| --- | --- | --- |
+| `fuel_by_day.sql` | day with fuel records | `fuel_consumption.sql` (fuel, hours at sea); each day equals `fuel_consumption.sql` and `co2_emissions.sql` run for that day |
+| `fuel_by_mode.sql` | operating mode (transit, dp_operation, standby, port), also modes without records | `fuel_consumption.sql` (fuel); the hours include port hours |
+| `cost_by_category.sql` | cost category, also categories without costs | `total_operating_cost.sql` |
+| `cost_by_vessel.sql` | vessel with costs, plus one row with `vessel_code` `NULL` for head office lines (whole fleet only) | `total_operating_cost.sql` |
+| `cost_by_cost_center.sql` | cost center with costs (e.g. `CC-PSV`, `CC-HQ`) | `total_operating_cost.sql` |
+
+- **Shares:** `share_pct` is the row's part of the period total, rounded to 2 decimals, so the
+  shares can add up to 99.99 or 100.01.
+- **Fuel per hour by mode:** `fuel_m3_per_hour` divides the mode's fuel by its own hours. It is
+  not the fleet KPI, which leaves time in port out.
+- **SQL:** `analytics/sql/kpi/fuel_by_day.sql`, `fuel_by_mode.sql`, `cost_by_category.sql`,
+  `cost_by_vessel.sql`, `cost_by_cost_center.sql`
 
 ## Not in the MVP
 

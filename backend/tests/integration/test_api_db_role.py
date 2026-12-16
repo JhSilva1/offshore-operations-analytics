@@ -10,6 +10,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.db.reference_queries import KPI_SQL_DIR
 from app.modules.auth import service, user_service
 from app.modules.auth.user_schemas import UserUpdate
 
@@ -66,6 +67,24 @@ def test_api_role_can_read_and_make_the_mvp_writes(migrated_engine, statement) -
 )
 def test_api_role_cannot_delete_or_change_the_schema(migrated_engine, statement) -> None:
     assert _as_api_role(migrated_engine, statement) == DENIED
+
+
+@pytest.mark.parametrize("path", sorted(KPI_SQL_DIR.glob("*.sql")), ids=lambda path: path.stem)
+def test_api_role_can_run_every_kpi_reference_query(migrated_engine, path) -> None:
+    """The dashboard, maintenance, fuel and cost endpoints run these files as ooad_api."""
+    params = {
+        "period_start": "2026-01-01",
+        "period_end": "2026-02-01",
+        "vessel_code": None,
+        "as_of": "2026-02-01",
+    }
+    with migrated_engine.connect() as connection:
+        transaction = connection.begin()
+        try:
+            connection.execute(text("SET LOCAL ROLE ooad_api"))
+            connection.execute(text(path.read_text(encoding="utf-8")), params).all()
+        finally:
+            transaction.rollback()
 
 
 def test_api_role_cannot_give_itself_more_rights(migrated_engine) -> None:

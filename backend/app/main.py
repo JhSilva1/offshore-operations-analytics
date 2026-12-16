@@ -12,9 +12,11 @@ from app.core.config import get_settings
 from app.core.rate_limit import limiter, rate_limit_exceeded
 from app.modules.auth.router import router as auth_router
 from app.modules.auth.user_router import router as user_router
+from app.modules.costs.router import router as costs_router
 from app.modules.dashboard.router import router as dashboard_router
 from app.modules.equipment.router import router as equipment_router
 from app.modules.fleet.router import router as fleet_router
+from app.modules.fuel.router import router as fuel_router
 from app.modules.health.router import router as health_router
 from app.modules.maintenance.router import router as maintenance_router
 
@@ -29,6 +31,8 @@ ROUTERS = [
     fleet_router,
     equipment_router,
     maintenance_router,
+    fuel_router,
+    costs_router,
 ]
 
 

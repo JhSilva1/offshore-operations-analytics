@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 4, step 4.7)
+
+- Fuel API (permission `fuel:read`, read-only): `GET /api/v1/fuel/summary` (fuel, hours at sea, fuel per hour, estimated CO2, fuel per operating mode), `GET /api/v1/fuel/daily` (at most 366 days), `GET /api/v1/fuel/monthly`, `GET /api/v1/fuel/records` (pages, filters by vessel, mode and dates, sort) and `GET /api/v1/fuel/records/export.csv` (also `reports:export`, audited). Fuel prices and costs are `null` for roles without `costs:read`.
+- Costs API (permission `costs:read`, so not for Viewer; read-only): `GET /api/v1/costs/summary` (total split by category, vessel and cost center), `GET /api/v1/costs/monthly` (cost against budget per month and for the whole period), `GET /api/v1/costs/lines` (ledger, filters by vessel, head office, category, cost center, source and dates) and `GET /api/v1/costs/lines/export.csv` (also `reports:export`, audited).
+- Reference queries `fuel_by_day.sql`, `fuel_by_mode.sql`, `cost_by_category.sql`, `cost_by_vessel.sql` and `cost_by_cost_center.sql`, with a catalog section; pipelines tests check that their rows add up to the KPIs and match a pandas calculation.
+- `app/core/period.py`: the `start`, `end` and `vessel_code` parameters shared by report endpoints; `app/domain/fuel.py`: the 366-day limit of daily series.
+- 35 tests in the backend (3 fuel rules, 10 fuel API, 7 costs API, and 15 checks that the `ooad_api` role can run every reference query) and 9 in the pipelines.
+
+### Changed
+
+- `docs/installation.md` and `CLAUDE.md`: migrations run with `docker compose run --rm --build migrate`, because `docker compose up -d --build` does not rebuild the one-off `migrate` image.
+- The dashboard schemas take `NOTICE` and `Period` from `app/core/period.py`.
+
 ### Added (phase 4, step 4.6)
 
 - Maintenance API: `GET /api/v1/maintenance/orders` (newest first; filters by vessel, equipment, type, status, priority, overdue and opening dates; search), `GET /api/v1/maintenance/orders/{code}`, `POST /api/v1/maintenance/orders` and `PATCH /api/v1/maintenance/orders/{code}` (permission `maintenance:write`: Administrator and Maintenance Analyst), `GET /api/v1/maintenance/orders/export.csv`, `GET /api/v1/maintenance/reliability`.

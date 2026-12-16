@@ -76,11 +76,15 @@ Migrations create and change the database structure. They run as the owner role
 that adds files to `backend/migrations/versions/`:
 
 ```powershell
-docker compose run --rm migrate
+docker compose run --rm --build migrate
 docker compose run --rm migrate alembic current
 ```
 
 `alembic current` must show the newest revision followed by `(head)`.
+
+Keep `--build` in the first command. `migrate` is a one-off service, so
+`docker compose up -d --build` does not rebuild its image. Without `--build`, an old image runs
+the old migration files and stops at an older revision.
 
 The running API does not use the owner role. It connects as `ooad_api`, which can read every
 table but write only where the MVP needs it, and can never delete or change the schema

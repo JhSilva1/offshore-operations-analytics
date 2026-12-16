@@ -105,7 +105,7 @@ npm run dev           # dev server on http://localhost:5173 (proxies /api to :80
 
 Web portal in Docker: http://localhost:8080
 
-Inside Docker: `docker compose run --rm migrate` (owner role). The API container runs as `ooad_api` and cannot migrate (ADR-0010).
+Inside Docker: `docker compose run --rm --build migrate` (owner role; `--build` because `up --build` does not rebuild this one-off service). The API container runs as `ooad_api` and cannot migrate (ADR-0010).
 Never run migration tests against the `ooad` database; they use the disposable `ooad_test`.
 
 CI: `.github/workflows/ci.yml`. Every change must keep all five jobs green. Do not weaken CI (skipping tests, removing `REQUIRE_DATABASE`, ignoring Gitleaks findings) to make a build pass.

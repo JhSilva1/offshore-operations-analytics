@@ -19,7 +19,15 @@ from ooad_pipelines.settings import REPO_ROOT, DatabaseSettings
 
 KPI_SQL = REPO_ROOT / "analytics" / "sql" / "kpi"
 NAMED = re.compile(r"(?<!:):(\w+)")  # :name, but not the cast operator ::type
-MULTI_ROW = {"reliability_by_equipment"}  # one row per equipment item
+# Breakdowns: one row per item (equipment, day, mode, category, vessel, cost center)
+MULTI_ROW = {
+    "reliability_by_equipment",
+    "fuel_by_day",
+    "fuel_by_mode",
+    "cost_by_category",
+    "cost_by_vessel",
+    "cost_by_cost_center",
+}
 
 
 def to_psycopg(text: str) -> str:

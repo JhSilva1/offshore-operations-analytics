@@ -5,7 +5,7 @@ The SQL runs on the database loaded by the ETL. The expected value is computed i
 docs/kpi-catalog.md is implemented as written.
 """
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -242,6 +242,8 @@ def test_command_runs_every_query_read_only(etl_settings) -> None:
     assert set(results) == {path.stem for path in KPI_SQL.glob("*.sql")}
     assert results["mtbf"]["failures"] == 45
     assert results["reliability_by_equipment"]["rows"] == 150
+    assert results["fuel_by_mode"]["rows"] == 4
+    assert results["cost_by_category"]["rows"] == 7
 
 
 @pytest.mark.parametrize(("start", "end", "vessel"), SCENARIOS)
@@ -266,11 +268,97 @@ def test_reliability_by_equipment_adds_up_to_the_fleet(etl_settings, frames, sta
             assert row["mtbf_h"] is None
 
 
+def _rows(settings, name: str, **params) -> list[dict]:
+    with psycopg.connect(**settings.connect_kwargs()) as connection:
+        return run_rows(connection, KPI_SQL / f"{name}.sql", params)
+
+
+@pytest.mark.parametrize(("start", "end", "vessel"), SCENARIOS)
+def test_fuel_by_day_matches_the_kpis_day_by_day(etl_settings, frames, start, end, vessel):
+    params = {"period_start": start, "period_end": end, "vessel_code": vessel}
+    rows = _rows(etl_settings, "fuel_by_day", **params)
+    fuel = frames["fuel_records"]
+    in_period = (
+        (fuel["record_date"] >= start.isoformat())
+        & (fuel["record_date"] < end.isoformat())
+        & fuel["vessel_code"].isin(_vessel_codes(frames, vessel))
+    )
+    days = sorted(set(fuel.loc[in_period, "record_date"]))
+    assert [row["day"].isoformat() for row in rows] == days
+    total = run_kpi(etl_settings, "fuel_consumption", **params)
+    assert sum(row["fuel_consumed_m3"] for row in rows) == total["fuel_consumed_m3"]
+    assert sum(row["operating_hours"] for row in rows) == total["operating_hours"]
+    for row in (rows[0], rows[len(rows) // 2], rows[-1]):
+        one_day = {**params, "period_start": row["day"], "period_end": row["day"] + timedelta(1)}
+        fuel_kpi = run_kpi(etl_settings, "fuel_consumption", **one_day)
+        co2_kpi = run_kpi(etl_settings, "co2_emissions", **one_day)
+        assert row["fuel_consumed_m3"] == fuel_kpi["fuel_consumed_m3"]
+        assert row["fuel_m3_per_operating_hour"] == fuel_kpi["fuel_m3_per_operating_hour"]
+        assert row["co2_estimated_t"] == co2_kpi["co2_estimated_t"]
+
+
+@pytest.mark.parametrize(("start", "end", "vessel"), SCENARIOS)
+def test_fuel_by_mode(etl_settings, frames, start, end, vessel) -> None:
+    params = {"period_start": start, "period_end": end, "vessel_code": vessel}
+    rows = _rows(etl_settings, "fuel_by_mode", **params)
+    assert [row["operating_mode"] for row in rows] == ["transit", "dp_operation", "standby", "port"]
+    fuel = frames["fuel_records"]
+    in_period = (
+        (fuel["record_date"] >= start.isoformat())
+        & (fuel["record_date"] < end.isoformat())
+        & fuel["vessel_code"].isin(_vessel_codes(frames, vessel))
+    )
+    for row in rows:
+        mode = in_period & (fuel["operating_mode"] == row["operating_mode"])
+        assert row["fuel_consumed_m3"] == sum(_dec(fuel.loc[mode, "fuel_consumed_m3"]), Decimal(0))
+        assert row["operating_hours"] == sum(_dec(fuel.loc[mode, "operating_hours"]), Decimal(0))
+    total = run_kpi(etl_settings, "fuel_consumption", **params)
+    assert sum(row["fuel_consumed_m3"] for row in rows) == total["fuel_consumed_m3"]
+    at_sea = sum(row["operating_hours"] for row in rows if row["operating_mode"] != "port")
+    assert at_sea == total["operating_hours"]
+    assert abs(sum(row["share_pct"] for row in rows) - 100) <= Decimal("0.02")
+
+
+@pytest.mark.parametrize(("start", "end", "vessel"), SCENARIOS)
+def test_cost_breakdowns_add_up_to_the_total(etl_settings, frames, start, end, vessel) -> None:
+    params = {"period_start": start, "period_end": end, "vessel_code": vessel}
+    total = run_kpi(etl_settings, "total_operating_cost", **params)["total_operating_cost_usd"]
+    costs = frames["operational_costs"]
+    in_period = (costs["incurred_on"] >= start.isoformat()) & (
+        costs["incurred_on"] < end.isoformat()
+    )
+    if vessel:
+        in_period &= costs["vessel_code"] == vessel
+
+    by_category = _rows(etl_settings, "cost_by_category", **params)
+    assert len(by_category) == 7  # every category, also those without costs
+    for row in by_category:
+        rows = in_period & (costs["cost_category_code"] == row["category_code"])
+        assert row["amount_usd"] == sum(_dec(costs.loc[rows, "amount"]), Decimal(0))
+    amounts = [row["amount_usd"] for row in by_category]
+    assert amounts == sorted(amounts, reverse=True)
+
+    by_vessel = _rows(etl_settings, "cost_by_vessel", **params)
+    head_office = [row for row in by_vessel if row["vessel_code"] is None]
+    assert len(head_office) == (0 if vessel else 1)
+    if vessel:
+        assert [row["vessel_code"] for row in by_vessel] == [vessel]
+
+    by_center = _rows(etl_settings, "cost_by_cost_center", **params)
+    expected_centers = set(costs.loc[in_period, "cost_center"])
+    assert {row["cost_center"] for row in by_center} == expected_centers
+
+    for rows in (by_category, by_vessel, by_center):
+        assert sum(row["amount_usd"] for row in rows) == total
+        assert abs(sum(row["share_pct"] for row in rows) - 100) <= Decimal("0.05")
+
+
 def test_every_reference_query_is_tested() -> None:
     names = {path.stem for path in Path(KPI_SQL).glob("*.sql")}
     tested = {
         "fleet_utilization", "total_operating_cost", "budget_variance", "fuel_consumption",
         "co2_emissions", "mtbf", "mttr", "maintenance_compliance", "overdue_orders",
-        "reliability_by_equipment",
+        "reliability_by_equipment", "fuel_by_day", "fuel_by_mode", "cost_by_category",
+        "cost_by_vessel", "cost_by_cost_center",
     }  # fmt: skip
     assert names == tested

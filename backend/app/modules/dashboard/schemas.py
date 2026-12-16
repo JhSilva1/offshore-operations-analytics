@@ -11,12 +11,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-NOTICE = "Simulated data for a portfolio project; not real company data."
-
-
-class Period(BaseModel):
-    start: date
-    end: date = Field(description="Exclusive: the period ends the day before")
+from app.core.period import NOTICE, Period
 
 
 class KpiCard(BaseModel):
