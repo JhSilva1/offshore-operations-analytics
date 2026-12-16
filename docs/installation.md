@@ -1,6 +1,6 @@
 # Installation guide (Windows)
 
-Last reviewed: 2026-12-15 · Covers: phase 2, step 2.3 (database + backend API)
+Last reviewed: 2026-12-15 · Covers: phase 2, step 2.4 (database, migrations, backend API)
 
 This guide grows with each step. Right now it starts PostgreSQL and the FastAPI backend.
 
@@ -69,9 +69,20 @@ Wait until both `ooad-db` and `ooad-backend` show `(healthy)`. Then open:
 - Health check: <http://localhost:8000/api/v1/health> - expected `{"status":"ok","database":"ok"}`
 - Interactive API docs (Swagger): <http://localhost:8000/docs>
 
+## 6. Apply database migrations
+
+Migrations create and change the database structure. Run them after the first start and after every pull that adds files to `backend/migrations/versions/`:
+
+```powershell
+docker compose exec backend alembic upgrade head
+docker compose exec backend alembic current
+```
+
+`alembic current` must show the newest revision followed by `(head)`.
+
 After changing backend code, rebuild with `docker compose up -d --build backend`.
 
-## 6. Run the backend tests (outside Docker)
+## 7. Run the backend tests (outside Docker)
 
 From the `backend` folder, with the database running:
 
@@ -83,9 +94,9 @@ uv run pytest
 Set-Location ..
 ```
 
-Integration tests are skipped automatically when PostgreSQL is not reachable.
+Integration tests are skipped automatically when PostgreSQL is not reachable. Details: [testing.md](testing.md).
 
-## 7. Stop everything
+## 8. Stop everything
 
 ```powershell
 docker compose down

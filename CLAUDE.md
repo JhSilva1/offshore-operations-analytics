@@ -59,6 +59,11 @@ uv sync                 # install locked dependencies
 uv run ruff check .     # lint
 uv run ruff format .    # format
 uv run pytest           # tests (integration tests need the db running)
+uv run alembic upgrade head                    # apply migrations (outside Docker)
+uv run alembic revision --rev-id 0002 -m "..." # new migration; ids are sequential
 ```
+
+Inside Docker: `docker compose exec backend alembic upgrade head`.
+Never run migration tests against the `ooad` database; they use the disposable `ooad_test`.
 
 API docs: http://localhost:8000/docs · Health: http://localhost:8000/api/v1/health

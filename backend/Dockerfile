@@ -20,6 +20,9 @@ RUN uv sync --frozen --no-dev
 
 # Application code last, so code edits do not reinstall dependencies.
 COPY app ./app
+# Migrations travel with the image so `alembic upgrade head` can run inside the container.
+COPY alembic.ini ./
+COPY migrations ./migrations
 
 # Do not run as root inside the container.
 RUN useradd --create-home --uid 1000 appuser
