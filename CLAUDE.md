@@ -1,0 +1,47 @@
+# CLAUDE.md
+
+Instructions for any AI assistant working in this repository.
+Read `PROJECT_CONTEXT.md` and `PROJECT_STATUS.md` before proposing changes.
+
+## Project in one line
+
+Offshore Operations Analytics Dashboard (OOAD): a solo portfolio project with 100% simulated data.
+The owner is learning while building and must be able to explain every line in a job interview.
+
+## Working rules
+
+1. Never generate the whole system at once. Work in small, verifiable steps.
+2. State the goal of each step and list the files it creates or changes.
+3. Give complete code when a file is new or mostly changed.
+4. Commands must work on Windows PowerShell. Say where to run each one.
+5. Never invent test results, libraries, APIs or features.
+6. Read a file before overwriting it. Preserve what already works.
+7. No fake implementations presented as finished. Label mocks and temporary code explicitly.
+8. Ask before destructive operations (dropping data, deleting files, rewriting history).
+9. Ask before using any paid service (cloud resources, paid LLM APIs).
+10. Keep code and documentation in sync in the same commit.
+11. Explain the technical concepts behind each step.
+12. Use Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`).
+13. Record relevant architectural decisions in `docs/decisions/` (ADR format).
+14. State limitations, risks and pending work at the end of each step.
+15. Never claim a feature works without command output or reproducible test steps.
+
+## Hard constraints
+
+- All data is fictitious. Vessel and equipment codes start with `SIM-`.
+- Never present simulated values as official industry parameters.
+- Never commit secrets. `.env` is ignored; `.env.example` holds names only.
+- KPIs are calculated in the backend or the database, never by an LLM.
+- The AI assistant uses predefined read-only tools. No arbitrary SQL, no writes, no autonomous decisions.
+- Money is `NUMERIC(14,2)`, never float. Units go in column names (`fuel_consumed_m3`).
+
+## Where things are
+
+- Architecture: `docs/architecture.md`
+- Decisions: `docs/decisions/`
+- Current phase, pending work and commands: `PROJECT_STATUS.md`
+- Phases and gates: `ROADMAP.md`
+
+## Commands
+
+No runnable code yet. Commands are added here as each phase is delivered.

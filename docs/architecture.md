@@ -1,0 +1,90 @@
+# Architecture
+
+Last reviewed: 2026-12-15 · Status: approved, not yet implemented
+
+OOAD is a **modular monolith**: one backend process, one PostgreSQL database, one deployment. PostgreSQL is the single source of truth for KPI calculations. The data pipeline writes to it; the API and Power BI read from it; the LLM never touches it directly.
+
+## Component diagram
+
+```mermaid
+flowchart LR
+    subgraph Client["Client"]
+        U[User in the browser]
+        PBI[Power BI Desktop]
+    end
+
+    subgraph FE["Frontend - React + Vite"]
+        SPA[SPA: pages, features, components]
+        APIC[Typed HTTP client]
+    end
+
+    subgraph BE["Backend - FastAPI modular monolith"]
+        R[API v1 routers]
+        AUTH[JWT auth + RBAC]
+        S[Services]
+        D[Domain: rules and KPIs]
+        REPO[Repositories]
+        AI[AI orchestrator + tools]
+        LLM[[LLMProvider interface]]
+    end
+
+    subgraph DATA["Data"]
+        PG[(PostgreSQL 18<br/>schemas public + analytics)]
+    end
+
+    subgraph PIPE["Pipelines - Python"]
+        GEN[Synthetic generator<br/>configurable seed]
+        ETL[ETL: validate, clean, load]
+        QR[Quality report]
+    end
+
+    subgraph EXT["LLM providers"]
+        OLL[Ollama, local]
+        CLOUD[Cloud provider<br/>only with approval]
+    end
+
+    U --> SPA --> APIC -->|HTTPS + JWT| R
+    R --> AUTH
+    R --> S --> D
+    S --> REPO -->|parameterized SQL| PG
+    R --> AI -->|calls tools| S
+    AI --> LLM --> OLL
+    LLM -.-> CLOUD
+    GEN --> ETL -->|idempotent load| PG
+    ETL --> QR
+    PBI -->|read-only user| PG
+```
+
+Dashed line = optional, requires owner approval. Power BI connects with a PostgreSQL user that only has `SELECT` on the `analytics` schema.
+
+## Backend layers
+
+A request always crosses the layers in the same direction. No layer skips another.
+
+1. **API (presentation)** - FastAPI routers. Receives HTTP, validates with Pydantic schemas, calls a service. No business rules, no SQL.
+2. **Services (application)** - Orchestrate use cases, e.g. "calculate fleet availability for a period". Own the transaction and call repositories.
+3. **Domain** - Pure Python rules with no database: KPI formulas, status enums, business validations. The most tested layer.
+4. **Repositories (persistence)** - Parameterized SQLAlchemy queries. The only layer that knows table names.
+5. **Models** - ORM mapping. Alembic generates migrations from them.
+6. **Core** - Settings from environment variables, security (hashing, JWT), logging, centralized error handling.
+7. **Integrations** - External adapters. The first one is the LLM provider, behind an `LLMProvider` interface (phase 6).
+
+## Functional modules
+
+Code is also split by functional area: `auth`, `fleet`, `equipment`, `maintenance`, `fuel`, `costs`, `dashboard`, `alerts`, `audit`. Each module holds its own router, service, repository, schemas and models under `backend/app/modules/<module>/`. A module can later be extracted without rewriting the others. See [ADR-0002](decisions/ADR-0002-package-by-feature.md).
+
+`backend/app/domain/` stays at the top level because KPI rules are shared by several modules.
+
+## Outside the backend
+
+- **Pipelines** - Independent Python package (generator + ETL) that writes to PostgreSQL. Runs on demand, never inside the API process.
+- **Analytics** - SQL views in the `analytics` schema, read by Power BI and by the dashboard endpoints. One formula in one place keeps KPIs identical across API, web portal and Power BI.
+- **AI** - The LLM never queries the database. It receives results from predefined tools (Python functions that call services) and only interprets them.
+
+## Abstractions deliberately not used
+
+Generic Unit of Work, CQRS and event buses. They add more cost than value for a single-developer, low-traffic application.
+
+## Decisions
+
+See [docs/decisions/](decisions/).
