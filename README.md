@@ -55,7 +55,7 @@ scripts/          PowerShell helper scripts
 
 ## Getting started
 
-Currently only the database runs. See [docs/installation.md](docs/installation.md). Prerequisites: Docker Desktop with WSL 2, Git, uv and Node.js 26 LTS.
+Currently the database and the backend health endpoint run. See [docs/installation.md](docs/installation.md). Prerequisites: Docker Desktop with WSL 2, Git, uv and Node.js 26 LTS.
 
 ## License
 

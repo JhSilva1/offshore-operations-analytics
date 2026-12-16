@@ -1,8 +1,8 @@
 # Installation guide (Windows)
 
-Last reviewed: 2026-12-15 · Covers: phase 2, step 2.2 (database only)
+Last reviewed: 2026-12-15 · Covers: phase 2, step 2.3 (database + backend API)
 
-This guide grows with each step. Right now it starts the PostgreSQL database only.
+This guide grows with each step. Right now it starts PostgreSQL and the FastAPI backend.
 
 ## 1. Prerequisites
 
@@ -36,7 +36,9 @@ In `.env`, replace `POSTGRES_PASSWORD=change-me` with the value printed by the s
 
 `.env` is listed in `.gitignore` and must never be committed.
 
-If you already have another PostgreSQL running on port 5432, change `POSTGRES_HOST_PORT` in `.env` (for example, to `5433`).
+If port 5432 is taken on Windows (another PostgreSQL, or a port reserved by Windows), set `POSTGRES_HOST_PORT=5433` in `.env`.
+
+To run the backend or its tests outside Docker, also set `POSTGRES_HOST=localhost` and `POSTGRES_PORT` to the same value as `POSTGRES_HOST_PORT`.
 
 ## 3. Start the database
 
@@ -55,12 +57,40 @@ docker compose exec db psql -U ooad_app -d ooad -c "SELECT version();"
 
 Expected: one row starting with `PostgreSQL 18.`
 
-## 5. Stop the database
+## 5. Start the backend API
+
+```powershell
+docker compose up -d --build
+docker compose ps
+```
+
+Wait until both `ooad-db` and `ooad-backend` show `(healthy)`. Then open:
+
+- Health check: <http://localhost:8000/api/v1/health> - expected `{"status":"ok","database":"ok"}`
+- Interactive API docs (Swagger): <http://localhost:8000/docs>
+
+After changing backend code, rebuild with `docker compose up -d --build backend`.
+
+## 6. Run the backend tests (outside Docker)
+
+From the `backend` folder, with the database running:
+
+```powershell
+Set-Location backend
+uv sync
+uv run ruff check .
+uv run pytest
+Set-Location ..
+```
+
+Integration tests are skipped automatically when PostgreSQL is not reachable.
+
+## 7. Stop everything
 
 ```powershell
 docker compose down
 ```
 
-Data is kept in the `ooad_db_data` Docker volume.
+Containers are removed; data is kept in the `ooad_db_data` Docker volume.
 
 > **Warning:** `docker compose down -v` also deletes the volume and every row in the database. Use it only when you deliberately want an empty database.

@@ -55,7 +55,7 @@ scripts/          Scripts auxiliares em PowerShell
 
 ## Como executar
 
-Por enquanto só o banco de dados roda. Veja [docs/installation.md](docs/installation.md) (em inglês). Pré-requisitos: Docker Desktop com WSL 2, Git, uv e Node.js 26 LTS.
+Por enquanto rodam o banco de dados e o endpoint de saúde do backend. Veja [docs/installation.md](docs/installation.md) (em inglês). Pré-requisitos: Docker Desktop com WSL 2, Git, uv e Node.js 26 LTS.
 
 ## Licença
 

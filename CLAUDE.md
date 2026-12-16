@@ -47,7 +47,18 @@ The owner is learning while building and must be able to explain every line in a
 Run from the repository root in PowerShell. Full guide: `docs/installation.md`.
 
 ```powershell
-docker compose up -d      # start PostgreSQL
-docker compose ps         # db must be "healthy"
-docker compose down       # stop, keeps data (never add -v without asking)
+docker compose up -d --build   # start PostgreSQL and the backend
+docker compose ps              # both must be "healthy"
+docker compose down            # stop, keeps data (never add -v without asking)
 ```
+
+Backend, from `backend/`:
+
+```powershell
+uv sync                 # install locked dependencies
+uv run ruff check .     # lint
+uv run ruff format .    # format
+uv run pytest           # tests (integration tests need the db running)
+```
+
+API docs: http://localhost:8000/docs · Health: http://localhost:8000/api/v1/health
