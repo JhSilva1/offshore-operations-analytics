@@ -186,6 +186,11 @@ describe("vessel form", () => {
     const fetchMock = mockApi({
       "GET /auth/me": { status: 200, body: ADMIN },
       "POST /vessels": { status: 201, body: { ...DETAIL, code: "SIM-PSV-11", name: "Tidal Tern" } },
+      // The detail page asks the API again after opening; without this the answer is a 404.
+      "GET /vessels/SIM-PSV-11": {
+        status: 200,
+        body: { ...DETAIL, code: "SIM-PSV-11", name: "Tidal Tern" },
+      },
     });
     renderApp("/fleet/new");
     await screen.findByRole("heading", { name: "New vessel" });

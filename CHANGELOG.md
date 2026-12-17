@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Frontend test "creates a vessel and opens it" now answers the detail request that follows the creation. Without it the test raced a 404 and failed now and then on fast machines (CI run #30).
+
 ### Added (phase 4, step 4.11b)
 
 - Fuel page (`/fuel`, `fuel:read`): fuel burned, hours at sea, fuel per hour at sea and estimated CO2 (with the factors written out: 0.85 t/m³ assumed density, 3.206 EU MRV default factor); the split by operating mode; fuel per day for periods up to 366 days, per month for longer ones; the fuel records with an operating-mode filter, sort, pages and CSV, with price and cost only for roles with `costs:read`.
