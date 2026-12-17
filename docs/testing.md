@@ -28,6 +28,13 @@ uv run pytest -m "not integration"  # only tests that do not need the database
 uv run pytest --cov=app             # with coverage report
 ```
 
+Coverage gate of the business rules (MVP criterion: at least 80% of `app/domain`, from the fast
+unit tests alone; CI runs the same command):
+
+```powershell
+uv run pytest tests/unit -q --cov=app/domain --cov-report=term --cov-fail-under=80
+```
+
 ## Frontend tests
 
 | Command (from `frontend/`) | What it checks |
@@ -100,7 +107,7 @@ uv run python -m app.db.data_dictionary
 
 | Job | What it does |
 | --- | --- |
-| Backend - lint and tests | Ruff lint and format check; Pytest with coverage against a PostgreSQL 18 service container |
+| Backend - lint and tests | Ruff lint and format check; Pytest with coverage against a PostgreSQL 18 service container; unit tests alone must cover at least 80% of `app/domain` |
 | Pipelines - generator and ETL tests | Ruff lint and format check; Pytest with a PostgreSQL 18 service (ETL load tests); runs the generator and an ETL dry run from the command line |
 | Frontend - types, tests and build | `npm ci`, TypeScript check, Vitest, Vite production build |
 | Docker images build | Builds the backend and frontend images, then runs a smoke test inside each one (backend: Python 3.14 and main imports as the non-root user; frontend: built files present) |

@@ -72,6 +72,10 @@ jobs:
       - name: Tests with coverage (Pytest)
         run: uv run pytest --cov=app --cov-report=term-missing
 
+      # The business rules (app/domain) must stay covered by fast unit tests alone (MVP criterion).
+      - name: Domain rules coverage, unit tests only (at least 80%)
+        run: uv run pytest tests/unit -q --cov=app/domain --cov-report=term --cov-fail-under=80
+
   pipelines:
     name: Pipelines - generator and ETL tests
     runs-on: ubuntu-24.04

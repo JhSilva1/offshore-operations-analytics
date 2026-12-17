@@ -8,7 +8,9 @@
 > Este é um projeto pessoal e independente. Todas as embarcações, equipamentos, custos e incidentes são fictícios e gerados por código.
 > Não há vínculo, endosso ou dados fornecidos por nenhuma empresa. Nenhum valor deste repositório é parâmetro oficial da indústria.
 
-O OOAD é uma plataforma web para monitorar e analisar operações simuladas de apoio offshore: frota, saúde dos equipamentos, manutenção, consumo de combustível, custos operacionais e emissões estimadas de CO₂. Ele combina um backend FastAPI, um dashboard React, um pipeline de dados, uma camada analítica em Power BI e, mais adiante, um assistente de IA que explica os indicadores sem nunca calculá-los.
+O OOAD é uma plataforma web para monitorar e analisar operações simuladas de apoio offshore: frota, saúde dos equipamentos, manutenção, consumo de combustível, custos operacionais e emissões estimadas de CO₂. Ele combina um backend FastAPI, um dashboard React e um pipeline de dados. Depois vêm uma camada em Power BI (fase 5) e um assistente de IA que explica os indicadores sem nunca calculá-los (fase 6).
+
+![Dashboard executivo com oito cartões de KPI e gráficos mensais, todos com dados simulados](docs/images/dashboard.png)
 
 ## Status do projeto
 
@@ -16,31 +18,48 @@ O OOAD é uma plataforma web para monitorar e analisar operações simuladas de 
 | --- | --- | --- |
 | 1 | Planejamento: requisitos, arquitetura, modelo de dados | Concluída |
 | 2 | Fundação técnica: Docker, PostgreSQL, FastAPI, React, migrations, CI | Concluída |
-| 3 | Engenharia de dados: gerador sintético e ETL | Em andamento |
-| 4 | MVP: dashboard, frota, equipamentos, manutenção, combustível, custos | Planejada |
-| 5 | Business intelligence: views analíticas e Power BI | Planejada |
+| 3 | Engenharia de dados: gerador sintético e ETL | Concluída |
+| 4 | MVP: dashboard, frota, equipamentos, manutenção, combustível, custos, login e perfis | Construído; verificação final de aceite em andamento |
+| 5 | Business intelligence: modelo estrela e Power BI | Planejada |
 | 6 | IA: detecção de anomalias e assistente | Planejada (opcional) |
 | 7 | Missões, HSE, relatórios avançados, alertas | Planejada (opcional) |
-| 8 | Qualidade, publicação, implantação opcional no Azure | Planejada (opcional) |
+| 8 | Qualidade, publicação, deploy opcional no Azure | Planejada (opcional) |
 
-Ainda não há nada executável. Esta seção é atualizada quando cada fase é entregue com evidência.
+O andamento dia a dia, com a evidência de cada etapa, está em [PROJECT_STATUS.md](PROJECT_STATUS.md) (em inglês).
 
-## Stack planejada
+## O que ele faz
+
+- **Dashboard executivo:** 8 KPIs (utilização da frota, custo operacional total, variação orçamentária, consumo de combustível, CO₂ estimado, MTBF, MTTR, conformidade da manutenção) para qualquer período e embarcação, com gráficos mensais e tabela por embarcação.
+- **Frota:** lista com busca, filtros, ordenação e paginação; detalhe da embarcação; formulários de cadastro e edição para os perfis que podem editar.
+- **Equipamentos:** saúde de cada item em relação a faixas normais simuladas, e leituras de sensores (temperatura, pressão, vibração) de 7 dias a 1 ano.
+- **Manutenção:** ordens de serviço com filtros e sinal de atraso; abrir, iniciar, concluir e cancelar; confiabilidade por embarcação e tipo de equipamento.
+- **Combustível e custos:** tendência de consumo, consumo por modo de operação, CO₂ estimado, lançamentos de custo e custo contra orçamento por mês e categoria.
+- **Login e perfis:** cinco perfis com permissões diferentes. A sessão fica num cookie httpOnly; o Visualizador não vê custos nem exporta; toda alteração e toda exportação ficam na auditoria.
+- **Exportação CSV** das listas filtradas de embarcações, combustível e custos, para os perfis que podem exportar.
+- **Gráficos acessíveis:** todo gráfico tem uma visão em tabela com os mesmos números, e toda página tem estados de carregamento, vazio e erro.
+
+| Leituras de equipamento | Ordens de manutenção | Custo contra orçamento |
+| --- | --- | --- |
+| ![Leituras de sensores de um gerador diesel simulado em um ano, com os pontos fora da faixa marcados](docs/images/equipment-readings.png) | ![Lista de ordens de manutenção com filtros e sinal de atraso](docs/images/maintenance.png) | ![Página de custos com variação orçamentária e custo mensal contra orçamento](docs/images/costs.png) |
+
+A interface está em inglês.
+
+## Stack
 
 - **Backend:** Python 3.14, FastAPI, SQLAlchemy 2.1, Pydantic 2, Alembic, PostgreSQL 18
-- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS 4, React Router, Recharts, TanStack Query
-- **Dados:** Pandas, NumPy, Faker, pipeline ETL com relatórios de qualidade
-- **BI:** Power BI Desktop, DAX, views em modelo estrela no PostgreSQL
-- **Qualidade:** Pytest, Ruff, Vitest, GitHub Actions (lint, testes com PostgreSQL real, build das imagens Docker, varredura de segredos com Gitleaks), Dependabot
-- **Infraestrutura:** Docker Compose localmente; implantação no Azure é opcional e só após aprovação de custos
+- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS 4, React Router, TanStack Query, Recharts
+- **Dados:** Pandas, NumPy, Faker; gerador com semente e ETL idempotente com relatório de qualidade
+- **Qualidade:** Pytest (contra um PostgreSQL real), Ruff, Vitest e Testing Library, GitHub Actions (lint, testes, cobertura mínima, builds Docker, varredura de segredos com Gitleaks), Dependabot
+- **Infraestrutura:** Docker Compose; deploy no Azure é opcional e só após aprovação de custos
+- **Planejado:** Power BI Desktop e DAX (fase 5); um LLM local ou gratuito atrás de ferramentas somente leitura (fase 6)
 
-As versões exatas são travadas em lockfiles quando cada parte é criada.
+As versões exatas ficam fixadas nos lockfiles.
 
 ## Arquitetura em um parágrafo
 
-Um monólito modular. O backend é organizado por módulo funcional (`fleet`, `equipment`, `maintenance`, `fuel`, `costs`, `dashboard`, `auth`), e cada módulo tem suas camadas de router, serviço e repositório. O PostgreSQL é a fonte única dos cálculos de KPI: a API e o Power BI leem as mesmas views analíticas, então um KPI mostra o mesmo valor em todo lugar. A camada de IA (fase 6) nunca acessa o banco diretamente; ela só interpreta resultados devolvidos por ferramentas predefinidas e somente leitura.
+Um monólito modular. O backend é organizado por módulo funcional (`auth`, `fleet`, `equipment`, `maintenance`, `fuel`, `costs`, `dashboard`, `audit`), e cada módulo tem suas camadas de rota, serviço e repositório. O PostgreSQL é a fonte única dos cálculos de KPI: cada KPI tem uma consulta SQL de referência em `analytics/sql/kpi/`, e a API executa essa consulta, então um KPI mostra o mesmo valor em todo lugar (o Power BI vai ler as mesmas definições). A API se conecta com um papel de banco que não apaga linhas nem altera o schema. A camada de IA (fase 6) nunca vai acessar o banco diretamente; só vai interpretar resultados de ferramentas predefinidas e somente leitura.
 
-Veja [docs/architecture.md](docs/architecture.md) e os [registros de decisão arquitetural](docs/decisions/). Regras e comandos para trabalhar no código: [docs/development-guide.md](docs/development-guide.md) (em inglês).
+Veja [docs/architecture.md](docs/architecture.md), o [catálogo de KPIs](docs/kpi-catalog.md) e os [registros de decisão de arquitetura](docs/decisions/). Regras e comandos para trabalhar no código: [docs/development-guide.md](docs/development-guide.md). A documentação técnica está em inglês.
 
 ## Estrutura do repositório
 
@@ -48,16 +67,42 @@ Veja [docs/architecture.md](docs/architecture.md) e os [registros de decisão ar
 backend/          Aplicação FastAPI, migrations, testes
 frontend/         SPA em React + TypeScript
 pipelines/        Gerador de dados sintéticos e ETL
-data/             Dados gerados (só as amostras são versionadas)
-analytics/        Views SQL e arquivos do Power BI
+data/             Dados gerados (só amostras são versionadas)
+analytics/        SQL de referência dos KPIs; arquivos do Power BI depois
 infrastructure/   Templates do Azure (fase 8)
-docs/             Arquitetura, dicionário de dados, catálogo de KPIs, ADRs
+docs/             Arquitetura, dicionário de dados, catálogo de KPIs, ADRs, guias
 scripts/          Scripts auxiliares em PowerShell
 ```
 
-## Como executar
+## Como rodar
 
-Por enquanto rodam o banco de dados, o endpoint de saúde do backend e um portal web com um card de status do sistema ao vivo. Veja [docs/installation.md](docs/installation.md) (em inglês). Pré-requisitos: Docker Desktop com WSL 2, Git, uv e Node.js 26 LTS.
+Pré-requisitos: Docker Desktop com WSL 2, Git, uv e Node.js 26 LTS. O passo a passo completo, de uma pasta vazia até o portal com dados, está em [docs/installation.md](docs/installation.md). Em resumo, na raiz do repositório:
+
+1. Copie `.env.example` para `.env` e preencha com suas próprias senhas locais.
+2. Suba o banco, aplique as migrations e habilite o papel da API.
+3. Gere os dados simulados (`--seed 42`) e carregue-os com o ETL.
+4. Crie as contas de demonstração e rode `docker compose up -d --build`.
+5. Abra <http://localhost:8080> e entre.
+
+Contas de demonstração, uma por perfil, todas com a `DEMO_USERS_PASSWORD` que você definiu no `.env`:
+
+| E-mail | Perfil |
+| --- | --- |
+| `demo.admin@ooad.example` | Administrator |
+| `demo.operations@ooad.example` | Operations Manager |
+| `demo.maintenance@ooad.example` | Maintenance Analyst |
+| `demo.analyst@ooad.example` | Data Analyst |
+| `demo.viewer@ooad.example` | Viewer |
+
+A documentação da API (Swagger) fica em <http://localhost:8000/docs>. Como rodar os testes: [docs/testing.md](docs/testing.md).
+
+## Limitações conhecidas
+
+- Todos os dados são simulados; faixas normais, preços e intervalos são premissas da simulação, não números da indústria ([simulation-assumptions.md](docs/simulation-assumptions.md)).
+- O CO₂ é uma estimativa a partir do combustível queimado (densidade assumida de 0,85 t/m³ × 3,206 t de CO₂ por t, o fator padrão do EU MRV), não um valor reportado.
+- A interface está só em inglês e só em tema escuro.
+- A sessão dura 60 minutos, sem refresh token.
+- No MVP só embarcações e ordens de manutenção podem ser editadas; os demais dados vêm do pipeline.
 
 ## Licença
 

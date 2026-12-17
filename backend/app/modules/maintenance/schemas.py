@@ -57,7 +57,16 @@ class OrderUpdate(BaseModel):
     """Only the fields sent change. Status follows the workflow open -> scheduled ->
     in_progress -> completed (or cancelled); completed and cancelled orders cannot change."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {"status": "in_progress"},
+                {"status": "completed", "downtime_hours": "6.00", "labor_cost": "1800.00"},
+                {"priority": "critical", "due_date": "2026-12-31"},
+            ]
+        },
+    )
 
     status: OrderStatus | None = None
     priority: Priority | None = None

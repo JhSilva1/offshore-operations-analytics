@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 4, step 4.12)
+
+- Swagger request examples for `VesselUpdate` and `OrderUpdate`, the two update bodies that had none.
+- CI step "Domain rules coverage, unit tests only (at least 80%)": the unit tests alone must cover at least 80% of `app/domain` (MVP criterion).
+- Screenshots of the portal with seed-42 data in `docs/images/` (dashboard, equipment readings, maintenance orders, costs).
+
+### Changed (phase 4, step 4.12)
+
+- `README.md` and `README.pt-BR.md` rewritten for the MVP: status table, what each module does, screenshots, KPI reference SQL in the architecture paragraph, getting started with the demo accounts, known limitations.
+- `docs/installation.md` reordered for a first install: get the code, environment, database, migrations, API role, simulated data, demo accounts, then the portal and a per-role tour; tests and hot reload come after.
+- `docs/testing.md` documents the domain coverage gate.
+
 ### Fixed
 
 - Frontend test "creates a vessel and opens it" now answers the detail request that follows the creation. Without it the test raced a 404 and failed now and then on fast machines (CI run #30).

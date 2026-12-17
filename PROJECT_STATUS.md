@@ -1,10 +1,10 @@
 # Project status
 
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 
 ## Current phase
 
-**Phase 4 - MVP**, step 4.11b: fuel and cost pages. Every MVP page now shows real API data; step 4.12 (acceptance checklist) is the last of phase 4.
+**Phase 4 - MVP**, step 4.12: MVP acceptance checklist, the last step of phase 4. Every MVP page is built; what is left is proving the checklist in `ROADMAP.md` on a clean install.
 
 ## Completed
 
@@ -39,22 +39,28 @@ Last updated: 2026-12-16
 | 2026-12-16 | Step 4.10a - Fleet pages: list with filters, sort, pages and CSV; vessel detail; create and edit form | `npm test` 61 passed after the test-timing fix (slow first run on Windows); browser checks done; commit `e2ff54d`; CI green |
 | 2026-12-16 | Step 4.10b - Equipment pages: list with filters and CSV; detail with health, simulated ranges and sensor reading charts | `npm test` 69 passed on Windows; browser checks confirmed by the owner; commit `7eab92f`; CI green |
 | 2026-12-16 | Step 4.11a - Maintenance pages: orders with filters, workflow buttons, order form, reliability | `npm test` 83 passed on Windows; browser checks confirmed by the owner; commit `f95cc43`; CI green |
+| 2026-12-16 | Step 4.11b - Fuel and cost pages: cards, fuel trend, consumption by mode, records; cost against budget, cost splits and ledger | `npm test` 91 passed on Windows; browser checks confirmed by the owner, Viewer included; commit `6ca0b0b` |
+| 2026-12-17 | Fix: a fleet test raced the vessel detail request after creating a vessel (CI #30 red) | Detail request mocked; `npm test` 91 passed on Windows; commit `17f9c64`; CI #31 green |
 
 ## In progress
 
-Step 4.11b - Fuel and cost pages. No backend change. Done when:
+Step 4.12 - MVP acceptance checklist. Changes in this step: Swagger examples for the two update bodies, a CI gate for 80% coverage of `app/domain` by unit tests alone, both READMEs rewritten with screenshots, and `docs/installation.md` reordered for a first install. Done when, with evidence for each item:
 
-- [ ] In `frontend/`: `npm run typecheck`, `npm test` (91 tests) and `npm run build` pass.
-- [ ] At <http://localhost:8080/fuel> as `demo.analyst`, default period: the cards show 61,253.008 m³, 0.5117 m³/h and 166,920.6 t (the catalog values); the mode table, the fuel-per-day chart and the records (with price and cost) appear; the mode filter changes the records.
-- [ ] At <http://localhost:8080/costs>: total $168.7M (168,742,730.14 USD), budget variance -0.34 %; the chart, the three splits (category, cost center, vessel with a Head office row) and the ledger appear; the cost center and "Vessel or head office" filters change the ledger.
-- [ ] As `demo.viewer`: Costs is not in the menu and `/costs` shows "No access"; the fuel records have no price or cost columns.
-- [ ] CI green.
+- [ ] Clean install on Windows 11, in a new folder and with its own database volume, following only `docs/installation.md`: the three containers healthy and the portal opens with data.
+- [ ] `alembic downgrade base` and `upgrade head` run without errors (the round-trip test, and once by hand on the clean install).
+- [ ] A second ETL run inserts and updates 0 rows; the quality report lists each rejected row with its reason.
+- [ ] Swagger at `/docs` shows every MVP endpoint, and the request bodies have examples.
+- [ ] The 8 dashboard cards for December 2025 to November 2026 equal the catalog values.
+- [ ] The period, vessel, category and status filters change the results; the 6 modules open from the sidebar.
+- [ ] A Viewer gets 403 when trying to edit a vessel; the sixth sign-in attempt within a minute gets 429.
+- [ ] `app/domain` coverage from unit tests alone is at least 80% (100% in the sandbox run).
+- [ ] CI green, including the new coverage step and the Gitleaks scan; `.env` is not tracked.
+- [ ] READMEs, KPI catalog and data dictionary up to date.
 
 ## Next steps
 
-Phase 4 plan (approved 2026-12-16):
-
-1. 4.12 MVP acceptance checklist (clean Windows install, 80% coverage in `domain/`, Swagger examples, READMEs).
+1. Close phase 4: tick the checklist in `ROADMAP.md` with the evidence above.
+2. Phase 5 - BI: plan the star schema and the Power BI report, for the owner's approval before any code.
 
 ## Pending decisions
 
@@ -75,7 +81,7 @@ See `docs/installation.md`. Short version, from the repository root:
 
 ```powershell
 docker compose up -d --build   # start db + backend + frontend (http://localhost:8080)
-docker compose run --rm --build migrate   # apply migrations as the owner role (now up to 0005)
+docker compose run --rm --build migrate   # apply migrations as the owner role (up to 0005)
 docker compose ps              # both must be "healthy"
 docker compose down            # stop, keeps data
 ```

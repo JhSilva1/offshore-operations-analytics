@@ -64,7 +64,15 @@ class VesselCreate(_VesselFields):
 class VesselUpdate(BaseModel):
     """Only the fields sent are changed. The code cannot change (other data points to it)."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {"status": "maintenance"},
+                {"name": "Silver Heron II", "home_port": "Base Bravo (fictitious)"},
+            ]
+        },
+    )
 
     name: str | None = Field(default=None, min_length=2, max_length=100)
     vessel_type: VesselTypeCode | None = None
