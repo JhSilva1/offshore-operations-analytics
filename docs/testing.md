@@ -36,7 +36,7 @@ uv run pytest --cov=app             # with coverage report
 | `npm test` | Component tests with Vitest and Testing Library, `fetch` replaced by fakes |
 | `npm run build` | Type check + production bundle |
 
-Component tests (`frontend/tests/`, 61 tests) cover:
+Component tests (`frontend/tests/`, 69 tests) cover:
 
 - the System status card: healthy, database unavailable (HTTP 503) and API unreachable;
 - sign-in: redirect to the sign-in page and back, wrong password (lockout text), too many attempts (429), demo account list, sign-out, API down;
@@ -44,7 +44,8 @@ Component tests (`frontend/tests/`, 61 tests) cover:
 - the HTTP client: error messages from the API's `detail`, field errors, network failure, and the user being signed out locally when any request answers 401;
 - the executive dashboard: cards with the API's exact values, the period sent to the API, a backwards range refused before any request, the vessel filter, cost restriction for Viewer, table sorting, the monthly table, the API's 422 message;
 - number formats and period rules (`format.test.ts`);
-- the fleet pages: list with filters, server sort, pages and role-based buttons; detail; the vessel form (checks before sending, create, edit sending only changed fields, 409 and 422 from the API, Viewer kept out); the form rules (`fleet-model.test.ts`).
+- the fleet pages: list with filters, server sort, pages and role-based buttons; detail; the vessel form (checks before sending, create, edit sending only changed fields, 409 and 422 from the API, Viewer kept out); the form rules (`fleet-model.test.ts`);
+- the equipment pages: list with links, status and past-due maintenance; filters from the address; detail with health, the reading window sent to the API and changed by the buttons; no readings; unknown code; the range check rule and window bounds.
 
 `tests/helpers.tsx` replaces `fetch` with fake API answers per `METHOD /path`. `tests/setup.ts` gives charts a fixed size (jsdom has no layout) and lets `findBy` and `waitFor` wait up to 5 s (each test may take up to 15 s, `vite.config.ts`), so the tests pass on slower machines too. Wait for results with `findBy` or `waitFor`, not `expect.poll`: only the first two wrap React updates in `act`.
 

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 4, step 4.10b)
+
+- Equipment pages: `/equipment` (search, vessel, type, status and criticality filters, server-side sort, pages of 25, "Past due" next to an overdue maintenance date, CSV export for roles with `reports:export`) and `/equipment/:code` (health in words, the latest reading against the simulated ranges, particulars and maintenance, sensor readings for 7, 30 or 90 days or 1 year counted back from the latest reading).
+- Readings charts: one small chart per measure (temperature, pressure, vibration), each on its own scale, with the simulated normal range as a shaded band and amber dots on readings outside it; every reading also as a table with the range check in words. The equipment detail page is loaded on demand.
+- `SearchField` (debounced search shared by the fleet and equipment lists; it follows the address after Back or "Clear filters") and `lib/dates.ts` (dates shown in UTC).
+- 8 frontend tests (equipment list, detail, reading window, empty and not-found states, range checks).
+
 ### Added (phase 4, step 4.10a)
 
 - Fleet pages: `/fleet` (list with search, type and status filters, server-side sort, pages of 25, CSV export for roles with `reports:export`), `/fleet/:code` (current mission, equipment count, open orders, particulars), `/fleet/new` and `/fleet/:code/edit` (only with `vessels:write`; the form checks the same limits as the API, an edit sends only the changed fields, and the API's field errors appear next to the fields).

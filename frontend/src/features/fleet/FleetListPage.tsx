@@ -1,16 +1,14 @@
-import { Download, Plus, Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Download, Plus } from "lucide-react";
 import { Link } from "react-router";
 
-import { fieldAria } from "../../components/ui/Field.tsx";
 import { PageHeader } from "../../components/ui/PageHeader.tsx";
+import { SearchField } from "../../components/ui/SearchField.tsx";
 import { Pagination } from "../../components/ui/Pagination.tsx";
 import { SortHeader } from "../../components/ui/SortHeader.tsx";
 import { StatusBadge } from "../../components/ui/StatusBadge.tsx";
 import { EmptyState, ErrorState, LoadingState } from "../../components/ui/states.tsx";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, FIELD, LINK } from "../../components/ui/styles.ts";
 import { API_BASE } from "../../lib/api.ts";
-import { useDebounced } from "../../lib/useDebounced.ts";
 import { toQuery, useListParams } from "../../lib/useListParams.ts";
 import { hasPermission, useSession } from "../auth/session.ts";
 import { formatDecimal } from "../dashboard/format.ts";
@@ -22,14 +20,6 @@ const FILTERS = ["search", "vessel_type", "status"] as const;
 export function FleetListPage() {
   const { data: user } = useSession();
   const list = useListParams(FILTERS, "code");
-  const [typed, setTyped] = useState(list.filters.search);
-  const search = useDebounced(typed);
-  const { setFilter } = list;
-  // Send the search once typing has settled (and not a stale value right after "Clear filters").
-  useEffect(() => {
-    if (search === typed && search !== list.filters.search) setFilter("search", search);
-  }, [search, typed, list.filters.search, setFilter]);
-
   const filterQuery = toQuery({
     search: list.filters.search,
     vessel_type: list.filters.vessel_type,
@@ -72,24 +62,12 @@ export function FleetListPage() {
         onSubmit={(event) => event.preventDefault()}
         className="grid grid-cols-1 gap-3 rounded-lg border border-ocean-800 bg-navy-900 px-4 py-3 sm:grid-cols-3"
       >
-        <div>
-          <label htmlFor="vessel-search" className="text-xs text-ink-muted">
-            Code or name
-          </label>
-          <div className="relative">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute left-2.5 top-1/2 mt-0.5 size-4 -translate-y-1/2 text-ink-muted"
-            />
-            <input
-              {...fieldAria("vessel-search")}
-              type="search"
-              value={typed}
-              onChange={(event) => setTyped(event.target.value)}
-              className={`${FIELD} pl-8`}
-            />
-          </div>
-        </div>
+        <SearchField
+          id="vessel-search"
+          label="Code or name"
+          value={list.filters.search}
+          onSearch={(text) => list.setFilter("search", text)}
+        />
         <div>
           <label htmlFor="vessel-type" className="text-xs text-ink-muted">
             Type
@@ -136,14 +114,7 @@ export function FleetListPage() {
         <EmptyState
           title="No vessel matches these filters"
           action={
-            <button
-              type="button"
-              onClick={() => {
-                setTyped("");
-                list.clear();
-              }}
-              className={BUTTON_SECONDARY}
-            >
+            <button type="button" onClick={list.clear} className={BUTTON_SECONDARY}>
               Clear filters
             </button>
           }

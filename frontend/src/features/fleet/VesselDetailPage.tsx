@@ -7,19 +7,12 @@ import { StatusBadge } from "../../components/ui/StatusBadge.tsx";
 import { ErrorState, LoadingState } from "../../components/ui/states.tsx";
 import { BUTTON_SECONDARY, LINK } from "../../components/ui/styles.ts";
 import { hasPermission, useSession } from "../auth/session.ts";
+import { formatDateTimeUtc } from "../../lib/dates.ts";
 import { formatDecimal } from "../dashboard/format.ts";
 import { useVessel } from "./api.ts";
 import { VESSEL_STATUSES } from "./model.ts";
 
-const DATE_TIME = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "UTC",
-});
-
-function utc(iso: string): string {
-  return `${DATE_TIME.format(new Date(iso))} UTC`;
-}
+const utc = formatDateTimeUtc;
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (

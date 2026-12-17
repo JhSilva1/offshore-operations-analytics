@@ -45,7 +45,8 @@ Offshore Operations Analytics Dashboard (OOAD): a solo portfolio project with 10
 - UI text is in English; colors come from the `@theme` tokens in `frontend/src/index.css`.
 - Frontend API calls go through `apiRequest()` (`frontend/src/lib/api.ts`) with TanStack Query; pages show `LoadingState`, `EmptyState` and `ErrorState` (`frontend/src/components/ui/states.tsx`). A page needs `RequirePermission` with the same permission its API checks; hiding a menu item is never the only protection. The session lives only in the httpOnly cookie.
 - The frontend shows KPI values as the API sends them (`formatDecimal` and the other helpers in `frontend/src/features/dashboard/format.ts` only format). Chart colors come from the `--color-series-*` tokens; one y-axis per chart; every chart has a table view.
-- List pages keep filters, sort and page in the address (`useListParams`) and use `Pagination`, `SortHeader` and `StatusBadge`. Forms check the API's limits before sending, show the API's field errors (`ApiError.fields`) next to the fields, and a `PATCH` sends only the fields that changed.
+- List pages keep filters, sort and page in the address (`useListParams`) and use `Pagination`, `SortHeader` and `StatusBadge`. Forms check the API's limits before sending, show the API's field errors (`ApiError.fields`) next to the fields, and a `PATCH` sends only the fields that changed. Search boxes use `SearchField`.
+- Dates are shown in UTC with the `lib/dates.ts` helpers. Equipment ranges are simulated: the pages say so, and a reading outside them is a warning, not a diagnosis. `flagOf` in `features/equipment/model.ts` repeats the rule of `app/domain/equipment.py` for each point of a chart; change both together.
 
 ## Where things are
 

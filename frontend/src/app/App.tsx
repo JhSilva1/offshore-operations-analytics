@@ -9,28 +9,26 @@ import { RequireAuth, RequirePermission } from "../features/auth/RequireAuth.tsx
 import { NotFoundPage } from "../pages/NotFoundPage.tsx";
 import { PlannedPage } from "../pages/PlannedPage.tsx";
 import { SystemPage } from "../pages/SystemPage.tsx";
+import { EquipmentListPage } from "../features/equipment/EquipmentListPage.tsx";
 import { FleetListPage } from "../features/fleet/FleetListPage.tsx";
 import { VesselDetailPage } from "../features/fleet/VesselDetailPage.tsx";
 import { VesselFormPage } from "../features/fleet/VesselFormPage.tsx";
 import { AppLayout } from "./AppLayout.tsx";
 
 // The dashboard brings the chart library; it is downloaded only when the page is opened.
+const EquipmentDetailPage = lazy(() =>
+  import("../features/equipment/EquipmentDetailPage.tsx").then((module) => ({
+    default: module.EquipmentDetailPage,
+  })),
+);
 const DashboardPage = lazy(() =>
   import("../features/dashboard/DashboardPage.tsx").then((module) => ({
     default: module.DashboardPage,
   })),
 );
 
-// Module pages arrive in steps 4.10 and 4.11 of the MVP plan (PROJECT_STATUS.md).
+// Module pages arrive in step 4.11 of the MVP plan (PROJECT_STATUS.md).
 const MODULES = [
-  {
-    path: "equipment",
-    permission: "equipment:read",
-    title: "Equipment",
-    description: "Equipment health, latest readings and open maintenance orders.",
-    step: "4.10",
-    endpoints: ["GET /api/v1/equipment", "GET /api/v1/equipment/{code}/readings"],
-  },
   {
     path: "maintenance",
     permission: "maintenance:read",
@@ -87,6 +85,18 @@ export function App() {
           <Route path="new" element={guard("vessels:write", <VesselFormPage />)} />
           <Route path=":code" element={guard("vessels:read", <VesselDetailPage />)} />
           <Route path=":code/edit" element={guard("vessels:write", <VesselFormPage />)} />
+        </Route>
+        <Route path="equipment">
+          <Route index element={guard("equipment:read", <EquipmentListPage />)} />
+          <Route
+            path=":code"
+            element={guard(
+              "equipment:read",
+              <Suspense fallback={<LoadingState label="Loading the equipment" />}>
+                <EquipmentDetailPage />
+              </Suspense>,
+            )}
+          />
         </Route>
         {MODULES.map(({ path, permission, ...page }) => (
           <Route
