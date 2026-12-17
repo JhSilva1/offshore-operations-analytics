@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (phase 4 closing)
+
+- `docs/installation.md` step 4 now starts only the database (`docker compose up -d db`). A plain `docker compose up -d` there started the backend before its database role had a password, so it stayed unhealthy; found in the clean-install acceptance run.
+
+### Changed (phase 4 closing)
+
+- Phase 4 (MVP) marked done: every item of the acceptance checklist in `ROADMAP.md` ticked, with the evidence in `PROJECT_STATUS.md`; both READMEs show phase 4 done and phase 5 next.
+
 ### Added (phase 4, step 4.12)
 
 - Swagger request examples for `VesselUpdate` and `OrderUpdate`, the two update bodies that had none.

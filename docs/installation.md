@@ -65,12 +65,17 @@ Steps 7, 8 and 10 run tools on this computer, outside Docker. They use `POSTGRES
 
 ## 4. Start the database
 
+Start only the database for now:
+
 ```powershell
-docker compose up -d
+docker compose up -d db
 docker compose ps
 ```
 
 Wait until the `STATUS` column of `ooad-db` shows `(healthy)`. Run `docker compose ps` again if it still shows `(health: starting)`.
+
+Do not start everything yet: the backend can only connect after steps 5 and 6, so a plain
+`docker compose up -d` here leaves `ooad-backend` unhealthy and `ooad-frontend` not started.
 
 ### Check the connection
 

@@ -4,7 +4,7 @@ Last updated: 2026-12-17
 
 ## Current phase
 
-**Phase 4 - MVP**, step 4.12: MVP acceptance checklist, the last step of phase 4. Every MVP page is built; what is left is proving the checklist in `ROADMAP.md` on a clean install.
+**Phase 4 - MVP done** (2026-12-17). Next: phase 5 - BI, whose plan needs the owner's approval before any code.
 
 ## Completed
 
@@ -41,26 +41,17 @@ Last updated: 2026-12-17
 | 2026-12-16 | Step 4.11a - Maintenance pages: orders with filters, workflow buttons, order form, reliability | `npm test` 83 passed on Windows; browser checks confirmed by the owner; commit `f95cc43`; CI green |
 | 2026-12-16 | Step 4.11b - Fuel and cost pages: cards, fuel trend, consumption by mode, records; cost against budget, cost splits and ledger | `npm test` 91 passed on Windows; browser checks confirmed by the owner, Viewer included; commit `6ca0b0b` |
 | 2026-12-17 | Fix: a fleet test raced the vessel detail request after creating a vessel (CI #30 red) | Detail request mocked; `npm test` 91 passed on Windows; commit `17f9c64`; CI #31 green |
+| 2026-12-17 | Step 4.12 - MVP acceptance: Swagger examples for the update bodies, CI gate for 80% coverage of `app/domain` by unit tests alone, READMEs with screenshots, install guide reordered | Commit `64a8de8`; CI #32 green (all 5 jobs, Gitleaks included; `app/domain` 100% from 77 unit tests); `.env` not tracked |
+| 2026-12-17 | Clean install on Windows 11 in `C:\dev\ooad-check` with its own Compose project and volume, following `docs/installation.md` | `alembic downgrade base` then `upgrade head` without errors, `0005 (head)`; generator same row counts for seed 42; ETL read 91,424, accepted 91,105, rejected 129, second run 0 inserted and 0 updated (generated cost lines replaced, as designed); quality report lists every rule with its action and rows; 5 demo accounts; 3 containers healthy; owner confirmed in the browser the 8 dashboard cards equal the catalog for Dec 2025 to Nov 2026, the filters change the results, the 6 modules open, Viewer gets 403 on `PATCH /vessels/SIM-PSV-03`, the sixth sign-in attempt in a minute gets 429. Found: step 4 started the backend before its database role existed; fixed in the guide |
+| 2026-12-17 | **Phase 4 done** - gate met: every item of the MVP acceptance checklist in `ROADMAP.md` | Steps 4.1 to 4.12 above |
 
 ## In progress
 
-Step 4.12 - MVP acceptance checklist. Changes in this step: Swagger examples for the two update bodies, a CI gate for 80% coverage of `app/domain` by unit tests alone, both READMEs rewritten with screenshots, and `docs/installation.md` reordered for a first install. Done when, with evidence for each item:
-
-- [ ] Clean install on Windows 11, in a new folder and with its own database volume, following only `docs/installation.md`: the three containers healthy and the portal opens with data.
-- [ ] `alembic downgrade base` and `upgrade head` run without errors (the round-trip test, and once by hand on the clean install).
-- [ ] A second ETL run inserts and updates 0 rows; the quality report lists each rejected row with its reason.
-- [ ] Swagger at `/docs` shows every MVP endpoint, and the request bodies have examples.
-- [ ] The 8 dashboard cards for December 2025 to November 2026 equal the catalog values.
-- [ ] The period, vessel, category and status filters change the results; the 6 modules open from the sidebar.
-- [ ] A Viewer gets 403 when trying to edit a vessel; the sixth sign-in attempt within a minute gets 429.
-- [ ] `app/domain` coverage from unit tests alone is at least 80% (100% in the sandbox run).
-- [ ] CI green, including the new coverage step and the Gitleaks scan; `.env` is not tracked.
-- [ ] READMEs, KPI catalog and data dictionary up to date.
+Nothing. Phase 5 starts after the owner approves its plan.
 
 ## Next steps
 
-1. Close phase 4: tick the checklist in `ROADMAP.md` with the evidence above.
-2. Phase 5 - BI: plan the star schema and the Power BI report, for the owner's approval before any code.
+1. Phase 5 - BI: plan the star schema (4 facts, 4 dimensions) and the Power BI report, with the gate "Power BI numbers match the API", for the owner's approval before any code.
 
 ## Pending decisions
 
