@@ -7,7 +7,7 @@ import { ADMIN, VIEWER, mockApi, renderApp } from "./helpers.tsx";
 describe("app layout", () => {
   it("shows every module to the administrator and marks the current page", async () => {
     mockApi({ "GET /auth/me": { status: 200, body: ADMIN } });
-    renderApp("/fuel");
+    renderApp("/system");
     const nav = await screen.findByRole("navigation", { name: "Main" });
     const links = within(nav)
       .getAllByRole("link")
@@ -21,8 +21,11 @@ describe("app layout", () => {
       "Costs",
       "System status",
     ]);
-    expect(within(nav).getByRole("link", { name: "Fuel" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByText("This page is built in step 4.11")).toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: "System status" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("heading", { name: "System status", level: 1 })).toBeInTheDocument();
   });
 
   it("hides costs from the viewer and blocks the page", async () => {

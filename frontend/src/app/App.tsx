@@ -7,7 +7,6 @@ import { LoadingState } from "../components/ui/states.tsx";
 import { LoginPage } from "../features/auth/LoginPage.tsx";
 import { RequireAuth, RequirePermission } from "../features/auth/RequireAuth.tsx";
 import { NotFoundPage } from "../pages/NotFoundPage.tsx";
-import { PlannedPage } from "../pages/PlannedPage.tsx";
 import { SystemPage } from "../pages/SystemPage.tsx";
 import { EquipmentListPage } from "../features/equipment/EquipmentListPage.tsx";
 import { FleetListPage } from "../features/fleet/FleetListPage.tsx";
@@ -25,31 +24,17 @@ const EquipmentDetailPage = lazy(() =>
     default: module.EquipmentDetailPage,
   })),
 );
+const FuelPage = lazy(() =>
+  import("../features/fuel/FuelPage.tsx").then((module) => ({ default: module.FuelPage })),
+);
+const CostsPage = lazy(() =>
+  import("../features/costs/CostsPage.tsx").then((module) => ({ default: module.CostsPage })),
+);
 const DashboardPage = lazy(() =>
   import("../features/dashboard/DashboardPage.tsx").then((module) => ({
     default: module.DashboardPage,
   })),
 );
-
-// Module pages arrive in step 4.11 of the MVP plan (PROJECT_STATUS.md).
-const MODULES = [
-  {
-    path: "fuel",
-    permission: "fuel:read",
-    title: "Fuel",
-    description: "Fuel consumption by day, month and operating mode, and estimated CO2.",
-    step: "4.11",
-    endpoints: ["GET /api/v1/fuel/summary", "GET /api/v1/fuel/monthly"],
-  },
-  {
-    path: "costs",
-    permission: "costs:read",
-    title: "Costs",
-    description: "Operating cost by category, vessel and cost center, against budget.",
-    step: "4.11",
-    endpoints: ["GET /api/v1/costs/summary", "GET /api/v1/costs/monthly"],
-  },
-];
 
 function guard(permission: string, page: ReactElement) {
   return <RequirePermission permission={permission}>{page}</RequirePermission>;
@@ -101,17 +86,24 @@ export function App() {
           <Route path="orders/:code" element={guard("maintenance:read", <OrderDetailPage />)} />
           <Route path="orders/:code/edit" element={guard("maintenance:write", <OrderFormPage />)} />
         </Route>
-        {MODULES.map(({ path, permission, ...page }) => (
-          <Route
-            key={path}
-            path={path}
-            element={
-              <RequirePermission permission={permission}>
-                <PlannedPage {...page} />
-              </RequirePermission>
-            }
-          />
-        ))}
+        <Route
+          path="fuel"
+          element={guard(
+            "fuel:read",
+            <Suspense fallback={<LoadingState label="Loading fuel" />}>
+              <FuelPage />
+            </Suspense>,
+          )}
+        />
+        <Route
+          path="costs"
+          element={guard(
+            "costs:read",
+            <Suspense fallback={<LoadingState label="Loading costs" />}>
+              <CostsPage />
+            </Suspense>,
+          )}
+        />
         <Route path="system" element={<SystemPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

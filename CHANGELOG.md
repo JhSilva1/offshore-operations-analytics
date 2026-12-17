@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 4, step 4.11b)
+
+- Fuel page (`/fuel`, `fuel:read`): fuel burned, hours at sea, fuel per hour at sea and estimated CO2 (with the factors written out: 0.85 t/m³ assumed density, 3.206 EU MRV default factor); the split by operating mode; fuel per day for periods up to 366 days, per month for longer ones; the fuel records with an operating-mode filter, sort, pages and CSV, with price and cost only for roles with `costs:read`.
+- Costs page (`/costs`, `costs:read`, not Viewer): total operating cost, cost tied to vessels, budget and budget variance; cost against budget per month; splits by category, cost center and vessel (with a Head office row); the cost ledger with category, cost center, vessel-or-head-office and source filters, links to the maintenance order behind a cost, sort, pages and CSV.
+- Shared pieces: `usePeriodParams` and `PeriodFilters` (month range and vessel in the address, now also used by the dashboard and reliability pages), `StatCard`, and `ShareTable` (a breakdown with its share as a bar and a number).
+- 8 frontend tests (fuel page, costs page, period length). The fuel and cost pages are loaded on demand.
+
+### Removed
+
+- The "built in a later step" placeholder page: every page of the MVP now shows API data.
+
 ### Added (phase 4, step 4.11a)
 
 - Maintenance pages: `/maintenance` (orders with search, vessel, type, status, priority, opened-date and "Only overdue" filters, a removable equipment filter from the equipment page, "N days late", server-side sort, pages, CSV export, "New order" with `maintenance:write`), `/maintenance/orders/:code` (order, equipment, vessel, dates, downtime, costs or a `costs:read` note, description), `/maintenance/new` and `/maintenance/orders/:code/edit`, and `/maintenance/reliability` (fleet MTBF and MTTR and the items with most failures, by month range and vessel).

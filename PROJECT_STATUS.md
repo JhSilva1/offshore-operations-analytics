@@ -4,7 +4,7 @@ Last updated: 2026-12-16
 
 ## Current phase
 
-**Phase 4 - MVP**, step 4.11a: maintenance pages (orders, workflow, order form, reliability). Step 4.11b, fuel and cost pages, follows.
+**Phase 4 - MVP**, step 4.11b: fuel and cost pages. Every MVP page now shows real API data; step 4.12 (acceptance checklist) is the last of phase 4.
 
 ## Completed
 
@@ -38,25 +38,23 @@ Last updated: 2026-12-16
 | 2026-12-16 | Step 4.9 - Executive dashboard page: KPI cards, monthly charts, vessel comparison, filters in the address | `npm test` 43 passed and `npm run build` OK on Windows; Viewer view checked in the browser (cost chart and cost columns restricted); commit `4529971`; CI green |
 | 2026-12-16 | Step 4.10a - Fleet pages: list with filters, sort, pages and CSV; vessel detail; create and edit form | `npm test` 61 passed after the test-timing fix (slow first run on Windows); browser checks done; commit `e2ff54d`; CI green |
 | 2026-12-16 | Step 4.10b - Equipment pages: list with filters and CSV; detail with health, simulated ranges and sensor reading charts | `npm test` 69 passed on Windows; browser checks confirmed by the owner; commit `7eab92f`; CI green |
+| 2026-12-16 | Step 4.11a - Maintenance pages: orders with filters, workflow buttons, order form, reliability | `npm test` 83 passed on Windows; browser checks confirmed by the owner; commit `f95cc43`; CI green |
 
 ## In progress
 
-Step 4.11a - Maintenance pages. No backend change. Done when:
+Step 4.11b - Fuel and cost pages. No backend change. Done when:
 
-- [ ] In `frontend/`: `npm run typecheck`, `npm test` (83 tests) and `npm run build` pass.
-- [ ] At <http://localhost:8080/maintenance> as `demo.maintenance`: the list shows every order, newest first; "Only overdue" keeps the orders still open after their due date (counted to today, so more than the dashboard's 8 at 2026-12-01); an order opens with its workflow buttons.
-- [ ] On an open or scheduled order: Start work, then Complete with downtime and labor cost, shows "can no longer change" and the values; Cancel order asks first, and "Keep it" changes nothing.
-- [ ] New order on `SIM-PSV-03-ME1`, corrective, without a failure mode, shows the message under the field; with it, the order opens as `SIM-MO-A…`.
-- [ ] The Reliability tab, default period, shows MTBF 9,410.1 h and MTTR 42.2 h (the catalog values).
-- [ ] As `demo.viewer`: no New order, Edit or workflow buttons; costs say they need `costs:read`.
+- [ ] In `frontend/`: `npm run typecheck`, `npm test` (91 tests) and `npm run build` pass.
+- [ ] At <http://localhost:8080/fuel> as `demo.analyst`, default period: the cards show 61,253.008 m³, 0.5117 m³/h and 166,920.6 t (the catalog values); the mode table, the fuel-per-day chart and the records (with price and cost) appear; the mode filter changes the records.
+- [ ] At <http://localhost:8080/costs>: total $168.7M (168,742,730.14 USD), budget variance -0.34 %; the chart, the three splits (category, cost center, vessel with a Head office row) and the ledger appear; the cost center and "Vessel or head office" filters change the ledger.
+- [ ] As `demo.viewer`: Costs is not in the menu and `/costs` shows "No access"; the fuel records have no price or cost columns.
 - [ ] CI green.
 
 ## Next steps
 
 Phase 4 plan (approved 2026-12-16):
 
-1. 4.11b Fuel and cost pages: fuel by day, month and operating mode; costs by category, vessel and cost center against budget; ledger and CSV.
-2. 4.12 MVP acceptance checklist (clean Windows install, 80% coverage in `domain/`, Swagger examples, READMEs).
+1. 4.12 MVP acceptance checklist (clean Windows install, 80% coverage in `domain/`, Swagger examples, READMEs).
 
 ## Pending decisions
 

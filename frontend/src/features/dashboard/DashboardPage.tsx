@@ -1,44 +1,19 @@
 import { AlertTriangle } from "lucide-react";
-import { Link, useSearchParams } from "react-router";
+import { Link } from "react-router";
 
 import { PageHeader } from "../../components/ui/PageHeader.tsx";
+import { PeriodFilters } from "../../components/ui/PeriodFilters.tsx";
 import { ErrorState, LoadingState } from "../../components/ui/states.tsx";
 import { useKpis, useMonthly, useVesselComparison } from "./api.ts";
-import { DashboardFilters } from "./DashboardFilters.tsx";
 import { formatDay, lastDay } from "./format.ts";
 import { KpiCards } from "./KpiCards.tsx";
 import { MonthlyCharts } from "./MonthlyCharts.tsx";
 import { MonthlyTable } from "./MonthlyTable.tsx";
-import { defaultRange, isMonth, rangeProblem, toApiPeriod } from "./period.ts";
-import type { MonthRange } from "./period.ts";
+import { usePeriodParams } from "./usePeriodParams.ts";
 import { VesselTable } from "./VesselTable.tsx";
 
-/** Filters live in the address (?from=2025-12&to=2026-11&vessel=SIM-PSV-03), so a view can be
- * bookmarked or shared. Without them the page shows the last 12 complete months. */
-function useFilters() {
-  const [params, setParams] = useSearchParams();
-  const fallback = defaultRange(new Date());
-  const from = params.get("from");
-  const to = params.get("to");
-  const range: MonthRange = {
-    from: isMonth(from) ? from : fallback.from,
-    to: isMonth(to) ? to : fallback.to,
-  };
-  const vessel = params.get("vessel") || null;
-
-  function update(next: MonthRange, nextVessel: string | null) {
-    const search = new URLSearchParams({ from: next.from, to: next.to });
-    if (nextVessel) search.set("vessel", nextVessel);
-    setParams(search, { replace: true });
-  }
-
-  return { range, vessel, update, reset: () => setParams({}, { replace: true }) };
-}
-
 export function DashboardPage() {
-  const { range, vessel, update, reset } = useFilters();
-  const problem = rangeProblem(range);
-  const period = toApiPeriod(range);
+  const { range, vessel, period, problem, update, reset } = usePeriodParams();
   const query = { ...period, vessel };
   const ready = problem === null;
 
@@ -54,10 +29,13 @@ export function DashboardPage() {
         description={`${formatDay(period.start)} to ${formatDay(lastDay(period.end))} · ${scope}. All values come from simulated data.`}
       />
 
-      <DashboardFilters
+      <PeriodFilters
         range={range}
         vessel={vessel}
-        vessels={vessels.data?.vessels ?? []}
+        vessels={(vessels.data?.vessels ?? []).map((v) => ({
+          code: v.vessel_code,
+          name: v.vessel_name,
+        }))}
         problem={problem}
         onChange={update}
         onReset={reset}

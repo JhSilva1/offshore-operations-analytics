@@ -1,59 +1,22 @@
-import { Link, useSearchParams } from "react-router";
+import { Link } from "react-router";
 
 import { PageHeader } from "../../components/ui/PageHeader.tsx";
+import { StatCard } from "../../components/ui/StatCard.tsx";
 import { EmptyState, ErrorState, LoadingState } from "../../components/ui/states.tsx";
-import { FIELD, LINK } from "../../components/ui/styles.ts";
+import { PeriodFilters } from "../../components/ui/PeriodFilters.tsx";
+import { LINK } from "../../components/ui/styles.ts";
 import { useVesselOptions } from "../equipment/api.ts";
 import { EQUIPMENT_TYPES } from "../equipment/model.ts";
 import { formatDay, formatDecimal, lastDay } from "../dashboard/format.ts";
-import { defaultRange, isMonth, rangeProblem, toApiPeriod } from "../dashboard/period.ts";
+import { usePeriodParams } from "../dashboard/usePeriodParams.ts";
 import { useReliability } from "./api.ts";
 import { MaintenanceTabs } from "./MaintenanceTabs.tsx";
 
-function Figure({
-  label,
-  value,
-  unit,
-  note,
-}: {
-  label: string;
-  value: string;
-  unit?: string;
-  note: string;
-}) {
-  return (
-    <div className="rounded-lg border border-ocean-800 bg-navy-900 px-4 py-4">
-      <p className="text-sm text-ink-muted">{label}</p>
-      <p className="mt-1 font-mono text-2xl font-semibold text-ink">
-        {value}
-        {unit && value !== "—" && (
-          <span className="ml-1 text-sm font-normal text-ink-muted">{unit}</span>
-        )}
-      </p>
-      <p className="mt-1 text-xs text-ink-muted">{note}</p>
-    </div>
-  );
-}
-
 /** MTBF and MTTR for the fleet and per equipment item, from the KPI reference queries. */
 export function ReliabilityPage() {
-  const [params, setParams] = useSearchParams();
-  const fallback = defaultRange(new Date());
-  const from = params.get("from");
-  const to = params.get("to");
-  const range = { from: isMonth(from) ? from : fallback.from, to: isMonth(to) ? to : fallback.to };
-  const vessel = params.get("vessel") || null;
-  const problem = rangeProblem(range);
-  const period = toApiPeriod(range);
+  const { range, vessel, period, problem, update, reset } = usePeriodParams();
   const vessels = useVesselOptions();
   const reliability = useReliability({ ...period, vessel }, problem === null);
-
-  function update(next: Partial<{ from: string; to: string; vessel: string }>) {
-    const values = { from: range.from, to: range.to, vessel: vessel ?? "", ...next };
-    const search = new URLSearchParams({ from: values.from, to: values.to });
-    if (values.vessel) search.set("vessel", values.vessel);
-    setParams(search, { replace: true });
-  }
 
   const data = problem === null ? reliability.data : undefined;
   return (
@@ -64,59 +27,14 @@ export function ReliabilityPage() {
       />
       <MaintenanceTabs />
 
-      <form
-        aria-label="Filters"
-        onSubmit={(event) => event.preventDefault()}
-        className="flex flex-wrap items-end gap-4 rounded-lg border border-ocean-800 bg-navy-900 px-4 py-3"
-      >
-        <div>
-          <label htmlFor="rel-from" className="text-xs text-ink-muted">
-            First month
-          </label>
-          <input
-            id="rel-from"
-            type="month"
-            value={range.from}
-            onChange={(e) => e.target.value && update({ from: e.target.value })}
-            className={FIELD}
-          />
-        </div>
-        <div>
-          <label htmlFor="rel-to" className="text-xs text-ink-muted">
-            Last month
-          </label>
-          <input
-            id="rel-to"
-            type="month"
-            value={range.to}
-            onChange={(e) => e.target.value && update({ to: e.target.value })}
-            className={FIELD}
-          />
-        </div>
-        <div className="min-w-48">
-          <label htmlFor="rel-vessel" className="text-xs text-ink-muted">
-            Vessel
-          </label>
-          <select
-            id="rel-vessel"
-            value={vessel ?? ""}
-            onChange={(e) => update({ vessel: e.target.value })}
-            className={FIELD}
-          >
-            <option value="">Whole fleet</option>
-            {(vessels.data?.items ?? []).map((v) => (
-              <option key={v.code} value={v.code}>
-                {v.code} · {v.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        {problem && (
-          <p role="alert" className="w-full text-sm text-critical">
-            {problem}
-          </p>
-        )}
-      </form>
+      <PeriodFilters
+        range={range}
+        vessel={vessel}
+        vessels={vessels.data?.items ?? []}
+        problem={problem}
+        onChange={update}
+        onReset={reset}
+      />
 
       {problem === null && reliability.isPending && <LoadingState label="Loading reliability" />}
       {problem === null && reliability.isError && (
@@ -125,13 +43,13 @@ export function ReliabilityPage() {
       {data && (
         <>
           <section aria-label="Fleet reliability" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Figure
+            <StatCard
               label="MTBF"
               value={formatDecimal(data.fleet.mtbf_h)}
               unit="h"
               note={`${formatDecimal(data.fleet.run_hours)} run hours ÷ ${data.fleet.failures} failures · higher is better`}
             />
-            <Figure
+            <StatCard
               label="MTTR"
               value={formatDecimal(data.fleet.mttr_h)}
               unit="h"

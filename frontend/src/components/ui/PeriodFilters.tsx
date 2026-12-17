@@ -1,13 +1,13 @@
 import { RotateCcw } from "lucide-react";
 
-import type { VesselRow } from "../../types/api.ts";
-import type { MonthRange } from "./period.ts";
+import type { MonthRange } from "../../features/dashboard/period.ts";
+import { FIELD } from "./styles.ts";
 
-const FIELD =
-  "mt-1 block rounded-md border border-ocean-800 bg-navy-950 px-3 py-1.5 text-sm text-ink focus:border-accent";
+export type VesselOption = { code: string; name: string };
 
-/** One row of filters above the figures: first and last month (whole months) and one vessel. */
-export function DashboardFilters({
+/** One row of filters above the figures: first and last month (whole months) and one vessel.
+ * Used with `usePeriodParams` on the dashboard, reliability, fuel and cost pages. */
+export function PeriodFilters({
   range,
   vessel,
   vessels,
@@ -17,7 +17,7 @@ export function DashboardFilters({
 }: {
   range: MonthRange;
   vessel: string | null;
-  vessels: VesselRow[];
+  vessels: VesselOption[];
   problem: string | null;
   onChange: (range: MonthRange, vessel: string | null) => void;
   onReset: () => void;
@@ -64,12 +64,12 @@ export function DashboardFilters({
           id="vessel"
           value={vessel ?? ""}
           onChange={(event) => onChange(range, event.target.value || null)}
-          className={`${FIELD} w-full`}
+          className={FIELD}
         >
           <option value="">Whole fleet</option>
           {vessels.map((row) => (
-            <option key={row.vessel_code} value={row.vessel_code}>
-              {row.vessel_code} · {row.vessel_name}
+            <option key={row.code} value={row.code}>
+              {row.code} · {row.name}
             </option>
           ))}
         </select>
