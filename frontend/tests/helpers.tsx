@@ -22,7 +22,7 @@ export const ADMIN: User = {
   email: "demo.admin@ooad.example",
   full_name: "Demo Administrator",
   role: "Administrator",
-  permissions: [...ALL_READS, "costs:read", "reports:export"],
+  permissions: [...ALL_READS, "costs:read", "reports:export", "vessels:write", "maintenance:write"],
 };
 
 export const VIEWER: User = {
@@ -60,4 +60,16 @@ export function renderApp(path: string) {
       </MemoryRouter>
     </QueryClientProvider>,
   );
+}
+
+/** The query strings sent to `path` (e.g. "/vessels"), oldest first. */
+export function requests(fetchMock: ReturnType<typeof mockApi>, path: string, method = "GET") {
+  return fetchMock.mock.calls
+    .filter(([, init]) => (init?.method ?? "GET") === method)
+    .map(([input, init]) => ({ url: new URL(String(input), "http://localhost"), init }))
+    .filter(({ url }) => url.pathname === `/api/v1${path}`)
+    .map(({ url, init }) => ({
+      params: url.searchParams,
+      body: init?.body ? JSON.parse(String(init.body)) : undefined,
+    }));
 }

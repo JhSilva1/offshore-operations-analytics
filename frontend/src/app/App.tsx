@@ -1,4 +1,5 @@
 import { Suspense, lazy } from "react";
+import type { ReactElement } from "react";
 import { Route, Routes } from "react-router";
 
 import { LoadingState } from "../components/ui/states.tsx";
@@ -8,6 +9,9 @@ import { RequireAuth, RequirePermission } from "../features/auth/RequireAuth.tsx
 import { NotFoundPage } from "../pages/NotFoundPage.tsx";
 import { PlannedPage } from "../pages/PlannedPage.tsx";
 import { SystemPage } from "../pages/SystemPage.tsx";
+import { FleetListPage } from "../features/fleet/FleetListPage.tsx";
+import { VesselDetailPage } from "../features/fleet/VesselDetailPage.tsx";
+import { VesselFormPage } from "../features/fleet/VesselFormPage.tsx";
 import { AppLayout } from "./AppLayout.tsx";
 
 // The dashboard brings the chart library; it is downloaded only when the page is opened.
@@ -19,14 +23,6 @@ const DashboardPage = lazy(() =>
 
 // Module pages arrive in steps 4.10 and 4.11 of the MVP plan (PROJECT_STATUS.md).
 const MODULES = [
-  {
-    path: "fleet",
-    permission: "vessels:read",
-    title: "Fleet",
-    description: "Vessels, their status, equipment and current mission.",
-    step: "4.10",
-    endpoints: ["GET /api/v1/vessels", "GET /api/v1/vessels/{code}"],
-  },
   {
     path: "equipment",
     permission: "equipment:read",
@@ -61,6 +57,10 @@ const MODULES = [
   },
 ];
 
+function guard(permission: string, page: ReactElement) {
+  return <RequirePermission permission={permission}>{page}</RequirePermission>;
+}
+
 export function App() {
   return (
     <Routes>
@@ -82,6 +82,12 @@ export function App() {
             </RequirePermission>
           }
         />
+        <Route path="fleet">
+          <Route index element={guard("vessels:read", <FleetListPage />)} />
+          <Route path="new" element={guard("vessels:write", <VesselFormPage />)} />
+          <Route path=":code" element={guard("vessels:read", <VesselDetailPage />)} />
+          <Route path=":code/edit" element={guard("vessels:write", <VesselFormPage />)} />
+        </Route>
         {MODULES.map(({ path, permission, ...page }) => (
           <Route
             key={path}

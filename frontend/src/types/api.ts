@@ -81,3 +81,12 @@ export type VesselComparison = {
   costs_restricted: boolean;
   vessels: VesselRow[];
 };
+
+/** Every list endpoint answers with this envelope (docs/api-conventions.md). */
+export type Page<T> = {
+  items: T[];
+  total: number;
+  page: number;
+  page_size: number;
+  pages: number;
+};

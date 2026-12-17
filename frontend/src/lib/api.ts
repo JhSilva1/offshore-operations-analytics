@@ -10,11 +10,14 @@ export const API_BASE = "/api/v1";
 /** status 0 means the API did not answer at all (network error, backend down). */
 export class ApiError extends Error {
   readonly status: number;
+  /** For a 422 from field checks: field name -> the API's message (e.g. "name" -> "..."). */
+  readonly fields: Record<string, string>;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, fields: Record<string, string> = {}) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.fields = fields;
   }
 }
 
@@ -24,15 +27,25 @@ type RequestOptions = {
   signal?: AbortSignal;
 };
 
-async function errorMessage(response: Response): Promise<string> {
+type FieldProblem = { loc?: unknown[]; msg?: string };
+
+/** The API's error: `detail` is a message, or FastAPI's list of field problems. */
+async function toError(response: Response): Promise<ApiError> {
   try {
     const body = (await response.json()) as { detail?: unknown };
-    if (typeof body.detail === "string") return body.detail;
-    if (Array.isArray(body.detail)) return "Some fields are not valid";
+    if (typeof body.detail === "string") return new ApiError(response.status, body.detail);
+    if (Array.isArray(body.detail)) {
+      const fields: Record<string, string> = {};
+      for (const problem of body.detail as FieldProblem[]) {
+        const name = problem.loc?.at(-1);
+        if (typeof name === "string" && problem.msg) fields[name] ??= problem.msg;
+      }
+      return new ApiError(response.status, "Some fields are not valid", fields);
+    }
   } catch {
     // not JSON: fall through to the generic message
   }
-  return `HTTP ${response.status}`;
+  return new ApiError(response.status, `HTTP ${response.status}`);
 }
 
 /** Calls the API and returns the JSON body; any answer other than 2xx throws an ApiError. */
@@ -52,7 +65,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     throw new ApiError(0, "The API did not answer");
   }
   if (!response.ok) {
-    throw new ApiError(response.status, await errorMessage(response));
+    throw await toError(response);
   }
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;

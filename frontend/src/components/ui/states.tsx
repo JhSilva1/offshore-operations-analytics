@@ -67,6 +67,9 @@ export function describeError(error: unknown): ErrorDescription {
   if (error.status === 404) {
     return { title: "Not found", message: error.message, canRetry: false };
   }
+  if (error.status === 409) {
+    return { title: "Already used", message: error.message, canRetry: false };
+  }
   if (error.status === 422) {
     return { title: "Invalid request", message: error.message, canRetry: false };
   }

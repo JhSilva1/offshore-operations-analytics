@@ -22,5 +22,8 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./tests/setup.ts"],
     include: ["tests/**/*.test.{ts,tsx}"],
+    // Above the 5 s that findBy/waitFor may wait (tests/setup.ts), so a slow first run on a cold
+    // cache fails with the real message instead of a bare timeout.
+    testTimeout: 15_000,
   },
 });

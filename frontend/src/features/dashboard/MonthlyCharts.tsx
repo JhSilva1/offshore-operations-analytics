@@ -18,6 +18,9 @@ import { formatCompact, formatDecimal, formatMonth, formatUsdCompact } from "./f
 
 type Row = MonthlyPoint & { label: string };
 
+// First size before the browser measures the panel (and the size used in tests, which have no layout).
+const START_SIZE = { width: 320, height: 240 };
+
 const SHORT_MONTH = new Intl.DateTimeFormat("en-US", {
   month: "short",
   year: "2-digit",
@@ -55,7 +58,7 @@ export function MonthlyCharts({ data }: { data: MonthlyTrend }) {
         title="Fleet utilization"
         description="Share of available vessel-hours on missions, %"
       >
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" initialDimension={START_SIZE}>
           <LineChart
             data={chartRows.map((row) => ({ ...row, value: num(row.fleet_utilization_pct) }))}
           >
@@ -92,7 +95,7 @@ export function MonthlyCharts({ data }: { data: MonthlyTrend }) {
         title="Fuel consumption"
         description="Marine gas oil burned per month, m³ (hover for CO₂)"
       >
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" initialDimension={START_SIZE}>
           <BarChart data={chartRows.map((row) => ({ ...row, value: num(row.fuel_consumed_m3) }))}>
             {AXES(formatCompact)}
             <Tooltip
@@ -127,7 +130,7 @@ export function MonthlyCharts({ data }: { data: MonthlyTrend }) {
             </span>
           </div>
         ) : (
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" initialDimension={START_SIZE}>
             <BarChart
               barGap={2}
               data={chartRows.map((row) => ({

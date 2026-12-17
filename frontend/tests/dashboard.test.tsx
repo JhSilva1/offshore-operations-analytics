@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import type { DashboardKpis, MonthlyTrend, VesselComparison } from "../src/types/api.ts";
 import { ADMIN, VIEWER, mockApi, renderApp } from "./helpers.tsx";
@@ -134,6 +134,12 @@ function requested(fetchMock: ReturnType<typeof mockApi>, path: string): URLSear
 }
 
 describe("executive dashboard", () => {
+  // The page is loaded on demand (React.lazy); load it once up front so the first test does
+  // not spend its waiting time importing the chart library.
+  beforeAll(async () => {
+    await import("../src/features/dashboard/DashboardPage.tsx");
+  });
+
   it("shows the cards with the API's exact values and the overdue orders", async () => {
     const fetchMock = api();
     renderApp("/?from=2025-12&to=2026-11");
@@ -160,6 +166,10 @@ describe("executive dashboard", () => {
     const table = await screen.findByRole("table", { name: /Vessel comparison/ });
     expect(within(table).queryByRole("columnheader", { name: /Cost USD/ })).not.toBeInTheDocument();
     expect(screen.getByText(/Cost columns are hidden/)).toBeInTheDocument();
+    const months = screen.getByRole("table", { name: "Monthly values" });
+    expect(
+      within(months).queryByRole("columnheader", { name: "Budget USD" }),
+    ).not.toBeInTheDocument();
   });
 
   it("refuses a range that ends before it starts, without calling the API", async () => {

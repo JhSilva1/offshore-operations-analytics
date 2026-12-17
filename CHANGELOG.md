@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 4, step 4.10a)
+
+- Fleet pages: `/fleet` (list with search, type and status filters, server-side sort, pages of 25, CSV export for roles with `reports:export`), `/fleet/:code` (current mission, equipment count, open orders, particulars), `/fleet/new` and `/fleet/:code/edit` (only with `vessels:write`; the form checks the same limits as the API, an edit sends only the changed fields, and the API's field errors appear next to the fields).
+- Shared list and form pieces: `useListParams` (filters, sort and page in the address), `Pagination`, `SortHeader`, `StatusBadge`, `Field`, and class lists in `components/ui/styles.ts`.
+- `ApiError.fields`: the field messages of a 422; "Already used" for a 409.
+- 18 frontend tests (fleet list, detail, form, form rules).
+
+### Changed
+
+- The dashboard charts start at a fixed size before the browser measures them. In tests (`frontend/tests/setup.ts`) the charts get a fixed size, `findBy` and `waitFor` wait up to 5 s, and the lazily loaded dashboard is imported before its tests, so slower machines neither fail by timeout nor print Recharts or `act(...)` warnings.
+- The monthly table on the dashboard leaves out the cost columns for roles without `costs:read`.
+
 ### Added (phase 4, step 4.9)
 
 - Executive dashboard page (`/`): the 8 KPI cards with one line of context each from the reference query (for example "248 of 290 orders done on time"), the overdue-orders line, monthly charts (fleet utilization, fuel with estimated CO2 on hover, cost against budget), the monthly values as a table, and a sortable table of every vessel.
