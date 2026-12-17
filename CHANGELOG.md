@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 4, step 4.11a)
+
+- Maintenance pages: `/maintenance` (orders with search, vessel, type, status, priority, opened-date and "Only overdue" filters, a removable equipment filter from the equipment page, "N days late", server-side sort, pages, CSV export, "New order" with `maintenance:write`), `/maintenance/orders/:code` (order, equipment, vessel, dates, downtime, costs or a `costs:read` note, description), `/maintenance/new` and `/maintenance/orders/:code/edit`, and `/maintenance/reliability` (fleet MTBF and MTTR and the items with most failures, by month range and vessel).
+- Order workflow on the order page: only the moves the API allows (Schedule, Back to open, Start work, Complete, Cancel order). Complete asks for downtime and, with `costs:read`, labor and parts cost; Cancel asks to confirm because a cancelled order cannot be reopened.
+- Order form: a corrective order needs a failure mode and other types have none; the due date cannot be in the past; an edit sends only what changed and never the equipment or type.
+- 14 frontend tests (orders list, workflow, form, reliability, form rules). `mockApi` route functions now receive the request body.
+
 ### Added (phase 4, step 4.10b)
 
 - Equipment pages: `/equipment` (search, vessel, type, status and criticality filters, server-side sort, pages of 25, "Past due" next to an overdue maintenance date, CSV export for roles with `reports:export`) and `/equipment/:code` (health in words, the latest reading against the simulated ranges, particulars and maintenance, sensor readings for 7, 30 or 90 days or 1 year counted back from the latest reading).

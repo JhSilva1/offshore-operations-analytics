@@ -36,12 +36,14 @@ export const VIEWER: User = {
 type Answer = { status: number; body?: unknown };
 
 /** Replaces fetch: each "METHOD /path" gets its answer; anything else is a 404. */
-export function mockApi(routes: Record<string, Answer | (() => Answer)>) {
+/** A route can be a fixed answer or a function of the request body (parsed JSON). */
+export function mockApi(routes: Record<string, Answer | ((body: unknown) => Answer)>) {
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), "http://localhost");
     const key = `${init?.method ?? "GET"} ${url.pathname.replace("/api/v1", "")}`;
     const route = routes[key];
-    const answer = typeof route === "function" ? route() : (route ?? { status: 404 });
+    const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+    const answer = typeof route === "function" ? route(body) : (route ?? { status: 404 });
     return new Response(answer.body === undefined ? null : JSON.stringify(answer.body), {
       status: answer.status,
       headers: { "Content-Type": "application/json" },

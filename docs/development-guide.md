@@ -47,6 +47,7 @@ Offshore Operations Analytics Dashboard (OOAD): a solo portfolio project with 10
 - The frontend shows KPI values as the API sends them (`formatDecimal` and the other helpers in `frontend/src/features/dashboard/format.ts` only format). Chart colors come from the `--color-series-*` tokens; one y-axis per chart; every chart has a table view.
 - List pages keep filters, sort and page in the address (`useListParams`) and use `Pagination`, `SortHeader` and `StatusBadge`. Forms check the API's limits before sending, show the API's field errors (`ApiError.fields`) next to the fields, and a `PATCH` sends only the fields that changed. Search boxes use `SearchField`.
 - Dates are shown in UTC with the `lib/dates.ts` helpers. Equipment ranges are simulated: the pages say so, and a reading outside them is a warning, not a diagnosis. `flagOf` in `features/equipment/model.ts` repeats the rule of `app/domain/equipment.py` for each point of a chart; change both together.
+- `TRANSITIONS` in `features/maintenance/model.ts` repeats the order workflow of `app/domain/maintenance.py` to show only the allowed buttons; change both together. An action that cannot be undone (cancelling an order) asks to confirm first.
 
 ## Where things are
 
