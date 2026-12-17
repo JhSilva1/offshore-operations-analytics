@@ -1,4 +1,7 @@
+import { Suspense, lazy } from "react";
 import { Route, Routes } from "react-router";
+
+import { LoadingState } from "../components/ui/states.tsx";
 
 import { LoginPage } from "../features/auth/LoginPage.tsx";
 import { RequireAuth, RequirePermission } from "../features/auth/RequireAuth.tsx";
@@ -7,7 +10,14 @@ import { PlannedPage } from "../pages/PlannedPage.tsx";
 import { SystemPage } from "../pages/SystemPage.tsx";
 import { AppLayout } from "./AppLayout.tsx";
 
-// Module pages arrive in steps 4.9 to 4.11 of the MVP plan (PROJECT_STATUS.md).
+// The dashboard brings the chart library; it is downloaded only when the page is opened.
+const DashboardPage = lazy(() =>
+  import("../features/dashboard/DashboardPage.tsx").then((module) => ({
+    default: module.DashboardPage,
+  })),
+);
+
+// Module pages arrive in steps 4.10 and 4.11 of the MVP plan (PROJECT_STATUS.md).
 const MODULES = [
   {
     path: "fleet",
@@ -66,12 +76,9 @@ export function App() {
           index
           element={
             <RequirePermission permission="dashboard:read">
-              <PlannedPage
-                title="Executive dashboard"
-                description="Fleet utilization, cost, fuel, CO2 and reliability for the period."
-                step="4.9"
-                endpoints={["GET /api/v1/dashboard/kpis", "GET /api/v1/dashboard/monthly"]}
-              />
+              <Suspense fallback={<LoadingState label="Loading the dashboard" />}>
+                <DashboardPage />
+              </Suspense>
             </RequirePermission>
           }
         />

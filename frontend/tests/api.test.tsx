@@ -21,7 +21,9 @@ describe("apiRequest", () => {
   });
 
   it("summarizes field errors", async () => {
-    mockApi({ "GET /fuel/daily": { status: 422, body: { detail: [{ loc: ["query", "start"] }] } } });
+    mockApi({
+      "GET /fuel/daily": { status: 422, body: { detail: [{ loc: ["query", "start"] }] } },
+    });
     await expect(apiRequest("/fuel/daily")).rejects.toMatchObject({
       status: 422,
       message: "Some fields are not valid",

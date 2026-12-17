@@ -12,6 +12,10 @@
   --color-ink: #e2e8f0;
   --color-ink-muted: #94a3b8;
 
+  /* Chart series: validated as a pair on navy-900 (dataviz palette check: CVD and contrast pass). */
+  --color-series-1: #338ced;
+  --color-series-2: #e76624;
+
   --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
 }

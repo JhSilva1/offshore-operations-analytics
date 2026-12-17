@@ -44,6 +44,7 @@ Offshore Operations Analytics Dashboard (OOAD): a solo portfolio project with 10
 - The frontend calls only relative `/api/v1/...` URLs; never hard-code `http://localhost:8000` in frontend code.
 - UI text is in English; colors come from the `@theme` tokens in `frontend/src/index.css`.
 - Frontend API calls go through `apiRequest()` (`frontend/src/lib/api.ts`) with TanStack Query; pages show `LoadingState`, `EmptyState` and `ErrorState` (`frontend/src/components/ui/states.tsx`). A page needs `RequirePermission` with the same permission its API checks; hiding a menu item is never the only protection. The session lives only in the httpOnly cookie.
+- The frontend shows KPI values as the API sends them (`formatDecimal` and the other helpers in `frontend/src/features/dashboard/format.ts` only format). Chart colors come from the `--color-series-*` tokens; one y-axis per chart; every chart has a table view.
 
 ## Where things are
 

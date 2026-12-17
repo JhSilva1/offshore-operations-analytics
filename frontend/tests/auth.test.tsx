@@ -24,7 +24,10 @@ describe("sign-in", () => {
   it("signs in and returns to the page that was asked for", async () => {
     const fetchMock = mockApi({
       "GET /auth/me": SIGNED_OUT,
-      "POST /auth/login": { status: 200, body: { user: ADMIN, expires_at: "2026-12-16T22:00:00Z" } },
+      "POST /auth/login": {
+        status: 200,
+        body: { user: ADMIN, expires_at: "2026-12-16T22:00:00Z" },
+      },
     });
     renderApp("/fuel");
     await signIn();

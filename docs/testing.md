@@ -36,12 +36,14 @@ uv run pytest --cov=app             # with coverage report
 | `npm test` | Component tests with Vitest and Testing Library, `fetch` replaced by fakes |
 | `npm run build` | Type check + production bundle |
 
-Component tests (`frontend/tests/`, 25 tests) cover:
+Component tests (`frontend/tests/`, 43 tests) cover:
 
 - the System status card: healthy, database unavailable (HTTP 503) and API unreachable;
 - sign-in: redirect to the sign-in page and back, wrong password (lockout text), too many attempts (429), demo account list, sign-out, API down;
 - the layout: menu items per role, the current page marked, `No access` for a page the role cannot open, page not found, the small-screen menu, the simulated-data notice;
-- the HTTP client: error messages from the API's `detail`, field errors, network failure, and the user being signed out locally when any request answers 401.
+- the HTTP client: error messages from the API's `detail`, field errors, network failure, and the user being signed out locally when any request answers 401;
+- the executive dashboard: cards with the API's exact values, the period sent to the API, a backwards range refused before any request, the vessel filter, cost restriction for Viewer, table sorting, the monthly table, the API's 422 message;
+- number formats and period rules (`format.test.ts`).
 
 `tests/helpers.tsx` replaces `fetch` with fake API answers per `METHOD /path`.
 

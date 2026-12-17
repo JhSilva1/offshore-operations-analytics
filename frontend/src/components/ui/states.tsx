@@ -113,8 +113,8 @@ export function ForbiddenState({ permission }: { permission: string }) {
       <h1 className="mt-3 text-base font-semibold text-ink">No access</h1>
       <p className="mx-auto mt-1 max-w-md text-sm text-ink-muted">
         Your role does not include the permission{" "}
-        <code className="font-mono text-ink">{permission}</code>. Ask an administrator if you
-        need it.
+        <code className="font-mono text-ink">{permission}</code>. Ask an administrator if you need
+        it.
       </p>
     </div>
   );

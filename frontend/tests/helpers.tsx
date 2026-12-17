@@ -8,8 +8,13 @@ import { createQueryClient } from "../src/lib/queryClient.ts";
 import type { User } from "../src/types/api.ts";
 
 const ALL_READS = [
-  "dashboard:read", "vessels:read", "equipment:read", "maintenance:read", "fuel:read",
-  "missions:read", "alerts:read",
+  "dashboard:read",
+  "vessels:read",
+  "equipment:read",
+  "maintenance:read",
+  "fuel:read",
+  "missions:read",
+  "alerts:read",
 ];
 
 export const ADMIN: User = {

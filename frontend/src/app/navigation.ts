@@ -1,12 +1,4 @@
-import {
-  Activity,
-  Banknote,
-  Cog,
-  Fuel,
-  LayoutDashboard,
-  Ship,
-  Wrench,
-} from "lucide-react";
+import { Activity, Banknote, Cog, Fuel, LayoutDashboard, Ship, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type NavItem = {

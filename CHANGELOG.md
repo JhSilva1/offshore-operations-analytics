@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 4, step 4.9)
+
+- Executive dashboard page (`/`): the 8 KPI cards with one line of context each from the reference query (for example "248 of 290 orders done on time"), the overdue-orders line, monthly charts (fleet utilization, fuel with estimated CO2 on hover, cost against budget), the monthly values as a table, and a sortable table of every vessel.
+- Filters in whole months and by vessel, kept in the address (`?from=2025-12&to=2026-11&vessel=SIM-PSV-03`) so a view can be bookmarked; the default is the last 12 complete months, like the API.
+- Numbers are shown exactly as the API sends them (decimal strings with thousands separators); the page never recomputes a KPI. Cost cards, the cost chart and cost columns say they need `costs:read` for the Viewer role.
+- Chart colors `--color-series-1` and `--color-series-2` in `frontend/src/index.css`, checked as a pair on the dark surface for color-vision deficiency and contrast.
+- 18 frontend tests (dashboard page with fake API answers, number formats, period rules).
+
+### Changed
+
+- `frontend/package.json`: dependency `recharts` 3. The dashboard page is loaded on demand, so the chart library is not in the first download.
+- Frontend files formatted with Prettier (print width 100).
+
 ### Changed (documentation)
 
 - The working rules, constraints and commands for contributors are now `docs/development-guide.md`.

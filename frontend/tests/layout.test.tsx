@@ -9,9 +9,17 @@ describe("app layout", () => {
     mockApi({ "GET /auth/me": { status: 200, body: ADMIN } });
     renderApp("/maintenance");
     const nav = await screen.findByRole("navigation", { name: "Main" });
-    const links = within(nav).getAllByRole("link").map((link) => link.textContent);
+    const links = within(nav)
+      .getAllByRole("link")
+      .map((link) => link.textContent);
     expect(links).toEqual([
-      "Dashboard", "Fleet", "Equipment", "Maintenance", "Fuel", "Costs", "System status",
+      "Dashboard",
+      "Fleet",
+      "Equipment",
+      "Maintenance",
+      "Fuel",
+      "Costs",
+      "System status",
     ]);
     expect(within(nav).getByRole("link", { name: "Maintenance" })).toHaveAttribute(
       "aria-current",

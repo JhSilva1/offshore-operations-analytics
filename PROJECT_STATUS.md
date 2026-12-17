@@ -4,7 +4,7 @@ Last updated: 2026-12-16
 
 ## Current phase
 
-**Phase 4 - MVP**, step 4.8: frontend shell (routes, sign-in page, sidebar by role, loading, empty and error states).
+**Phase 4 - MVP**, step 4.9: executive dashboard page (cards, monthly charts, vessel comparison).
 
 ## Completed
 
@@ -33,24 +33,26 @@ Last updated: 2026-12-16
 | 2026-12-16 | Step 4.5 - Equipment API: list, detail with health, readings, CSV; database sessions in UTC | `pytest` 185 passed on Windows; Swagger checks done; commit `a684646`; CI green |
 | 2026-12-16 | Step 4.6 - Maintenance API: orders, workflow, reliability by equipment, CSV; migration `0005` | `pytest` 219 passed in `backend/` and 77 in `pipelines/` on Windows; `alembic current` showed `0005 (head)` after rebuilding the `migrate` image; Swagger: overdue list, `POST` opened `SIM-MO-A00001` (201), `PATCH` to `in_progress` and `completed`, then 422 on the completed order; commit `2dc726c`; CI green |
 | 2026-12-16 | Step 4.7 - Fuel and costs API: summaries, daily and monthly series, breakdowns by mode, category, vessel and cost center, budget variance, CSV | `pytest` 254 passed in `backend/` and 86 in `pipelines/` on Windows; Swagger values confirmed by the owner (fuel, CO2, total cost and budget variance equal the catalog; Viewer 403 on costs); commit `a8c334e`; CI green |
+| 2026-12-16 | Step 4.8 - Frontend shell: sign-in page, protected routes, menu by role, shared loading, empty, error and no-access states | `npm test` 25 passed and `npm run build` OK on Windows; commit `37d92d1` pushed |
+| 2026-12-16 | Contributor rules and commands moved to `docs/development-guide.md` | Owner decision in chat |
 
 ## In progress
 
-Step 4.8 - Frontend shell. No backend change. Done when:
+Step 4.9 - Executive dashboard page. No backend change. Done when:
 
-- [ ] In `frontend/`: `npm ci`, `npm run typecheck`, `npm test` (25 tests) and `npm run build` pass.
-- [ ] At <http://localhost:8080>: opening `/fleet` signed out shows the sign-in page; signing in as `demo.viewer` returns to Fleet; the menu has no Costs item and `/costs` shows "No access"; as `demo.admin` the menu has every module; Sign out returns to the sign-in page.
-- [ ] A wrong password shows the lockout message; the System status page shows API `online` and Database `connected`.
+- [ ] In `frontend/`: `npm ci`, `npm run typecheck`, `npm test` (43 tests) and `npm run build` pass, with no chunk-size warning.
+- [ ] At <http://localhost:8080> as `demo.admin`, with the default period (Dec 2025 to Nov 2026): the 8 cards show the catalog values (54.5 %, $168.7M, -0.34 %, 61,253.008 m³, 166,920.6 t, 9,410.1 h, 42.2 h, 85.5 %) and the overdue line says 8 orders.
+- [ ] Choosing `SIM-PSV-03` changes the cards and the address (`?vessel=SIM-PSV-03`); hovering a chart shows the month's exact values; the vessel table sorts by any column.
+- [ ] As `demo.viewer`: the two cost cards and the cost chart say they need `costs:read`, and the vessel table has no cost columns.
 - [ ] CI green.
 
 ## Next steps
 
 Phase 4 plan (approved 2026-12-16):
 
-1. 4.9 Executive dashboard page.
-2. 4.10 Fleet and equipment pages.
-3. 4.11 Maintenance, fuel and costs pages.
-4. 4.12 MVP acceptance checklist (clean Windows install, 80% coverage in `domain/`, Swagger examples, READMEs).
+1. 4.10 Fleet and equipment pages.
+2. 4.11 Maintenance, fuel and costs pages.
+3. 4.12 MVP acceptance checklist (clean Windows install, 80% coverage in `domain/`, Swagger examples, READMEs).
 
 ## Pending decisions
 
