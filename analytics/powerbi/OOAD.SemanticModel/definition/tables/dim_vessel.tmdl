@@ -1,0 +1,101 @@
+table dim_vessel
+	lineageTag: 68b90620-bbbd-4b29-a056-6c638b56a07a
+
+	column vessel_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 065b6763-d090-474c-8d3e-9131dcf24789
+		summarizeBy: none
+		sourceColumn: vessel_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column vessel_code
+		dataType: string
+		lineageTag: 6c8a859c-a480-4394-b67b-15b64fec05a7
+		summarizeBy: none
+		sourceColumn: vessel_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column vessel_name
+		dataType: string
+		lineageTag: 669d6304-d7cd-4b62-a283-073801af3b22
+		summarizeBy: none
+		sourceColumn: vessel_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column vessel_type_code
+		dataType: string
+		lineageTag: 73ba3c37-e039-4b36-8d08-29aa4191100a
+		summarizeBy: none
+		sourceColumn: vessel_type_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column vessel_type_name
+		dataType: string
+		lineageTag: 4818ff67-c0a4-406e-adb8-a986b0129afa
+		summarizeBy: none
+		sourceColumn: vessel_type_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: c498280e-643a-4b8c-8446-e950e48f6ba2
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column home_port
+		dataType: string
+		lineageTag: 741ac16d-7cec-4ecb-a9b1-95ed707a600c
+		summarizeBy: none
+		sourceColumn: home_port
+
+		annotation SummarizationSetBy = Automatic
+
+	column build_year
+		dataType: int64
+		formatString: 0
+		lineageTag: d4f4cc56-a3ed-4e37-820d-54d5862d24f1
+		summarizeBy: sum
+		sourceColumn: build_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column deadweight_t
+		dataType: double
+		lineageTag: af88eed6-41f0-4d56-ae4f-1674eddb2e8e
+		summarizeBy: sum
+		sourceColumn: deadweight_t
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_active
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f905882d-8e8e-4915-ba37-7821506a0790
+		summarizeBy: none
+		sourceColumn: is_active
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_vessel = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database("127.0.0.1:5433", "ooad", [CreateNavigationProperties=false]),
+				    analytics_dim_vessel = Fonte{[Schema="analytics",Item="dim_vessel"]}[Data]
+				in
+				    analytics_dim_vessel
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

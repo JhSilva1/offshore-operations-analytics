@@ -1,0 +1,127 @@
+table fact_fuel
+	lineageTag: ae361d51-128e-4546-8afc-74952d7df8b4
+
+	column fuel_record_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0cc9a3d2-b1c4-4757-bf39-7957ecdd47c9
+		summarizeBy: sum
+		sourceColumn: fuel_record_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column vessel_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 84d65f8a-31d0-44c7-88e9-89cefd0feedc
+		summarizeBy: none
+		sourceColumn: vessel_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 39b34a70-fd7f-452d-b4c9-07f0039e60fc
+		summarizeBy: none
+		sourceColumn: date
+
+		variation Variação
+			isDefault
+			relationship: 4e02998d-0741-4829-8001-f1079ed865df
+			defaultHierarchy: LocalDateTable_459a0b57-b7aa-41db-a0c7-a9e236823a93.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column operating_mode
+		dataType: string
+		lineageTag: fb109ab5-df8f-43de-b905-e42232dbb356
+		summarizeBy: none
+		sourceColumn: operating_mode
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_at_sea
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b54aabe2-ddc7-4e0c-a58f-adc5b6d6dc1a
+		summarizeBy: none
+		sourceColumn: is_at_sea
+
+		annotation SummarizationSetBy = Automatic
+
+	column operating_hours
+		dataType: double
+		lineageTag: a58293c0-0039-4fb6-b0c3-b06c12cecd66
+		summarizeBy: sum
+		sourceColumn: operating_hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fuel_consumed_m3
+		dataType: double
+		lineageTag: bbd5380c-e4b1-48c1-b57b-b770d9d13c58
+		summarizeBy: sum
+		sourceColumn: fuel_consumed_m3
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column co2_estimated_t
+		dataType: double
+		lineageTag: 847ce7f2-e341-475e-a33d-b2468bf30f20
+		summarizeBy: sum
+		sourceColumn: co2_estimated_t
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fuel_price_usd_per_m3
+		dataType: double
+		lineageTag: ee21e79d-91ef-408a-9ce6-a854e1928fb2
+		summarizeBy: sum
+		sourceColumn: fuel_price_usd_per_m3
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fuel_cost_usd
+		dataType: double
+		lineageTag: fbdb3491-1eab-4a28-8f22-40fac6dc4e27
+		summarizeBy: sum
+		sourceColumn: fuel_cost_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column distance_nm
+		dataType: double
+		lineageTag: 68bb1fff-d98e-42eb-a9d5-2227c1961899
+		summarizeBy: sum
+		sourceColumn: distance_nm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_fuel = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database("127.0.0.1:5433", "ooad", [CreateNavigationProperties=false]),
+				    analytics_fact_fuel = Fonte{[Schema="analytics",Item="fact_fuel"]}[Data]
+				in
+				    analytics_fact_fuel
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

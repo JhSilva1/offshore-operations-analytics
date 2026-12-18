@@ -1,0 +1,109 @@
+table dim_date
+	lineageTag: 6d86cb61-4dde-4d36-ae5f-6cff66cbc90a
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 786bee9e-b517-48a9-8690-aca49e3d1be4
+		summarizeBy: none
+		sourceColumn: date
+
+		variation Variação
+			isDefault
+			relationship: 0a16d343-1778-4dbc-996d-07e2827dc5be
+			defaultHierarchy: LocalDateTable_c5cdbe0f-7371-4039-b74b-a8ebc37dc482.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: e4b4a051-9fc1-4652-95c4-5293dd899a00
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 30b4c5a2-ca5e-46e0-b624-670fa3155894
+		summarizeBy: sum
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: ff8d99bb-e0dd-4497-98ce-f45da55a4c88
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 22342f54-6394-479e-b744-57a621512f1f
+		summarizeBy: none
+		sourceColumn: month_start
+
+		variation Variação
+			isDefault
+			relationship: 75562141-ac23-453d-b645-3849c6ba3760
+			defaultHierarchy: LocalDateTable_8c818817-f9aa-488c-b2d4-fb1639ace081.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year_month
+		dataType: string
+		lineageTag: bdf35c55-b8af-4a46-977b-308b7f0d96fe
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_label
+		dataType: string
+		lineageTag: de518838-c005-4ce2-bce0-2e424eade5b5
+		summarizeBy: none
+		sourceColumn: month_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_month
+		dataType: int64
+		formatString: 0
+		lineageTag: fc67a163-99ba-44e2-a40a-a831e8882855
+		summarizeBy: sum
+		sourceColumn: day_of_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column iso_weekday
+		dataType: int64
+		formatString: 0
+		lineageTag: 3aa72764-987d-416e-97c5-65e025bdbe4e
+		summarizeBy: sum
+		sourceColumn: iso_weekday
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database("127.0.0.1:5433", "ooad", [CreateNavigationProperties=false]),
+				    analytics_dim_date = Fonte{[Schema="analytics",Item="dim_date"]}[Data]
+				in
+				    analytics_dim_date
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

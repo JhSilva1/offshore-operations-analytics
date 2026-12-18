@@ -1,0 +1,61 @@
+table fact_vessel_day
+	lineageTag: 40df3f6f-ec40-401c-be82-dc1d0e1caa64
+
+	column vessel_id
+		dataType: int64
+		formatString: 0
+		lineageTag: f79ed92a-43ff-4d54-939c-743741137847
+		summarizeBy: none
+		sourceColumn: vessel_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 92b2da54-14b7-48b8-9200-29add3a41e5e
+		summarizeBy: none
+		sourceColumn: date
+
+		variation Variação
+			isDefault
+			relationship: c7a8e0cb-6d53-4403-9259-caab1e47ce67
+			defaultHierarchy: LocalDateTable_c994c700-1052-4a3d-8d07-ce733032ace3.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column available_hours
+		dataType: double
+		lineageTag: 654167b0-e3b6-49a9-8098-26e7872ca555
+		summarizeBy: sum
+		sourceColumn: available_hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mission_hours
+		dataType: double
+		lineageTag: a0383d83-5c8f-4fec-89e0-47be3a86b11a
+		summarizeBy: sum
+		sourceColumn: mission_hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_vessel_day = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database("127.0.0.1:5433", "ooad", [CreateNavigationProperties=false]),
+				    analytics_fact_vessel_day = Fonte{[Schema="analytics",Item="fact_vessel_day"]}[Data]
+				in
+				    analytics_fact_vessel_day
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

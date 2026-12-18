@@ -1,0 +1,89 @@
+table dim_equipment
+	lineageTag: b4578f88-ea29-4e9e-a8af-128e87001b83
+
+	column equipment_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 982b8190-ae14-4aec-a589-e11b0ce84e28
+		summarizeBy: none
+		sourceColumn: equipment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column equipment_code
+		dataType: string
+		lineageTag: 2a2f5639-17e4-4b0c-b62c-09fbd68f1f9f
+		summarizeBy: none
+		sourceColumn: equipment_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column equipment_name
+		dataType: string
+		lineageTag: db210dfb-94f8-4669-8c33-a852cc268352
+		summarizeBy: none
+		sourceColumn: equipment_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column equipment_type_code
+		dataType: string
+		lineageTag: 104cb738-6307-4c54-b900-323187dc7ec3
+		summarizeBy: none
+		sourceColumn: equipment_type_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column equipment_type_name
+		dataType: string
+		lineageTag: f4405f03-0399-462b-a086-d5130923277d
+		summarizeBy: none
+		sourceColumn: equipment_type_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column manufacturer
+		dataType: string
+		lineageTag: b7e41f2f-69fd-4a47-ae96-c02cc58408eb
+		summarizeBy: none
+		sourceColumn: manufacturer
+
+		annotation SummarizationSetBy = Automatic
+
+	column criticality
+		dataType: string
+		lineageTag: b6394435-b044-441d-a965-596e01f74a1f
+		summarizeBy: none
+		sourceColumn: criticality
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: e79779d4-2ba8-4b54-b0cb-6e274cabc662
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column vessel_code
+		dataType: string
+		lineageTag: 5e2c56b7-933c-4523-8b15-3727a957daf5
+		summarizeBy: none
+		sourceColumn: vessel_code
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_equipment = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database("127.0.0.1:5433", "ooad", [CreateNavigationProperties=false]),
+				    analytics_dim_equipment = Fonte{[Schema="analytics",Item="dim_equipment"]}[Data]
+				in
+				    analytics_dim_equipment
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

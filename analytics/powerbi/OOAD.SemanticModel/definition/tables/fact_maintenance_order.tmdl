@@ -1,0 +1,189 @@
+table fact_maintenance_order
+	lineageTag: 6a6f5fab-f33b-4f26-bb80-7aa20187c8aa
+
+	column order_id
+		dataType: int64
+		formatString: 0
+		lineageTag: ca226251-a878-4141-9c24-04cb00fa7f41
+		summarizeBy: sum
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_code
+		dataType: string
+		lineageTag: 2e62c426-abe5-4df2-8d98-12780c7f1545
+		summarizeBy: none
+		sourceColumn: order_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column equipment_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0fccd792-89c7-47c0-b936-dd44b0376746
+		summarizeBy: none
+		sourceColumn: equipment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column vessel_id
+		dataType: int64
+		formatString: 0
+		lineageTag: cab0280c-d955-4301-8349-76e7a7638686
+		summarizeBy: sum
+		sourceColumn: vessel_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column maintenance_type_code
+		dataType: string
+		lineageTag: f6e16093-c6a4-4d80-9dc7-147044ac6b08
+		summarizeBy: none
+		sourceColumn: maintenance_type_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_planned
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: aa83bccb-e3df-4b15-a200-61d26a96a9e2
+		summarizeBy: none
+		sourceColumn: is_planned
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_corrective
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 694fe4f8-2f56-4238-98d9-fb0f8c2fea8a
+		summarizeBy: none
+		sourceColumn: is_corrective
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_preventive
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 0586f6a1-4dc5-4d5b-8f63-19484a1167b4
+		summarizeBy: none
+		sourceColumn: is_preventive
+
+		annotation SummarizationSetBy = Automatic
+
+	column priority
+		dataType: string
+		lineageTag: fbc8ded2-7174-44ec-adce-c5c54e32c9e1
+		summarizeBy: none
+		sourceColumn: priority
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 11e402c0-9b49-4d0d-960a-dc8aac911645
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column opened_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1ec9d472-7f42-4691-b9f3-8cf0100df292
+		summarizeBy: none
+		sourceColumn: opened_date
+
+		variation Variação
+			isDefault
+			relationship: 9ba76d7d-2a02-4543-bbd3-d475a449faab
+			defaultHierarchy: LocalDateTable_6a80b6eb-8420-4eb9-b119-061fa9f144e2.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column due_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: fb875593-e62b-4cb9-a7b9-8bdea90b40ca
+		summarizeBy: none
+		sourceColumn: due_date
+
+		variation Variação
+			isDefault
+			relationship: ca8e087d-b27d-4fe6-b452-5aaa20d657e5
+			defaultHierarchy: LocalDateTable_da9b957d-8754-4f95-ba3f-99e01b1258e9.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column completed_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6d6eccc8-f4b6-4916-9fbf-f39220c52e73
+		summarizeBy: none
+		sourceColumn: completed_date
+
+		variation Variação
+			isDefault
+			relationship: ba28e24d-8bba-4661-9a1b-2be715bd2d3e
+			defaultHierarchy: LocalDateTable_b621a5b6-6f2c-4ec7-b327-43a0b4f73b7a.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column is_completed_on_time
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 393149b3-2624-4f96-ab9b-79eb17e5db82
+		summarizeBy: none
+		sourceColumn: is_completed_on_time
+
+		annotation SummarizationSetBy = Automatic
+
+	column downtime_hours
+		dataType: double
+		lineageTag: d9335de8-c677-450f-9e46-6c07ffcb3f6a
+		summarizeBy: sum
+		sourceColumn: downtime_hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column labor_cost_usd
+		dataType: double
+		lineageTag: e92e0010-bddd-4ce8-af19-e0ba2fffc864
+		summarizeBy: sum
+		sourceColumn: labor_cost_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column parts_cost_usd
+		dataType: double
+		lineageTag: fbb1e63d-2c9e-42ea-af60-cec27034b8b1
+		summarizeBy: sum
+		sourceColumn: parts_cost_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_maintenance_order = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database("127.0.0.1:5433", "ooad", [CreateNavigationProperties=false]),
+				    analytics_fact_maintenance_order = Fonte{[Schema="analytics",Item="fact_maintenance_order"]}[Data]
+				in
+				    analytics_fact_maintenance_order
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

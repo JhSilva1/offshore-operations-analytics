@@ -61,3 +61,7 @@ logs/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Power BI project (PBIP): imported data and local settings stay on this machine
+**/.pbi/cache.abf
+**/.pbi/localSettings.json

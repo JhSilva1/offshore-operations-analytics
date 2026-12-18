@@ -1,0 +1,41 @@
+table dim_cost_category
+	lineageTag: 15c5e595-825e-4cac-8b9f-64247c01756c
+
+	column cost_category_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 2261cc5b-5b0f-4905-ae8d-18a5a08c74f5
+		summarizeBy: none
+		sourceColumn: cost_category_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_category_code
+		dataType: string
+		lineageTag: 5ab8c673-8f3c-4de6-b8f8-9a0bbb2f5c23
+		summarizeBy: none
+		sourceColumn: cost_category_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_category_name
+		dataType: string
+		lineageTag: ad3b9dd4-2e03-4183-8e14-fe73a35447a5
+		summarizeBy: none
+		sourceColumn: cost_category_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_cost_category = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database("127.0.0.1:5433", "ooad", [CreateNavigationProperties=false]),
+				    analytics_dim_cost_category = Fonte{[Schema="analytics",Item="dim_cost_category"]}[Data]
+				in
+				    analytics_dim_cost_category
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

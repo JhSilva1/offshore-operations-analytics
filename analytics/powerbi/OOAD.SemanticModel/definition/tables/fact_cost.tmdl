@@ -1,0 +1,102 @@
+table fact_cost
+	lineageTag: b2be4d4a-0669-4619-b83f-09b6c4eac8e8
+
+	column amount_type
+		dataType: string
+		lineageTag: 13bb1537-3d5d-41c3-bf40-92f7b3e350f9
+		summarizeBy: none
+		sourceColumn: amount_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_id
+		dataType: int64
+		formatString: 0
+		lineageTag: db7e12d0-18b3-47c0-a998-4774154800b3
+		summarizeBy: sum
+		sourceColumn: source_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column vessel_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 793863af-0c1d-418a-ab0f-e258712b7fcb
+		summarizeBy: none
+		sourceColumn: vessel_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_category_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 854d6894-1e6a-42cc-8519-e22a69d88ffa
+		summarizeBy: none
+		sourceColumn: cost_category_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_center
+		dataType: string
+		lineageTag: c0527798-9df3-44b2-beca-3ac4449786e0
+		summarizeBy: none
+		sourceColumn: cost_center
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7a6d5315-7421-4351-a001-3a1658d80bb9
+		summarizeBy: none
+		sourceColumn: date
+
+		variation Variação
+			isDefault
+			relationship: 555837b2-fe4b-4e28-a0c0-fb54247d8e52
+			defaultHierarchy: LocalDateTable_f8a05c5c-2e96-47be-b441-5e49fbc62d63.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column amount_usd
+		dataType: double
+		lineageTag: fbabb494-f2e4-4d95-a62e-b8204a499ab9
+		summarizeBy: sum
+		sourceColumn: amount_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column source
+		dataType: string
+		lineageTag: a4f8e39f-fc37-4238-a157-a88044b5ffe0
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column maintenance_order_id
+		dataType: int64
+		formatString: 0
+		lineageTag: d4b03c0d-3b62-460c-8c1c-7052ed76c90e
+		summarizeBy: sum
+		sourceColumn: maintenance_order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_cost = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database("127.0.0.1:5433", "ooad", [CreateNavigationProperties=false]),
+				    analytics_fact_cost = Fonte{[Schema="analytics",Item="fact_cost"]}[Data]
+				in
+				    analytics_fact_cost
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+
