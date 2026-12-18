@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (phase 5 closing)
+
+- Phase 5 (BI) marked done in `ROADMAP.md` and `PROJECT_STATUS.md`.
+- Both READMEs: a Power BI section with the 4 report pages, phase 5 done, BI in the stack.
+- Power BI screenshots renamed to `docs/images/powerbi-*.jpg` (they are JPEG files).
+
 ### Added (phase 5, step 5.4)
 
 - Power BI report pages: Executive (laid out on a 1920 x 1080 grid, monthly sort), Fuel & CO2, Maintenance & reliability and Cost vs budget, each with period and vessel slicers, cards, two charts and a table by vessel.

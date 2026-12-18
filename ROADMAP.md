@@ -8,7 +8,7 @@ Estimates assume 10 to 15 hours of work per week. Phases 1 to 4 are the critical
 | 2 - Foundation | Docker, PostgreSQL, FastAPI, React, Alembic, CI | 2 weeks | `GET /health` returns 200 with the database connected; React home page opens; first migration applied; CI green. |
 | 3 - Data | Synthetic generator with seed, ETL, validation, quality report | 2 weeks | Full simulated dataset loaded; generator and ETL tests pass; quality report generated. |
 | 4 - MVP | Executive dashboard, fleet, equipment, maintenance, fuel, costs, auth and RBAC | 4 weeks | Every item in the MVP acceptance checklist below. **Done 2026-12-17.** |
-| 5 - BI | Analytical views, star schema, Power BI report, DAX | 2 weeks | 4 facts and 4 dimensions available; Power BI numbers match the API. |
+| 5 - BI | Analytical views, star schema, Power BI report, DAX | 2 weeks | 4 facts and 4 dimensions available; Power BI numbers match the API. **Done 2026-12-18** (5 facts, 4 dimensions). |
 | 6 - AI (optional) | Statistical anomaly detection, assistant with read-only tools, executive summaries | 3 weeks | Assistant answers the 7 sample questions citing period and source; tests prove it refuses free SQL and writes. |
 | 7 - Evolution (optional) | Missions UI, HSE, advanced reports, audit and alert screens | 3 weeks | Modules navigable and tested. |
 | 8 - Publication (optional) | E2E tests, security review, docs, demo video, Azure if approved | 2 weeks | Public repository reviewed; demo recorded; Azure only if costs approved. |

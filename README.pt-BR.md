@@ -8,7 +8,7 @@
 > Este é um projeto pessoal e independente. Todas as embarcações, equipamentos, custos e incidentes são fictícios e gerados por código.
 > Não há vínculo, endosso ou dados fornecidos por nenhuma empresa. Nenhum valor deste repositório é parâmetro oficial da indústria.
 
-O OOAD é uma plataforma web para monitorar e analisar operações simuladas de apoio offshore: frota, saúde dos equipamentos, manutenção, consumo de combustível, custos operacionais e emissões estimadas de CO₂. Ele combina um backend FastAPI, um dashboard React e um pipeline de dados. Depois vêm uma camada em Power BI (fase 5) e um assistente de IA que explica os indicadores sem nunca calculá-los (fase 6).
+O OOAD é uma plataforma web para monitorar e analisar operações simuladas de apoio offshore: frota, saúde dos equipamentos, manutenção, consumo de combustível, custos operacionais e emissões estimadas de CO₂. Ele combina um backend FastAPI, um dashboard React, um pipeline de dados e um relatório Power BI sobre um modelo estrela. Um assistente de IA que explica os indicadores sem nunca calculá-los (fase 6) pode vir depois.
 
 ![Dashboard executivo com oito cartões de KPI e gráficos mensais, todos com dados simulados](docs/images/dashboard.png)
 
@@ -20,7 +20,7 @@ O OOAD é uma plataforma web para monitorar e analisar operações simuladas de 
 | 2 | Fundação técnica: Docker, PostgreSQL, FastAPI, React, migrations, CI | Concluída |
 | 3 | Engenharia de dados: gerador sintético e ETL | Concluída |
 | 4 | MVP: dashboard, frota, equipamentos, manutenção, combustível, custos, login e perfis | Concluída |
-| 5 | Business intelligence: modelo estrela e Power BI | Próxima |
+| 5 | Business intelligence: modelo estrela e Power BI | Concluída |
 | 6 | IA: detecção de anomalias e assistente | Planejada (opcional) |
 | 7 | Missões, HSE, relatórios avançados, alertas | Planejada (opcional) |
 | 8 | Qualidade, publicação, deploy opcional no Azure | Planejada (opcional) |
@@ -44,6 +44,16 @@ O andamento dia a dia, com a evidência de cada etapa, está em [PROJECT_STATUS.
 
 A interface está em inglês.
 
+## Relatório Power BI
+
+Quatro páginas sobre um modelo estrela de views (4 dimensões, 5 fatos) que o Power BI lê com um papel de banco somente leitura. Todo número nelas é igual ao da API para o mesmo período e embarcação. Como é construído e conferido: [docs/bi.md](docs/bi.md) (em inglês).
+
+| Executivo | Combustível e CO₂ |
+| --- | --- |
+| ![Página executiva do Power BI com os 8 KPIs, utilização e custo contra orçamento por mês](docs/images/powerbi-executive.jpg) | ![Página de combustível do Power BI com consumo por mês e por modo de operação](docs/images/powerbi-fuel.jpg) |
+| **Manutenção e confiabilidade** | **Custo contra orçamento** |
+| ![Página de manutenção do Power BI com falhas por mês e MTBF por tipo de equipamento](docs/images/powerbi-maintenance.jpg) | ![Página de custos do Power BI com custo contra orçamento por mês e custo por categoria](docs/images/powerbi-cost.jpg) |
+
 ## Stack
 
 - **Backend:** Python 3.14, FastAPI, SQLAlchemy 2.1, Pydantic 2, Alembic, PostgreSQL 18
@@ -51,13 +61,14 @@ A interface está em inglês.
 - **Dados:** Pandas, NumPy, Faker; gerador com semente e ETL idempotente com relatório de qualidade
 - **Qualidade:** Pytest (contra um PostgreSQL real), Ruff, Vitest e Testing Library, GitHub Actions (lint, testes, cobertura mínima, builds Docker, varredura de segredos com Gitleaks), Dependabot
 - **Infraestrutura:** Docker Compose; deploy no Azure é opcional e só após aprovação de custos
-- **Planejado:** Power BI Desktop e DAX (fase 5); um LLM local ou gratuito atrás de ferramentas somente leitura (fase 6)
+- **BI:** um modelo estrela de views no PostgreSQL lido pelo Power BI Desktop (medidas DAX, salvo como projeto do Power BI no Git) por um papel de banco somente leitura
+- **Planejado:** um LLM local ou gratuito atrás de ferramentas somente leitura (fase 6)
 
 As versões exatas ficam fixadas nos lockfiles.
 
 ## Arquitetura em um parágrafo
 
-Um monólito modular. O backend é organizado por módulo funcional (`auth`, `fleet`, `equipment`, `maintenance`, `fuel`, `costs`, `dashboard`, `audit`), e cada módulo tem suas camadas de rota, serviço e repositório. O PostgreSQL é a fonte única dos cálculos de KPI: cada KPI tem uma consulta SQL de referência em `analytics/sql/kpi/`, e a API executa essa consulta, então um KPI mostra o mesmo valor em todo lugar (o Power BI vai ler as mesmas definições). A API se conecta com um papel de banco que não apaga linhas nem altera o schema. A camada de IA (fase 6) nunca vai acessar o banco diretamente; só vai interpretar resultados de ferramentas predefinidas e somente leitura.
+Um monólito modular. O backend é organizado por módulo funcional (`auth`, `fleet`, `equipment`, `maintenance`, `fuel`, `costs`, `dashboard`, `audit`), e cada módulo tem suas camadas de rota, serviço e repositório. O PostgreSQL é a fonte única dos cálculos de KPI: cada KPI tem uma consulta SQL de referência em `analytics/sql/kpi/`, e a API executa essa consulta, então um KPI mostra o mesmo valor em todo lugar (as medidas do Power BI são testadas contra essas consultas). A API se conecta com um papel de banco que não apaga linhas nem altera o schema. A camada de IA (fase 6) nunca vai acessar o banco diretamente; só vai interpretar resultados de ferramentas predefinidas e somente leitura.
 
 Veja [docs/architecture.md](docs/architecture.md), o [catálogo de KPIs](docs/kpi-catalog.md) e os [registros de decisão de arquitetura](docs/decisions/). Regras e comandos para trabalhar no código: [docs/development-guide.md](docs/development-guide.md). A documentação técnica está em inglês.
 
@@ -68,7 +79,7 @@ backend/          Aplicação FastAPI, migrations, testes
 frontend/         SPA em React + TypeScript
 pipelines/        Gerador de dados sintéticos e ETL
 data/             Dados gerados (só amostras são versionadas)
-analytics/        SQL de referência dos KPIs; arquivos do Power BI depois
+analytics/        SQL de referência dos KPIs; projeto do Power BI (powerbi/)
 infrastructure/   Templates do Azure (fase 8)
 docs/             Arquitetura, dicionário de dados, catálogo de KPIs, ADRs, guias
 scripts/          Scripts auxiliares em PowerShell

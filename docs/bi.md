@@ -1,6 +1,6 @@
 # Business intelligence: star schema and Power BI
 
-Last reviewed: 2026-12-18 · Covers: phase 5, steps 5.1 (star schema views and read-only role), 5.3 (Power BI model) and 5.4 (report pages)
+Last reviewed: 2026-12-18 · Covers: phase 5 (done)
 
 > All data is simulated. No value here is an official industry parameter.
 
