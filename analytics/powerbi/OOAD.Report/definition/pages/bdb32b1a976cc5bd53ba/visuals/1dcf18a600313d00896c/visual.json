@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "1dcf18a600313d00896c",
   "position": {
-    "x": 11.36094674556213,
-    "y": 0,
+    "x": 24,
+    "y": 16,
     "z": 0,
-    "height": 36.92307692307692,
-    "width": 1908.6390532544378,
+    "height": 48,
+    "width": 1872,
     "tabOrder": 0
   },
   "visual": {
@@ -21,11 +21,11 @@
                   {
                     "value": "Offshore Operations – Executive overview (SIMULATED DATA)",
                     "textStyle": {
+                      "fontWeight": "bold",
                       "fontSize": "20pt"
                     }
                   }
-                ],
-                "horizontalTextAlignment": "center"
+                ]
               }
             ]
           }

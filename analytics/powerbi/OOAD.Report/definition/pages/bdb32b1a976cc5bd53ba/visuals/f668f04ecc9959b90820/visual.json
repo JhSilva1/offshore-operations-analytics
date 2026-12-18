@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "f668f04ecc9959b90820",
   "position": {
-    "x": 0,
-    "y": 390,
+    "x": 24,
+    "y": 688,
     "z": 3003,
-    "height": 690,
-    "width": 690,
+    "height": 368,
+    "width": 1872,
     "tabOrder": 3002
   },
   "visual": {
@@ -89,6 +89,28 @@
         }
       }
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'By vessel (blank row: head office costs)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
   }
 }

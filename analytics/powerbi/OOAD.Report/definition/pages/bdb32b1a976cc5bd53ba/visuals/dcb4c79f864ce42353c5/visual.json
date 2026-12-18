@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "dcb4c79f864ce42353c5",
   "position": {
-    "x": 708,
-    "y": 492,
+    "x": 24,
+    "y": 332,
     "z": 3002,
-    "height": 150,
-    "width": 1198
+    "height": 340,
+    "width": 928
   },
   "visual": {
     "visualType": "lineChart",
@@ -54,22 +54,43 @@
         "sort": [
           {
             "field": {
-              "Measure": {
+              "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "fact_vessel_day"
+                    "Entity": "dim_date"
                   }
                 },
-                "Property": "Fleet utilization %"
+                "Property": "year_month"
               }
             },
-            "direction": "Descending"
+            "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": true
+        ]
       }
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Fleet utilization by month'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
   },
   "filterConfig": {
     "filters": [

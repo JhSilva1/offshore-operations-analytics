@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "9e54f9e264777690b70c",
   "position": {
-    "x": 690,
-    "y": 692,
+    "x": 968,
+    "y": 332,
     "z": 3004,
-    "height": 388,
-    "width": 1230,
+    "height": 340,
+    "width": 928,
     "tabOrder": 3003
   },
   "visual": {
@@ -83,6 +83,28 @@
         ]
       }
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Cost of vessels against budget by month'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
   }
 }
