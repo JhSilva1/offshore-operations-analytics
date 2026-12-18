@@ -21,7 +21,7 @@ OOAD is a web platform for monitoring and analyzing simulated offshore support o
 | 3 | Data engineering: synthetic data generator and ETL | Done |
 | 4 | MVP: dashboard, fleet, equipment, maintenance, fuel, costs, sign-in and roles | Done |
 | 5 | Business intelligence: star schema and Power BI | Done |
-| 6 | AI: anomaly detection and assistant | Planned (optional) |
+| 6 | AI: anomaly detection and assistant | In progress (optional) |
 | 7 | Missions, HSE, advanced reports, alerts | Planned (optional) |
 | 8 | Quality, publication, optional Azure deployment | Planned (optional) |
 

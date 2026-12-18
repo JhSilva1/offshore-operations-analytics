@@ -1,10 +1,10 @@
 # Project status
 
-Last updated: 2026-12-17
+Last updated: 2026-12-18
 
 ## Current phase
 
-**Phase 5 - BI done** (2026-12-18). Phases 6 to 8 are optional: the next one starts only with the owner's decision and an approved plan.
+**Phase 6 - AI (optional), in progress.** Plan approved on 2026-12-18 (D16 to D20, ADR-0012). Phase 5 - BI done on 2026-12-18.
 
 ## Completed
 
@@ -51,14 +51,16 @@ Last updated: 2026-12-17
 | 2026-12-18 | Executive page built in Power BI Desktop, then laid out on a grid in the report files (titles, monthly sort) | Screenshot: cards 54.5% / $168.74M / -0.34% / 61,253.008 / 166,920.6 / 9,410.1 / 42.2 / 85.5%; commits `058647b`, `ea666dc` |
 | 2026-12-18 | Step 5.4 - Report pages Fuel & CO2, Maintenance & reliability and Cost vs budget, plus 3 fuel measures (port hours excluded, as in `fuel_consumption.sql`) | Screenshots: 112,804.5 h at sea and 0.5117 m3/h; actual cost of vessels $168,449,068.23, budget $169,019,000.00, variance -0.34%; 45 failures; commits `9f960e7`, `ed92098` |
 | 2026-12-18 | **Phase 5 done** - gate met: 5 facts and 4 dimensions as views; every Power BI KPI equals the API for the default period, one month and one vessel | Steps 5.1 to 5.4 above; README with the 4 report pages |
+| 2026-12-18 | Phase 6 plan approved: 8 steps; decisions D16 (statistical anomaly detection), D17 (configurable LLM, local Ollama by default), D18 (fixed read-only tools), D19 (numbers never from the LLM), D20 (audit and rate limit) - ADR-0012 | Owner approval in chat; local LLM first, hosted free tiers as alternatives |
 
 ## In progress
 
-Nothing.
+- Step 6.1 - Statistical anomaly detection: `ooad_pipelines.anomalies`, table `equipment_anomalies` (migration `0007`), report against the answer key. Waiting for the owner's checks on Windows and the commit.
 
 ## Next steps
 
-1. Owner's decision: start phase 6 (AI: anomaly detection and an assistant over read-only tools), 7 (missions, HSE, alerts) or 8 (quality and optional Azure deployment), or stop at the MVP plus BI.
+1. Step 6.2 - anomalies in the API and on the equipment page.
+2. Before step 6.3: the owner's machine (RAM, graphics card) decides which local model to suggest.
 
 ## Pending decisions
 

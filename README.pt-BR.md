@@ -21,7 +21,7 @@ O OOAD é uma plataforma web para monitorar e analisar operações simuladas de 
 | 3 | Engenharia de dados: gerador sintético e ETL | Concluída |
 | 4 | MVP: dashboard, frota, equipamentos, manutenção, combustível, custos, login e perfis | Concluída |
 | 5 | Business intelligence: modelo estrela e Power BI | Concluída |
-| 6 | IA: detecção de anomalias e assistente | Planejada (opcional) |
+| 6 | IA: detecção de anomalias e assistente | Em andamento (opcional) |
 | 7 | Missões, HSE, relatórios avançados, alertas | Planejada (opcional) |
 | 8 | Qualidade, publicação, deploy opcional no Azure | Planejada (opcional) |
 

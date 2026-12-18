@@ -7,7 +7,7 @@ All data is simulated. Codes of vessels and equipment start with `SIM-`.
 Timestamps are `TIMESTAMP WITH TIME ZONE` in UTC; money is `NUMERIC(14, 2)` in USD;
 the unit of every measure is part of the column name.
 
-Tables: 20.
+Tables: 21.
 
 ## Relationships
 
@@ -21,6 +21,8 @@ erDiagram
     vessels ||--o{ cost_budgets : vessel_id
     equipment_types ||--o{ equipment : equipment_type_id
     vessels ||--o{ equipment : vessel_id
+    equipment ||--o{ equipment_anomalies : equipment_id
+    equipment_readings ||--o{ equipment_anomalies : reading_id
     equipment ||--o{ equipment_readings : equipment_id
     missions |o--o{ fuel_records : mission_id
     vessels ||--o{ fuel_records : vessel_id
@@ -156,6 +158,31 @@ A piece of equipment installed on one vessel (engine, generator, pump, ...).
 - UNIQUE (code)
 - INDEX `ix_equipment_equipment_type_id` (equipment.equipment_type_id)
 - INDEX `ix_equipment_vessel_id_status` (equipment.vessel_id, equipment.status)
+
+## equipment_anomalies
+
+A reading flagged by the statistical anomaly detection (pipelines, step 6.1).
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | BIGINT | no | identity (always) | PK |
+| reading_id | BIGINT | no |  | FK → equipment_readings.id (CASCADE) |
+| equipment_id | BIGINT | no |  | FK → equipment.id (RESTRICT) |
+| recorded_at | TIMESTAMP WITH TIME ZONE | no |  |  |
+| kind | VARCHAR(10) | no |  |  |
+| sensor | VARCHAR(20) | no |  |  |
+| value | NUMERIC(8, 2) | no |  |  |
+| baseline | NUMERIC(8, 2) | no |  |  |
+| score | NUMERIC(7, 2) | no |  |  |
+| detector_version | VARCHAR(20) | no |  |  |
+| created_at | TIMESTAMP WITH TIME ZONE | no | `now()` |  |
+
+**Constraints and indexes**
+
+- CHECK `ck_equipment_anomalies_kind_valid`: `kind IN ('spike', 'drift')`
+- CHECK `ck_equipment_anomalies_sensor_valid`: `sensor IN ('temperature', 'pressure', 'vibration')`
+- UNIQUE (reading_id)
+- INDEX `ix_equipment_anomalies_equipment_id_recorded_at` (equipment_anomalies.equipment_id, equipment_anomalies.recorded_at)
 
 ## equipment_readings
 

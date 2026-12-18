@@ -137,6 +137,16 @@ Set-Location ..
 
 The quality report goes to `data/processed/quality_report.md`. Running the ETL again changes nothing. Details: [etl.md](etl.md).
 
+Then flag the anomalies in the sensor readings, from the `pipelines` folder:
+
+```powershell
+Set-Location pipelines
+uv run python -m ooad_pipelines.anomalies
+Set-Location ..
+```
+
+It prints how many readings were flagged and how many planted anomalies were found, and writes `data/processed/anomaly_report.md`. Run it again after each ETL load. Details: [anomaly-detection.md](anomaly-detection.md).
+
 ## 8. Create the demo accounts
 
 From the `backend` folder, with the database running and migrations applied:

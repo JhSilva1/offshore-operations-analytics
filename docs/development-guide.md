@@ -94,6 +94,7 @@ uv run python -m ooad_pipelines.generate --seed 42   # write simulated CSV files
 uv run python -m ooad_pipelines.etl --dry-run        # validate and write the quality report only
 uv run python -m ooad_pipelines.etl                  # load data/raw/ into the database in .env
 uv run python -m ooad_pipelines.kpi                  # run the KPI reference queries (read-only)
+uv run python -m ooad_pipelines.anomalies            # flag sensor anomalies, store them, write the report
 ```
 
 Frontend, from `frontend/`:

@@ -79,6 +79,7 @@ Code is also split by functional area: `auth`, `fleet`, `equipment`, `maintenanc
 
 - **Pipelines** - Independent Python package (generator + ETL) that writes to PostgreSQL. Runs on demand, never inside the API process.
 - **Analytics** - Each KPI is a reference query in `analytics/sql/kpi/` ([kpi-catalog.md](kpi-catalog.md)), run as is by the API. For BI, a star schema of views in the `analytics` schema (4 dimensions, 5 facts, migration 0006) is read by Power BI through the read-only role `ooad_readonly`; tests prove the views give the same KPI values as the reference queries ([bi.md](bi.md), [ADR-0011](decisions/ADR-0011-star-schema-views-and-power-bi.md)).
+- **Anomaly detection** - `python -m ooad_pipelines.anomalies` scores every sensor reading against a robust rolling baseline of its equipment, flags single spikes and slow drifts, and stores them in `equipment_anomalies`. Statistics only, measured against the generator's answer key, which it never reads ([anomaly-detection.md](anomaly-detection.md), [ADR-0012](decisions/ADR-0012-ai-layer-guardrails.md)).
 - **AI** - The LLM never queries the database. It receives results from predefined tools (Python functions that call services) and only interprets them.
 
 ## Abstractions deliberately not used

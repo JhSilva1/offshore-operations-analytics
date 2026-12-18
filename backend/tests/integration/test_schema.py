@@ -95,7 +95,7 @@ def expect_rejected(db: Session, error=IntegrityError) -> None:
 # ---------------------------------------------------------------- structure
 
 
-def test_all_20_tables_exist(db):
+def test_all_21_tables_exist(db):
     count = db.execute(
         text(
             "SELECT count(*) FROM information_schema.tables "
@@ -103,7 +103,7 @@ def test_all_20_tables_exist(db):
         )
     ).scalar_one()
 
-    assert count == 20
+    assert count == 21
 
 
 def test_models_and_migrations_describe_the_same_schema(db):

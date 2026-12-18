@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 6, step 6.1)
+
+- Statistical anomaly detection on the sensor readings (`pipelines/ooad_pipelines/anomaly/`): a robust rolling baseline per equipment and sensor finds single spikes, and a smoothed health index of temperature, pressure and vibration finds slow drifts before failures. No machine learning, no LLM.
+- `python -m ooad_pipelines.anomalies` stores the flags in the new table `equipment_anomalies` (migration `0007`), replacing them on each run, and writes `data/processed/anomaly_report.md` measured against the generator's answer key. Seed 42: 72 of 73 drift episodes found with a median of 4.8 days of warning, precision 0.88.
+- ADR-0012 (decisions D16 to D20 for phase 6), `docs/anomaly-detection.md`, the phase 6 plan and sample questions in `ROADMAP.md`.
+
+### Changed (phase 6, step 6.1)
+
+- Installation guide: run the anomaly command after the ETL.
+- Data dictionary regenerated with `equipment_anomalies`; schema tests expect 21 tables.
+
 ### Changed (phase 5 closing)
 
 - Phase 5 (BI) marked done in `ROADMAP.md` and `PROJECT_STATUS.md`.

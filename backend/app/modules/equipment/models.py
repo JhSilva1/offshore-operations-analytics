@@ -107,3 +107,34 @@ class EquipmentReading(CreatedAtMixin, Base):
     # Ground truth set by the generator: lets phase 6 measure how many planted
     # anomalies the detection actually finds. Detection must never read this column.
     injected_anomaly: Mapped[bool] = mapped_column(Boolean, server_default="false")
+
+
+class EquipmentAnomaly(CreatedAtMixin, Base):
+    """A reading flagged by the statistical anomaly detection (pipelines, step 6.1).
+
+    Written only by `python -m ooad_pipelines.anomalies`, which replaces all rows on each run.
+    `kind` is spike (one sensor far from its recent baseline) or drift (the health index of
+    temperature, pressure and vibration moving the way wear moves them). `sensor` is the one
+    that moved most; `value` and `baseline` are in its unit; `score` is in spreads (robust
+    standard deviations). A flag is a warning to look at the equipment, not a diagnosis.
+    """
+
+    __tablename__ = "equipment_anomalies"
+    __table_args__ = (
+        CheckConstraint("kind IN ('spike', 'drift')", name="kind_valid"),
+        CheckConstraint("sensor IN ('temperature', 'pressure', 'vibration')", name="sensor_valid"),
+        Index("ix_equipment_anomalies_equipment_id_recorded_at", "equipment_id", "recorded_at"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    reading_id: Mapped[int] = mapped_column(
+        ForeignKey("equipment_readings.id", ondelete="CASCADE"), unique=True
+    )
+    equipment_id: Mapped[int] = mapped_column(ForeignKey("equipment.id", ondelete="RESTRICT"))
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    kind: Mapped[str] = mapped_column(String(10))
+    sensor: Mapped[str] = mapped_column(String(20))
+    value: Mapped[Decimal] = mapped_column(Numeric(8, 2))
+    baseline: Mapped[Decimal] = mapped_column(Numeric(8, 2))
+    score: Mapped[Decimal] = mapped_column(Numeric(7, 2))
+    detector_version: Mapped[str] = mapped_column(String(20))
