@@ -13,6 +13,24 @@ table fact_fuel
 		displayFolder: KPIs
 		lineageTag: 6dfb1fd1-c132-5c47-a59f-9a36a2765485
 
+	/// Hours the vessels operated away from port (fuel_consumption.sql).
+	measure 'Operating hours at sea (h)' = CALCULATE ( SUM ( fact_fuel[operating_hours] ), fact_fuel[is_at_sea] = TRUE () )
+		formatString: #,0.0
+		displayFolder: Fuel
+		lineageTag: 48f5c56b-0f4c-5832-9df8-b95b3b64b8d1
+
+	/// Fuel burned away from port per hour at sea (fuel_consumption.sql).
+	measure 'Fuel per hour at sea (m3/h)' = DIVIDE ( CALCULATE ( [Fuel consumption (m3)], fact_fuel[is_at_sea] = TRUE () ), [Operating hours at sea (h)] )
+		formatString: 0.0000
+		displayFolder: Fuel
+		lineageTag: 67794bf3-0aff-54dd-bc1e-b6936188909c
+
+	/// Cost of the fuel burned (simulated prices).
+	measure 'Fuel cost (USD)' = SUM ( fact_fuel[fuel_cost_usd] )
+		formatString: \$#,0.00
+		displayFolder: Fuel
+		lineageTag: 3b83e28b-49e3-5408-bed2-6bfca33662b2
+
 	column fuel_record_id
 		dataType: int64
 		formatString: 0

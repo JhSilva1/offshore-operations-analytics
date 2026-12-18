@@ -4,7 +4,7 @@ Last updated: 2026-12-17
 
 ## Current phase
 
-**Phase 5 - BI**, step 5.3: Power BI model (relationships, date table, the 8 KPI measures).
+**Phase 5 - BI**, step 5.4: report pages.
 
 ## Completed
 
@@ -47,19 +47,20 @@ Last updated: 2026-12-17
 | 2026-12-17 | Phase 5 plan approved: 5 steps; decisions D12 (star schema as views), D13 (Power BI Desktop, Import, PBIP), D14 (read-only role `ooad_readonly`), D15 (API keeps the reference queries) - ADR-0011 | Owner approval in chat; CI green on `897b8d3` |
 | 2026-12-18 | Step 5.1 - Star schema views (migration `0006`, 4 dimensions and 5 facts) and read-only role `ooad_readonly`; KPI reconciliation tests (planned as 5.2) included | Windows: backend 278 passed, pipelines 159 passed (73 star schema tests); `0006 (head)`, downgrade to 0005 and back, `ooad_readonly` reads `fact_fuel` (9410 rows) and is refused on `users` (confirmed by the owner); commit `d194835`; CI green |
 | 2026-12-18 | Power BI Desktop connected as `ooad_readonly` (Import, no SSL locally): the navigator lists only the 9 star views; saved as PBIP in `analytics/powerbi/`, imported data kept out of Git | Screenshots of the navigator and the project folder; commit `04d8df9` |
+| 2026-12-18 | Step 5.3 - Power BI model: date table, 15 relationships, 12 measures; automatic date tables and relationship auto-detection off | DAX query view: the 8 KPIs equal the API for Dec 2025 to Nov 2026 (fleet), March 2026 (fleet) and SIM-PSV-02 (confirmed by the owner); commit `3c10186` |
+| 2026-12-18 | Executive page built in Power BI Desktop, then laid out on a grid in the report files (titles, monthly sort) | Screenshot: cards 54.5% / $168.74M / -0.34% / 61,253.008 / 166,920.6 / 9,410.1 / 42.2 / 85.5%; commits `058647b`, `ea666dc` |
 
 ## In progress
 
-Step 5.3 - Power BI model, edited in the TMDL files: automatic date tables removed, `dim_date` marked as the date table, 15 relationships (2 inactive date roles for maintenance orders), relationship auto-detection off, and 12 measures (the 8 KPIs and 4 helpers). Done when:
+Step 5.4 - Report pages: Fuel & CO2, Maintenance & reliability and Cost vs budget written in the report files on the Executive grid, plus 3 fuel measures (operating hours at sea, fuel per hour at sea, fuel cost). Done when:
 
-- [ ] `OOAD.pbip` opens and refreshes without errors.
-- [ ] The DAX check query in `docs/bi.md` gives the expected values for the three scenarios.
-- [ ] CI green.
+- [ ] `OOAD.pbip` opens with the 4 pages and no visual errors.
+- [ ] Fuel & CO2 shows 61,253.008 m3, 112,804.5 h and 0.5117 m3/h for the default period (`fuel_consumption.sql`).
+- [ ] Screenshots of the 4 pages in `docs/images/` and the README.
 
 ## Next steps
 
-1. 5.4 Report pages: executive, fuel and CO2, maintenance and reliability, cost against budget; screenshots in the README.
-2. 5.5 Gate: Power BI equals the API for the default period, one month and one vessel; close phase 5.
+1. 5.5 Gate: Power BI equals the API for the default period, one month and one vessel (done for the 8 KPIs in 5.3); close phase 5.
 
 ## Pending decisions
 

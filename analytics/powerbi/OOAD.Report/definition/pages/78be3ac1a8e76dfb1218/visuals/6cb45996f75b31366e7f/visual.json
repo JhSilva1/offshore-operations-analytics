@@ -1,0 +1,96 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "6cb45996f75b31366e7f",
+  "position": {
+    "x": 968,
+    "y": 332,
+    "width": 928,
+    "height": 340,
+    "z": 3002,
+    "tabOrder": 3002
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_cost_category"
+                    }
+                  },
+                  "Property": "cost_category_name"
+                }
+              },
+              "queryRef": "dim_cost_category.cost_category_name",
+              "nativeQueryRef": "cost_category_name",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_cost"
+                    }
+                  },
+                  "Property": "Total operating cost (USD)"
+                }
+              },
+              "queryRef": "fact_cost.Total operating cost (USD)",
+              "nativeQueryRef": "Total operating cost (USD)"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_cost"
+                  }
+                },
+                "Property": "Total operating cost (USD)"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Operating cost by category'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

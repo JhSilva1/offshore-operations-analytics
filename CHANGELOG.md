@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 5, step 5.4)
+
+- Power BI report pages: Executive (laid out on a 1920 x 1080 grid, monthly sort), Fuel & CO2, Maintenance & reliability and Cost vs budget, each with period and vessel slicers, cards, two charts and a table by vessel.
+- Power BI measures: operating hours at sea, fuel per hour at sea and fuel cost (as in `fuel_consumption.sql`, port hours excluded).
+
 ### Added (phase 5, step 5.3)
 
 - Power BI model (`analytics/powerbi/OOAD.SemanticModel`): `dim_date` marked as the date table, 15 relationships from the facts to the dimensions (due and completion dates of maintenance orders as inactive roles), and 12 DAX measures in folders: the 8 dashboard KPIs, actual cost of vessels, budget, failures and run hours.

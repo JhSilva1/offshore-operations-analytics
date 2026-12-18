@@ -1,0 +1,151 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "78cc239ceb29490b45cf",
+  "position": {
+    "x": 24,
+    "y": 176,
+    "width": 1872,
+    "height": 140,
+    "z": 3000,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_fuel"
+                    }
+                  },
+                  "Property": "Fuel consumption (m3)"
+                }
+              },
+              "queryRef": "fact_fuel.Fuel consumption (m3)",
+              "nativeQueryRef": "Fuel consumption (m3)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_fuel"
+                    }
+                  },
+                  "Property": "CO2 estimated (t)"
+                }
+              },
+              "queryRef": "fact_fuel.CO2 estimated (t)",
+              "nativeQueryRef": "CO2 estimated (t)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_fuel"
+                    }
+                  },
+                  "Property": "Operating hours at sea (h)"
+                }
+              },
+              "queryRef": "fact_fuel.Operating hours at sea (h)",
+              "nativeQueryRef": "Operating hours at sea (h)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_fuel"
+                    }
+                  },
+                  "Property": "Fuel per hour at sea (m3/h)"
+                }
+              },
+              "queryRef": "fact_fuel.Fuel per hour at sea (m3/h)",
+              "nativeQueryRef": "Fuel per hour at sea (m3/h)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_fuel"
+                    }
+                  },
+                  "Property": "Fuel cost (USD)"
+                }
+              },
+              "queryRef": "fact_fuel.Fuel cost (USD)",
+              "nativeQueryRef": "Fuel cost (USD)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "fact_fuel.Fuel consumption (m3)"
+          }
+        },
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "fact_fuel.CO2 estimated (t)"
+          }
+        },
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "fact_fuel.Operating hours at sea (h)"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "d91a8321edcf08beabd0",
+  "position": {
+    "x": 24,
+    "y": 176,
+    "width": 1872,
+    "height": 140,
+    "z": 3000,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_cost"
+                    }
+                  },
+                  "Property": "Total operating cost (USD)"
+                }
+              },
+              "queryRef": "fact_cost.Total operating cost (USD)",
+              "nativeQueryRef": "Total operating cost (USD)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_cost"
+                    }
+                  },
+                  "Property": "Actual cost of vessels (USD)"
+                }
+              },
+              "queryRef": "fact_cost.Actual cost of vessels (USD)",
+              "nativeQueryRef": "Actual cost of vessels (USD)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_cost"
+                    }
+                  },
+                  "Property": "Budget (USD)"
+                }
+              },
+              "queryRef": "fact_cost.Budget (USD)",
+              "nativeQueryRef": "Budget (USD)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_cost"
+                    }
+                  },
+                  "Property": "Budget variance %"
+                }
+              },
+              "queryRef": "fact_cost.Budget variance %",
+              "nativeQueryRef": "Budget variance %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

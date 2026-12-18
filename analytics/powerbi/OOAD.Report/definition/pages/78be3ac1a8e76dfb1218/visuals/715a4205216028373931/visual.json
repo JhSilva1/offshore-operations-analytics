@@ -1,0 +1,116 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "715a4205216028373931",
+  "position": {
+    "x": 24,
+    "y": 688,
+    "width": 1872,
+    "height": 368,
+    "z": 3003,
+    "tabOrder": 3003
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_vessel"
+                    }
+                  },
+                  "Property": "vessel_code"
+                }
+              },
+              "queryRef": "dim_vessel.vessel_code",
+              "nativeQueryRef": "vessel_code"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_cost"
+                    }
+                  },
+                  "Property": "Total operating cost (USD)"
+                }
+              },
+              "queryRef": "fact_cost.Total operating cost (USD)",
+              "nativeQueryRef": "Total operating cost (USD)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_cost"
+                    }
+                  },
+                  "Property": "Actual cost of vessels (USD)"
+                }
+              },
+              "queryRef": "fact_cost.Actual cost of vessels (USD)",
+              "nativeQueryRef": "Actual cost of vessels (USD)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_cost"
+                    }
+                  },
+                  "Property": "Budget (USD)"
+                }
+              },
+              "queryRef": "fact_cost.Budget (USD)",
+              "nativeQueryRef": "Budget (USD)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_cost"
+                    }
+                  },
+                  "Property": "Budget variance %"
+                }
+              },
+              "queryRef": "fact_cost.Budget variance %",
+              "nativeQueryRef": "Budget variance %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Cost by vessel (blank row: head office costs)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

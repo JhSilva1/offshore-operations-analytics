@@ -1,6 +1,6 @@
 # Business intelligence: star schema and Power BI
 
-Last reviewed: 2026-12-18 · Covers: phase 5, steps 5.1 (star schema views and read-only role) and 5.3 (Power BI model)
+Last reviewed: 2026-12-18 · Covers: phase 5, steps 5.1 (star schema views and read-only role), 5.3 (Power BI model) and 5.4 (report pages)
 
 > All data is simulated. No value here is an official industry parameter.
 
@@ -109,9 +109,25 @@ To open it, with the database running:
 | MTBF (h) | `fact_maintenance_order` | run hours / failures | 0.0 |
 | MTTR (h) | `fact_maintenance_order` | average `downtime_hours` of completed corrective orders, by `completed_date` | 0.0 |
 | Maintenance compliance % | `fact_maintenance_order` | preventive orders completed on time / preventive orders, by `due_date` | 0.0% |
+| Operating hours at sea (h) | `fact_fuel` | sum of `operating_hours` where `is_at_sea` | 0.0 |
+| Fuel per hour at sea (m3/h) | `fact_fuel` | fuel at sea / operating hours at sea | 0.0000 |
+| Fuel cost (USD) | `fact_fuel` | sum of `fuel_cost_usd` | $ |
 
 The full DAX and a description of each measure are in
 `OOAD.SemanticModel/definition/tables/<table>.tmdl`.
+
+### Report pages
+
+Four pages on the same 1920 x 1080 grid: title, a period slicer (December 2025 to November 2026
+by default) and a vessel slicer, a row of cards, two charts and a table by vessel. Each page has
+its own slicers.
+
+| Page | Cards | Charts | Table by vessel |
+| --- | --- | --- | --- |
+| Executive | the 8 KPIs | fleet utilization by month; cost of vessels against budget by month | utilization, cost, fuel, MTBF |
+| Fuel & CO2 | fuel, CO2, operating hours at sea, fuel per hour at sea, fuel cost | fuel by month; fuel by operating mode | the same five |
+| Maintenance & reliability | MTBF, MTTR, compliance, failures | failures by month; MTBF by equipment type | failures, MTBF, MTTR, compliance |
+| Cost vs budget | total cost, actual cost of vessels, budget, variance | cost of vessels against budget by month; cost by category | the same four |
 
 ### Check the measures against the API
 

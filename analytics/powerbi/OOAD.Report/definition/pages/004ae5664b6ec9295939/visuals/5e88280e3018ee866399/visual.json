@@ -1,0 +1,130 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "5e88280e3018ee866399",
+  "position": {
+    "x": 24,
+    "y": 688,
+    "width": 1872,
+    "height": 368,
+    "z": 3003,
+    "tabOrder": 3003
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_vessel"
+                    }
+                  },
+                  "Property": "vessel_code"
+                }
+              },
+              "queryRef": "dim_vessel.vessel_code",
+              "nativeQueryRef": "vessel_code"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_fuel"
+                    }
+                  },
+                  "Property": "Fuel consumption (m3)"
+                }
+              },
+              "queryRef": "fact_fuel.Fuel consumption (m3)",
+              "nativeQueryRef": "Fuel consumption (m3)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_fuel"
+                    }
+                  },
+                  "Property": "CO2 estimated (t)"
+                }
+              },
+              "queryRef": "fact_fuel.CO2 estimated (t)",
+              "nativeQueryRef": "CO2 estimated (t)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_fuel"
+                    }
+                  },
+                  "Property": "Operating hours at sea (h)"
+                }
+              },
+              "queryRef": "fact_fuel.Operating hours at sea (h)",
+              "nativeQueryRef": "Operating hours at sea (h)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_fuel"
+                    }
+                  },
+                  "Property": "Fuel per hour at sea (m3/h)"
+                }
+              },
+              "queryRef": "fact_fuel.Fuel per hour at sea (m3/h)",
+              "nativeQueryRef": "Fuel per hour at sea (m3/h)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_fuel"
+                    }
+                  },
+                  "Property": "Fuel cost (USD)"
+                }
+              },
+              "queryRef": "fact_fuel.Fuel cost (USD)",
+              "nativeQueryRef": "Fuel cost (USD)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Fuel by vessel'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
