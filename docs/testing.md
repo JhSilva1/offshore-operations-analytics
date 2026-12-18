@@ -8,7 +8,7 @@ Last reviewed: 2026-12-16
 | --- | --- | --- |
 | `backend/tests/unit/` | Pure logic and project rules (e.g. migration history has one head) | No |
 | `backend/tests/api/` | HTTP endpoints with the database replaced by fakes; `test_route_permissions.py` checks that every endpoint is public on purpose or protected | No |
-| `backend/tests/integration/` | Real database: connection, migrations up and down, schema rules (`test_schema.py`), sign-in API (`test_auth_api.py`), access per role (`test_permissions.py`), rights of the `ooad_api` database role (`test_api_db_role.py`), dashboard equal to the reference SQL (`test_dashboard_api.py`), fleet module (`test_fleet_api.py`), equipment module (`test_equipment_api.py`), maintenance module (`test_maintenance_api.py`), fuel module (`test_fuel_api.py`), costs module (`test_costs_api.py`) | Yes |
+| `backend/tests/integration/` | Real database: connection, migrations up and down, schema rules (`test_schema.py`), sign-in API (`test_auth_api.py`), access per role (`test_permissions.py`), rights of the `ooad_api` database role (`test_api_db_role.py`), rights of the `ooad_readonly` role for Power BI and the list of star views (`test_readonly_db_role.py`), dashboard equal to the reference SQL (`test_dashboard_api.py`), fleet module (`test_fleet_api.py`), equipment module (`test_equipment_api.py`), maintenance module (`test_maintenance_api.py`), fuel module (`test_fuel_api.py`), costs module (`test_costs_api.py`) | Yes |
 
 Tests sign tokens with a random key of their own (`backend/tests/conftest.py`), so they never use the `JWT_SECRET_KEY` from `.env`.
 
@@ -78,6 +78,7 @@ uv run pytest
 | `test_specs.py` | The ETL's allowed values match the database `CHECK` constraints in the backend models |
 | `integration/test_etl_load.py` | Load into the throwaway database `ooad_test_etl` (migrated with the backend's Alembic): row counts, a second run with 0 inserted and 0 updated, the `etl_runs` log, a failed run that writes nothing, manual cost lines untouched, fuel ledger against fuel records |
 | `integration/test_kpi_reference.py` | Each query in `analytics/sql/kpi/` on the loaded database against a separate pandas/Decimal calculation, for the full year, one month and one vessel; every query file has a test |
+| `integration/test_star_schema.py` | The star views (migration 0006) on the loaded database: every row reaches them, and each of the 8 dashboard KPIs added up from the views equals its reference query, for 4 periods and vessels, run as `ooad_readonly` in two time zones other than UTC ([bi.md](bi.md)) |
 
 The coherence tests use the clean output (`--clean`); the other tests use the default output with planted problems.
 

@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     # Password of the least-privilege database role ooad_api used by the running API (ADR-0010).
     # Only `python -m app.cli set-api-db-password` and docker-compose.yml read it.
     postgres_api_password: SecretStr | None = None
+    # Password of the read-only role ooad_readonly used by Power BI (migration 0006). Only
+    # `python -m app.cli set-readonly-db-password` reads it; the API never connects with it.
+    postgres_readonly_password: SecretStr | None = None
     # Shared password of the demo accounts created by `python -m app.cli create-demo-users`.
     demo_users_password: SecretStr | None = None
 

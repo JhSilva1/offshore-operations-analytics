@@ -4,7 +4,7 @@ Last updated: 2026-12-17
 
 ## Current phase
 
-**Phase 4 - MVP done** (2026-12-17). Next: phase 5 - BI, whose plan needs the owner's approval before any code.
+**Phase 5 - BI**, step 5.1: star schema views and the read-only role for Power BI.
 
 ## Completed
 
@@ -44,14 +44,25 @@ Last updated: 2026-12-17
 | 2026-12-17 | Step 4.12 - MVP acceptance: Swagger examples for the update bodies, CI gate for 80% coverage of `app/domain` by unit tests alone, READMEs with screenshots, install guide reordered | Commit `64a8de8`; CI #32 green (all 5 jobs, Gitleaks included; `app/domain` 100% from 77 unit tests); `.env` not tracked |
 | 2026-12-17 | Clean install on Windows 11 in `C:\dev\ooad-check` with its own Compose project and volume, following `docs/installation.md` | `alembic downgrade base` then `upgrade head` without errors, `0005 (head)`; generator same row counts for seed 42; ETL read 91,424, accepted 91,105, rejected 129, second run 0 inserted and 0 updated (generated cost lines replaced, as designed); quality report lists every rule with its action and rows; 5 demo accounts; 3 containers healthy; owner confirmed in the browser the 8 dashboard cards equal the catalog for Dec 2025 to Nov 2026, the filters change the results, the 6 modules open, Viewer gets 403 on `PATCH /vessels/SIM-PSV-03`, the sixth sign-in attempt in a minute gets 429. Found: step 4 started the backend before its database role existed; fixed in the guide |
 | 2026-12-17 | **Phase 4 done** - gate met: every item of the MVP acceptance checklist in `ROADMAP.md` | Steps 4.1 to 4.12 above |
+| 2026-12-17 | Phase 5 plan approved: 5 steps; decisions D12 (star schema as views), D13 (Power BI Desktop, Import, PBIP), D14 (read-only role `ooad_readonly`), D15 (API keeps the reference queries) - ADR-0011 | Owner approval in chat; CI green on `897b8d3` |
 
 ## In progress
 
-Nothing. Phase 5 starts after the owner approves its plan.
+Step 5.1 - Star schema views and read-only role (migration `0006`). The KPI reconciliation tests planned for 5.2 are included here. Done when:
+
+- [ ] `docker compose run --rm --build migrate` reaches `0006 (head)`; `alembic downgrade 0005` and `upgrade head` work.
+- [ ] `set-readonly-db-password` runs; as `ooad_readonly`, `analytics.fact_fuel` returns 9410 rows and `users` is refused.
+- [ ] `pytest` passes in `backend/` and in `pipelines/` on Windows (pipelines adds 73 star schema tests).
+- [ ] CI green.
 
 ## Next steps
 
-1. Phase 5 - BI: plan the star schema (4 facts, 4 dimensions) and the Power BI report, with the gate "Power BI numbers match the API", for the owner's approval before any code.
+Phase 5 plan (approved 2026-12-17):
+
+1. 5.2 KPI reconciliation tests - done inside 5.1.
+2. 5.3 Power BI Desktop: connection as `ooad_readonly`, relationships, DAX measures for the 8 KPIs, saved as PBIP in `analytics/powerbi/`.
+3. 5.4 Report pages: executive, fuel and CO2, maintenance and reliability, cost against budget; screenshots in the README.
+4. 5.5 Gate: Power BI equals the API for the default period, one month and one vessel; close phase 5.
 
 ## Pending decisions
 
@@ -72,7 +83,7 @@ See `docs/installation.md`. Short version, from the repository root:
 
 ```powershell
 docker compose up -d --build   # start db + backend + frontend (http://localhost:8080)
-docker compose run --rm --build migrate   # apply migrations as the owner role (up to 0005)
+docker compose run --rm --build migrate   # apply migrations as the owner role (up to 0006)
 docker compose ps              # both must be "healthy"
 docker compose down            # stop, keeps data
 ```

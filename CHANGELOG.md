@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 5, step 5.1)
+
+- Migration `0006`: a star schema of views in the `analytics` schema for BI, with 4 dimensions (`dim_date`, `dim_vessel`, `dim_equipment`, `dim_cost_category`) and 5 facts (`fact_vessel_day`, `fact_fuel`, `fact_cost`, `fact_maintenance_order`, `fact_equipment_run`). Dates are UTC whatever the session time zone.
+- Read-only database role `ooad_readonly` for Power BI: it reads the star views and nothing else. `python -m app.cli set-readonly-db-password` turns on its sign-in with `POSTGRES_READONLY_PASSWORD`; the `migrate` task now receives that variable.
+- Tests: the role's rights and the list of views (backend); every row reaching the views and the 8 dashboard KPIs from the views equal to the reference queries for 4 periods and vessels, as `ooad_readonly` and in two non-UTC time zones (pipelines, 73 tests).
+- `docs/bi.md` (model, KPIs over the views, role setup) and ADR-0011 (decisions D12 to D15).
+
 ### Fixed (phase 4 closing)
 
 - `docs/installation.md` step 4 now starts only the database (`docker compose up -d db`). A plain `docker compose up -d` there started the backend before its database role had a password, so it stayed unhealthy; found in the clean-install acceptance run.

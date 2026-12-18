@@ -73,3 +73,16 @@ def test_api_db_password_command_refuses_a_missing_password(monkeypatch, capsys)
     monkeypatch.setattr(cli, "get_settings", lambda: SimpleNamespace(postgres_api_password=None))
     assert cli.main(["set-api-db-password"]) == 1
     assert "POSTGRES_API_PASSWORD" in capsys.readouterr().err
+
+
+def test_readonly_db_password_command_refuses_a_placeholder(monkeypatch, capsys) -> None:
+    from types import SimpleNamespace
+
+    from pydantic import SecretStr
+
+    import app.cli as cli
+
+    settings = SimpleNamespace(postgres_readonly_password=SecretStr("change-me-change-me"))
+    monkeypatch.setattr(cli, "get_settings", lambda: settings)
+    assert cli.main(["set-readonly-db-password"]) == 1
+    assert "POSTGRES_READONLY_PASSWORD" in capsys.readouterr().err

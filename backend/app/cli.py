@@ -4,10 +4,13 @@
         --role Administrator
     uv run python -m app.cli create-demo-users
     uv run python -m app.cli set-api-db-password
+    uv run python -m app.cli set-readonly-db-password
 
 create-user asks for the password in the terminal (it is not echoed and never stored in plain
 text). create-demo-users creates one account per role, all with DEMO_USERS_PASSWORD from .env.
 set-api-db-password lets the database role ooad_api sign in, with POSTGRES_API_PASSWORD from .env.
+set-readonly-db-password does the same for ooad_readonly (Power BI), with
+POSTGRES_READONLY_PASSWORD.
 """
 
 import argparse
@@ -15,6 +18,7 @@ import getpass
 import sys
 
 from psycopg import sql
+from pydantic import SecretStr
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -78,35 +82,49 @@ def _create_demo_users(_: argparse.Namespace) -> int:
 
 
 API_DB_ROLE = "ooad_api"  # created by migration 0004
+READONLY_DB_ROLE = "ooad_readonly"  # created by migration 0006
 MIN_DB_PASSWORD_LENGTH = 16
 
 
-def _set_api_db_password(_: argparse.Namespace) -> int:
-    """Turn on LOGIN for ooad_api with POSTGRES_API_PASSWORD. Runs as the owner role in .env."""
-    secret = get_settings().postgres_api_password
+def _enable_db_role(role: str, secret: SecretStr | None, variable: str) -> int:
+    """Turn on LOGIN for a database role with a password from .env. Runs as the owner role."""
     password = secret.get_secret_value() if secret else ""
     if len(password) < MIN_DB_PASSWORD_LENGTH or "change-me" in password:
         print(
-            f"Set POSTGRES_API_PASSWORD in .env first ({MIN_DB_PASSWORD_LENGTH}+ characters).",
+            f"Set {variable} in .env first ({MIN_DB_PASSWORD_LENGTH}+ characters).",
             file=sys.stderr,
         )
         return 1
     statement = sql.SQL("ALTER ROLE {} WITH LOGIN PASSWORD {}").format(
-        sql.Identifier(API_DB_ROLE), sql.Literal(password)
+        sql.Identifier(role), sql.Literal(password)
     )
     connection = get_engine().raw_connection()
     try:
         with connection.driver_connection.cursor() as cursor:
-            cursor.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (API_DB_ROLE,))
+            cursor.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (role,))
             if cursor.fetchone() is None:
-                print("Role ooad_api not found: run the migrations first.", file=sys.stderr)
+                print(f"Role {role} not found: run the migrations first.", file=sys.stderr)
                 return 1
             cursor.execute(statement)
         connection.commit()
     finally:
         connection.close()
-    print("Database role ooad_api can now sign in with POSTGRES_API_PASSWORD.")
+    print(f"Database role {role} can now sign in with {variable}.")
     return 0
+
+
+def _set_api_db_password(_: argparse.Namespace) -> int:
+    """Turn on LOGIN for ooad_api with POSTGRES_API_PASSWORD."""
+    settings = get_settings()
+    return _enable_db_role(API_DB_ROLE, settings.postgres_api_password, "POSTGRES_API_PASSWORD")
+
+
+def _set_readonly_db_password(_: argparse.Namespace) -> int:
+    """Turn on LOGIN for ooad_readonly with POSTGRES_READONLY_PASSWORD."""
+    settings = get_settings()
+    return _enable_db_role(
+        READONLY_DB_ROLE, settings.postgres_readonly_password, "POSTGRES_READONLY_PASSWORD"
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -123,6 +141,11 @@ def main(argv: list[str] | None = None) -> int:
         "set-api-db-password", help="let the API's database role sign in (POSTGRES_API_PASSWORD)"
     )
     api_db.set_defaults(handler=_set_api_db_password)
+    readonly_db = commands.add_parser(
+        "set-readonly-db-password",
+        help="let the read-only database role for Power BI sign in (POSTGRES_READONLY_PASSWORD)",
+    )
+    readonly_db.set_defaults(handler=_set_readonly_db_password)
     args = parser.parse_args(argv)
     return args.handler(args)
 

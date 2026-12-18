@@ -83,6 +83,8 @@ services:
       POSTGRES_PORT: 5432
       # Read by: docker compose run --rm migrate python -m app.cli set-api-db-password
       POSTGRES_API_PASSWORD: ${POSTGRES_API_PASSWORD}
+      # Read by: docker compose run --rm migrate python -m app.cli set-readonly-db-password
+      POSTGRES_READONLY_PASSWORD: ${POSTGRES_READONLY_PASSWORD}
     depends_on:
       db:
         condition: service_healthy

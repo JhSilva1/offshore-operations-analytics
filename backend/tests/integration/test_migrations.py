@@ -42,6 +42,11 @@ def _state(url: URL) -> dict[str, object]:
                     "WHERE schema_name = 'analytics')"
                 )
             ).scalar_one(),
+            "analytics_views": connection.execute(
+                text(
+                    "SELECT count(*) FROM information_schema.views WHERE table_schema = 'analytics'"
+                )
+            ).scalar_one(),
             "public_tables": connection.execute(
                 text(
                     "SELECT count(*) FROM information_schema.tables "
@@ -59,6 +64,7 @@ def test_upgrade_to_head_creates_everything(test_database_url):
     assert _state(test_database_url) == {
         "btree_gist": True,
         "analytics_schema": True,
+        "analytics_views": 9,
         "public_tables": 20,
     }
 
@@ -70,8 +76,10 @@ def test_downgrade_to_base_and_back_is_clean(test_database_url):
     assert _state(test_database_url) == {
         "btree_gist": False,
         "analytics_schema": False,
+        "analytics_views": 0,
         "public_tables": 0,
     }
 
     command.upgrade(config, "head")
     assert _state(test_database_url)["public_tables"] == 20
+    assert _state(test_database_url)["analytics_views"] == 9

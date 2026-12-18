@@ -56,6 +56,7 @@ notepad .env
 - `JWT_ACCESS_TOKEN_EXPIRE_MINUTES=60`.
 - `DEMO_USERS_PASSWORD`: a password of your choice with at least 12 characters, for the demo accounts (step 8).
 - `POSTGRES_API_PASSWORD`: another value from the command above, for the API's database role (step 6).
+- `POSTGRES_READONLY_PASSWORD`: only for Power BI (phase 5). Set it when you get there: [bi.md](bi.md#read-only-role-for-power-bi).
 
 `.env` is listed in `.gitignore` and must never be committed.
 

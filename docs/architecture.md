@@ -78,7 +78,7 @@ Code is also split by functional area: `auth`, `fleet`, `equipment`, `maintenanc
 ## Outside the backend
 
 - **Pipelines** - Independent Python package (generator + ETL) that writes to PostgreSQL. Runs on demand, never inside the API process.
-- **Analytics** - SQL views in the `analytics` schema, read by Power BI and by the dashboard endpoints. One formula in one place keeps KPIs identical across API, web portal and Power BI. Today each KPI is a reference query in `analytics/sql/kpi/` ([kpi-catalog.md](kpi-catalog.md)), run as is by the dashboard endpoints; phase 5 turns them into views in the `analytics` schema.
+- **Analytics** - Each KPI is a reference query in `analytics/sql/kpi/` ([kpi-catalog.md](kpi-catalog.md)), run as is by the API. For BI, a star schema of views in the `analytics` schema (4 dimensions, 5 facts, migration 0006) is read by Power BI through the read-only role `ooad_readonly`; tests prove the views give the same KPI values as the reference queries ([bi.md](bi.md), [ADR-0011](decisions/ADR-0011-star-schema-views-and-power-bi.md)).
 - **AI** - The LLM never queries the database. It receives results from predefined tools (Python functions that call services) and only interprets them.
 
 ## Abstractions deliberately not used
