@@ -1,0 +1,309 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "6abcfe8013ab1695170b",
+  "position": {
+    "x": 288,
+    "y": 234,
+    "z": 3000,
+    "height": 150,
+    "width": 1520,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_vessel_day"
+                    }
+                  },
+                  "Property": "Fleet utilization %"
+                }
+              },
+              "queryRef": "fact_vessel_day.Fleet utilization %",
+              "nativeQueryRef": "Fleet utilization %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_cost"
+                    }
+                  },
+                  "Property": "Total operating cost (USD)"
+                }
+              },
+              "queryRef": "fact_cost.Total operating cost (USD)",
+              "nativeQueryRef": "Total operating cost (USD)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_cost"
+                    }
+                  },
+                  "Property": "Budget variance %"
+                }
+              },
+              "queryRef": "fact_cost.Budget variance %",
+              "nativeQueryRef": "Budget variance %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_fuel"
+                    }
+                  },
+                  "Property": "Fuel consumption (m3)"
+                }
+              },
+              "queryRef": "fact_fuel.Fuel consumption (m3)",
+              "nativeQueryRef": "Fuel consumption (m3)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_fuel"
+                    }
+                  },
+                  "Property": "CO2 estimated (t)"
+                }
+              },
+              "queryRef": "fact_fuel.CO2 estimated (t)",
+              "nativeQueryRef": "CO2 estimated (t)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_maintenance_order"
+                    }
+                  },
+                  "Property": "MTBF (h)"
+                }
+              },
+              "queryRef": "fact_maintenance_order.MTBF (h)",
+              "nativeQueryRef": "MTBF (h)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_maintenance_order"
+                    }
+                  },
+                  "Property": "MTTR (h)"
+                }
+              },
+              "queryRef": "fact_maintenance_order.MTTR (h)",
+              "nativeQueryRef": "MTTR (h)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_maintenance_order"
+                    }
+                  },
+                  "Property": "Maintenance compliance %"
+                }
+              },
+              "queryRef": "fact_maintenance_order.Maintenance compliance %",
+              "nativeQueryRef": "Maintenance compliance %"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "fact_fuel.Fuel consumption (m3)"
+          }
+        },
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "fact_fuel.CO2 estimated (t)"
+          }
+        },
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "fact_maintenance_order.MTBF (h)"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "7aea454d425ccae19447",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_vessel_day"
+              }
+            },
+            "Property": "Fleet utilization %"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "98b0eb1a195d16d00a7b",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_cost"
+              }
+            },
+            "Property": "Total operating cost (USD)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "c4b4d99790beb3722ee8",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_cost"
+              }
+            },
+            "Property": "Budget variance %"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "8b20c9f509a4172a99e4",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_fuel"
+              }
+            },
+            "Property": "Fuel consumption (m3)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "c4c5e6d0521e6b940701",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_fuel"
+              }
+            },
+            "Property": "CO2 estimated (t)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "58a579eb9891dc612651",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_maintenance_order"
+              }
+            },
+            "Property": "MTBF (h)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "f1604155bea5cdbcadd3",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_maintenance_order"
+              }
+            },
+            "Property": "MTTR (h)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "11437ac507e48da2b6e0",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_maintenance_order"
+              }
+            },
+            "Property": "Maintenance compliance %"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}
