@@ -1,0 +1,19 @@
+// Bem-vindo ao modo de exibição de consulta DAX! Saiba mais sobre consultas DAX em https://aka.ms/dax-queries.
+// Clique com o botão direito do mouse em tabelas, colunas ou medidas no painel de dados para acessar consultas rápidas ou peça ajuda ao Copilot para escrever DAX.
+
+// Selecione "Executar" para experimentar esta consulta DAX de exemplo.
+EVALUATE
+CALCULATETABLE (
+    ROW (
+        "Utilization %", FORMAT ( [Fleet utilization %] * 100, "0.0" ),
+        "Cost", FORMAT ( [Total operating cost (USD)], "0.00" ),
+        "Variance %", FORMAT ( [Budget variance %] * 100, "0.00" ),
+        "Fuel", FORMAT ( [Fuel consumption (m3)], "0.000" ),
+        "CO2", FORMAT ( [CO2 estimated (t)], "0.0" ),
+        "MTBF", FORMAT ( [MTBF (h)], "0.0" ),
+        "MTTR", FORMAT ( [MTTR (h)], "0.0" ),
+        "Compliance %", FORMAT ( [Maintenance compliance %] * 100, "0.0" )
+    ),
+    DATESBETWEEN ( dim_date[date], DATE ( 2025, 12, 1 ), DATE ( 2026, 11, 30 ) ),
+    dim_vessel[vessel_code] = "SIM-PSV-02"
+)

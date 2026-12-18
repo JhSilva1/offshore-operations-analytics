@@ -83,7 +83,5 @@ table dim_equipment
 				in
 				    analytics_dim_equipment
 
-	changedProperty = Name
-
 	annotation PBI_ResultType = Table
 

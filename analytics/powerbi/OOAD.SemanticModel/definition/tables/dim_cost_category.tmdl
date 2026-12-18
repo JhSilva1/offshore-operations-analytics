@@ -35,7 +35,5 @@ table dim_cost_category
 				in
 				    analytics_dim_cost_category
 
-	changedProperty = Name
-
 	annotation PBI_ResultType = Table
 

@@ -1,6 +1,30 @@
 table fact_cost
 	lineageTag: b2be4d4a-0669-4619-b83f-09b6c4eac8e8
 
+	/// Actual cost lines, head office included when no vessel is selected (total_operating_cost.sql).
+	measure 'Total operating cost (USD)' = CALCULATE ( SUM ( fact_cost[amount_usd] ), fact_cost[amount_type] = "actual" )
+		formatString: \$#,0.00
+		displayFolder: KPIs
+		lineageTag: 3525cfbe-738e-556e-abee-3a6b20fcf4fb
+
+	/// Actual cost lines that belong to a vessel: the part that has a budget.
+	measure 'Actual cost of vessels (USD)' = CALCULATE ( SUM ( fact_cost[amount_usd] ), fact_cost[amount_type] = "actual", NOT ISBLANK ( fact_cost[vessel_id] ) )
+		formatString: \$#,0.00
+		displayFolder: Cost
+		lineageTag: acd850db-9a51-5a45-b759-e71408f3a2bf
+
+	/// Monthly budgets of the vessels.
+	measure 'Budget (USD)' = CALCULATE ( SUM ( fact_cost[amount_usd] ), fact_cost[amount_type] = "budget" )
+		formatString: \$#,0.00
+		displayFolder: Cost
+		lineageTag: 83695627-a210-5df3-a9d6-6db88723dbbd
+
+	/// (Actual - budget) / budget, vessels only (budget_variance.sql).
+	measure 'Budget variance %' = DIVIDE ( [Actual cost of vessels (USD)] - [Budget (USD)], [Budget (USD)] )
+		formatString: 0.00%
+		displayFolder: KPIs
+		lineageTag: 521ec441-10f1-579f-9f8d-99466d036444
+
 	column amount_type
 		dataType: string
 		lineageTag: 13bb1537-3d5d-41c3-bf40-92f7b3e350f9
@@ -51,11 +75,6 @@ table fact_cost
 		summarizeBy: none
 		sourceColumn: date
 
-		variation Variação
-			isDefault
-			relationship: 555837b2-fe4b-4e28-a0c0-fb54247d8e52
-			defaultHierarchy: LocalDateTable_f8a05c5c-2e96-47be-b441-5e49fbc62d63.'Hierarquia de datas'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
@@ -95,8 +114,6 @@ table fact_cost
 				    analytics_fact_cost = Fonte{[Schema="analytics",Item="fact_cost"]}[Data]
 				in
 				    analytics_fact_cost
-
-	changedProperty = Name
 
 	annotation PBI_ResultType = Table
 

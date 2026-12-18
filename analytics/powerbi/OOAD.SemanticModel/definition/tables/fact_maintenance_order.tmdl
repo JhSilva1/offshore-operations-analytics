@@ -1,6 +1,51 @@
 table fact_maintenance_order
 	lineageTag: 6a6f5fab-f33b-4f26-bb80-7aa20187c8aa
 
+	/// Corrective orders opened in the period.
+	measure Failures = CALCULATE ( COUNTROWS ( fact_maintenance_order ), fact_maintenance_order[is_corrective] = TRUE () )
+		formatString: #,0
+		displayFolder: Maintenance
+		lineageTag: 0d516945-ab57-576f-a414-469c3ecd5bf3
+
+	/// Run hours / failures (mtbf.sql).
+	measure 'MTBF (h)' = DIVIDE ( [Run hours], [Failures] )
+		formatString: #,0.0
+		displayFolder: KPIs
+		lineageTag: a7b6fdbf-043e-50d7-a844-714367e90b3d
+
+	/// Average downtime of corrective orders completed in the period (mttr.sql).
+	measure 'MTTR (h)' =
+			CALCULATE (
+			    AVERAGE ( fact_maintenance_order[downtime_hours] ),
+			    fact_maintenance_order[is_corrective] = TRUE (),
+			    fact_maintenance_order[status] = "completed",
+			    USERELATIONSHIP ( fact_maintenance_order[completed_date], dim_date[date] )
+			)
+		formatString: #,0.0
+		displayFolder: KPIs
+		lineageTag: 0df95db6-2566-54d2-8a44-3e9318ea0a12
+
+	/// Preventive orders due in the period and completed by their due date / preventive orders due (maintenance_compliance.sql).
+	measure 'Maintenance compliance %' =
+			VAR due =
+			    CALCULATE (
+			        COUNTROWS ( fact_maintenance_order ),
+			        fact_maintenance_order[is_preventive] = TRUE (),
+			        USERELATIONSHIP ( fact_maintenance_order[due_date], dim_date[date] )
+			    )
+			VAR on_time =
+			    CALCULATE (
+			        COUNTROWS ( fact_maintenance_order ),
+			        fact_maintenance_order[is_preventive] = TRUE (),
+			        fact_maintenance_order[is_completed_on_time] = TRUE (),
+			        USERELATIONSHIP ( fact_maintenance_order[due_date], dim_date[date] )
+			    )
+			RETURN
+			    DIVIDE ( on_time, due )
+		formatString: 0.0%
+		displayFolder: KPIs
+		lineageTag: 80b3c938-fa9d-5cf2-8c7c-5263630c5ae0
+
 	column order_id
 		dataType: int64
 		formatString: 0
@@ -94,11 +139,6 @@ table fact_maintenance_order
 		summarizeBy: none
 		sourceColumn: opened_date
 
-		variation Variação
-			isDefault
-			relationship: 9ba76d7d-2a02-4543-bbd3-d475a449faab
-			defaultHierarchy: LocalDateTable_6a80b6eb-8420-4eb9-b119-061fa9f144e2.'Hierarquia de datas'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
@@ -110,11 +150,6 @@ table fact_maintenance_order
 		summarizeBy: none
 		sourceColumn: due_date
 
-		variation Variação
-			isDefault
-			relationship: ca8e087d-b27d-4fe6-b452-5aaa20d657e5
-			defaultHierarchy: LocalDateTable_da9b957d-8754-4f95-ba3f-99e01b1258e9.'Hierarquia de datas'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
@@ -125,11 +160,6 @@ table fact_maintenance_order
 		lineageTag: 6d6eccc8-f4b6-4916-9fbf-f39220c52e73
 		summarizeBy: none
 		sourceColumn: completed_date
-
-		variation Variação
-			isDefault
-			relationship: ba28e24d-8bba-4661-9a1b-2be715bd2d3e
-			defaultHierarchy: LocalDateTable_b621a5b6-6f2c-4ec7-b327-43a0b4f73b7a.'Hierarquia de datas'
 
 		annotation SummarizationSetBy = Automatic
 
@@ -182,8 +212,6 @@ table fact_maintenance_order
 				    analytics_fact_maintenance_order = Fonte{[Schema="analytics",Item="fact_maintenance_order"]}[Data]
 				in
 				    analytics_fact_maintenance_order
-
-	changedProperty = Name
 
 	annotation PBI_ResultType = Table
 

@@ -1,88 +1,62 @@
-relationship 0a16d343-1778-4dbc-996d-07e2827dc5be
-	joinOnDateBehavior: datePartOnly
-	fromColumn: dim_date.date
-	toColumn: LocalDateTable_c5cdbe0f-7371-4039-b74b-a8ebc37dc482.Date
+relationship d430692a-07cd-55f5-befd-05a893f881d7
+	fromColumn: fact_vessel_day.vessel_id
+	toColumn: dim_vessel.vessel_id
 
-relationship 75562141-ac23-453d-b645-3849c6ba3760
-	joinOnDateBehavior: datePartOnly
-	fromColumn: dim_date.month_start
-	toColumn: LocalDateTable_8c818817-f9aa-488c-b2d4-fb1639ace081.Date
-
-relationship 555837b2-fe4b-4e28-a0c0-fb54247d8e52
-	joinOnDateBehavior: datePartOnly
-	fromColumn: fact_cost.date
-	toColumn: LocalDateTable_f8a05c5c-2e96-47be-b441-5e49fbc62d63.Date
-
-relationship f2d167df-a6a6-4fa1-8eab-d75ca49f8e92
-	joinOnDateBehavior: datePartOnly
-	fromColumn: fact_equipment_run.date
-	toColumn: LocalDateTable_a1800f2b-7761-4eb2-8d96-5aa1e0d9a381.Date
-
-relationship 08fce60c-9db9-488c-92aa-44b5064defc4
-	joinOnDateBehavior: datePartOnly
-	fromColumn: fact_equipment_run.previous_date
-	toColumn: LocalDateTable_bfe87fff-dace-446f-86b9-54129da7bfca.Date
-
-relationship 4e02998d-0741-4829-8001-f1079ed865df
-	joinOnDateBehavior: datePartOnly
-	fromColumn: fact_fuel.date
-	toColumn: LocalDateTable_459a0b57-b7aa-41db-a0c7-a9e236823a93.Date
-
-relationship 9ba76d7d-2a02-4543-bbd3-d475a449faab
-	joinOnDateBehavior: datePartOnly
-	fromColumn: fact_maintenance_order.opened_date
-	toColumn: LocalDateTable_6a80b6eb-8420-4eb9-b119-061fa9f144e2.Date
-
-relationship ca8e087d-b27d-4fe6-b452-5aaa20d657e5
-	joinOnDateBehavior: datePartOnly
-	fromColumn: fact_maintenance_order.due_date
-	toColumn: LocalDateTable_da9b957d-8754-4f95-ba3f-99e01b1258e9.Date
-
-relationship ba28e24d-8bba-4661-9a1b-2be715bd2d3e
-	joinOnDateBehavior: datePartOnly
-	fromColumn: fact_maintenance_order.completed_date
-	toColumn: LocalDateTable_b621a5b6-6f2c-4ec7-b327-43a0b4f73b7a.Date
-
-relationship c7a8e0cb-6d53-4403-9259-caab1e47ce67
-	joinOnDateBehavior: datePartOnly
+relationship da03d192-be6b-580d-b051-a8c05462bce8
 	fromColumn: fact_vessel_day.date
-	toColumn: LocalDateTable_c994c700-1052-4a3d-8d07-ce733032ace3.Date
+	toColumn: dim_date.date
 
-relationship AutoDetected_aedee3b8-e2d6-4a6e-96f7-2336388d2215
-	fromColumn: fact_equipment_run.equipment_id
-	toColumn: dim_equipment.equipment_id
-
-relationship AutoDetected_1ebc01d2-9725-4e49-9b07-e834703f4764
-	fromColumn: fact_maintenance_order.equipment_id
-	toColumn: dim_equipment.equipment_id
-
-relationship AutoDetected_22eba095-2a1a-4528-bf67-759168e3da2f
-	fromColumn: dim_equipment.vessel_code
-	toColumn: dim_vessel.vessel_code
-
-relationship AutoDetected_b577d69d-2f22-44d7-8c86-6efc2134ba15
-	fromColumn: fact_cost.cost_category_id
-	toColumn: dim_cost_category.cost_category_id
-
-relationship AutoDetected_f4d072a7-390e-4d06-9bfc-2ac154e9d29f
-	fromColumn: fact_cost.vessel_id
-	toColumn: dim_vessel.vessel_id
-
-relationship AutoDetected_3fd2c097-86a5-49c0-8726-6a9a06a7b946
-	isActive: false
-	fromColumn: fact_equipment_run.vessel_id
-	toColumn: dim_vessel.vessel_id
-
-relationship AutoDetected_c6146d44-04ab-40f1-948e-c072157fd01b
+relationship 1feabf18-4cde-5a6b-a15b-c072c48b6b04
 	fromColumn: fact_fuel.vessel_id
 	toColumn: dim_vessel.vessel_id
 
-relationship AutoDetected_d48c4ef5-678e-43ed-ab39-65bf97487135
-	isActive: false
+relationship e3b7770a-98da-5755-8482-28135534e029
+	fromColumn: fact_fuel.date
+	toColumn: dim_date.date
+
+relationship f6fa2342-0012-5156-8c03-8cdae2dec2b9
+	fromColumn: fact_cost.vessel_id
+	toColumn: dim_vessel.vessel_id
+
+relationship 6c27f213-0a2d-577a-bf39-4a9d33551567
+	fromColumn: fact_cost.cost_category_id
+	toColumn: dim_cost_category.cost_category_id
+
+relationship c65fd44d-730b-533e-8ba3-68466c79cac1
+	fromColumn: fact_cost.date
+	toColumn: dim_date.date
+
+relationship 29ab45f0-07dc-5ed9-8d19-d768a41c6c59
 	fromColumn: fact_maintenance_order.vessel_id
 	toColumn: dim_vessel.vessel_id
 
-relationship AutoDetected_1d4bfa55-a75a-4942-821b-c2691aea7043
-	fromColumn: fact_vessel_day.vessel_id
+relationship f6648a80-d1dc-5349-a9d1-fc9e7d31185c
+	fromColumn: fact_maintenance_order.equipment_id
+	toColumn: dim_equipment.equipment_id
+
+relationship 561a477f-3559-57c0-9e88-7d18faeb19b2
+	fromColumn: fact_maintenance_order.opened_date
+	toColumn: dim_date.date
+
+relationship d2160e8e-af10-5ff0-8e9e-3bcbbd470002
+	isActive: false
+	fromColumn: fact_maintenance_order.due_date
+	toColumn: dim_date.date
+
+relationship 39a52993-9b77-5acb-aec5-13564cd57edb
+	isActive: false
+	fromColumn: fact_maintenance_order.completed_date
+	toColumn: dim_date.date
+
+relationship 6d5c793f-1205-5d9f-9cd0-3b4bb5169e0a
+	fromColumn: fact_equipment_run.vessel_id
 	toColumn: dim_vessel.vessel_id
+
+relationship 8306b8ce-d945-5ece-bf89-c185ca05966d
+	fromColumn: fact_equipment_run.equipment_id
+	toColumn: dim_equipment.equipment_id
+
+relationship f49a8f17-50ae-57b4-b451-5705055f20e9
+	fromColumn: fact_equipment_run.date
+	toColumn: dim_date.date
 

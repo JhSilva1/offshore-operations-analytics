@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 5, step 5.3)
+
+- Power BI model (`analytics/powerbi/OOAD.SemanticModel`): `dim_date` marked as the date table, 15 relationships from the facts to the dimensions (due and completion dates of maintenance orders as inactive roles), and 12 DAX measures in folders: the 8 dashboard KPIs, actual cost of vessels, budget, failures and run hours.
+- `docs/bi.md`: how to open and refresh the project, the model, the measures, and a DAX query to check them against the API with expected values for three scenarios.
+
+### Changed (phase 5, step 5.3)
+
+- Power BI automatic date tables and relationship auto-detection turned off; the auto-detected relationships, including one from equipment to vessels that made the vessel filters ambiguous, replaced by the 15 above.
+- `.gitignore`: the imported data (`.pbi/cache.abf`) and local settings of the Power BI project stay out of Git.
+
 ### Added (phase 5, step 5.1)
 
 - Migration `0006`: a star schema of views in the `analytics` schema for BI, with 4 dimensions (`dim_date`, `dim_vessel`, `dim_equipment`, `dim_cost_category`) and 5 facts (`fact_vessel_day`, `fact_fuel`, `fact_cost`, `fact_maintenance_order`, `fact_equipment_run`). Dates are UTC whatever the session time zone.

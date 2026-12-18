@@ -1,17 +1,14 @@
 table dim_date
 	lineageTag: 6d86cb61-4dde-4d36-ae5f-6cff66cbc90a
+	dataCategory: Time
 
 	column date
 		dataType: dateTime
+		isKey
 		formatString: Long Date
 		lineageTag: 786bee9e-b517-48a9-8690-aca49e3d1be4
 		summarizeBy: none
 		sourceColumn: date
-
-		variation Variação
-			isDefault
-			relationship: 0a16d343-1778-4dbc-996d-07e2827dc5be
-			defaultHierarchy: LocalDateTable_c5cdbe0f-7371-4039-b74b-a8ebc37dc482.'Hierarquia de datas'
 
 		annotation SummarizationSetBy = Automatic
 
@@ -50,11 +47,6 @@ table dim_date
 		lineageTag: 22342f54-6394-479e-b744-57a621512f1f
 		summarizeBy: none
 		sourceColumn: month_start
-
-		variation Variação
-			isDefault
-			relationship: 75562141-ac23-453d-b645-3849c6ba3760
-			defaultHierarchy: LocalDateTable_8c818817-f9aa-488c-b2d4-fb1639ace081.'Hierarquia de datas'
 
 		annotation SummarizationSetBy = Automatic
 
@@ -102,8 +94,6 @@ table dim_date
 				    analytics_dim_date = Fonte{[Schema="analytics",Item="dim_date"]}[Data]
 				in
 				    analytics_dim_date
-
-	changedProperty = Name
 
 	annotation PBI_ResultType = Table
 

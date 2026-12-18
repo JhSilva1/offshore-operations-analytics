@@ -1,6 +1,6 @@
 # Business intelligence: star schema and Power BI
 
-Last reviewed: 2026-12-17 · Covers: phase 5, step 5.1 (star schema views and read-only role)
+Last reviewed: 2026-12-18 · Covers: phase 5, steps 5.1 (star schema views and read-only role) and 5.3 (Power BI model)
 
 > All data is simulated. No value here is an official industry parameter.
 
@@ -68,7 +68,84 @@ two time zones other than UTC.
 | MTTR (h) | average `downtime_hours` of completed corrective orders, by `completed_date` |
 | Maintenance compliance (%) | 100 × preventive orders with `is_completed_on_time` / preventive orders, by `due_date` |
 
-The DAX measures that do the same in Power BI come in step 5.3.
+The Power BI measures below do the same in DAX.
+
+## Power BI project
+
+The report is a Power BI Project (PBIP) in `analytics/powerbi/`: `OOAD.pbip`, the report in
+`OOAD.Report/` and the model in `OOAD.SemanticModel/` (TMDL text files). The imported data
+(`.pbi/cache.abf`) and local settings stay on your machine (`.gitignore`); the data source is
+`127.0.0.1:5433`, database `ooad`, as `ooad_readonly` in Import mode.
+
+To open it, with the database running:
+
+1. Open `analytics\powerbi\OOAD.pbip` in Power BI Desktop (Windows, free).
+2. **Home > Refresh**. The first time on a machine it asks for credentials: tab **Database**,
+   user `ooad_readonly`, the `POSTGRES_READONLY_PASSWORD` from `.env`, level `127.0.0.1:5433;ooad`.
+   If your `POSTGRES_HOST_PORT` is not 5433, change the server in **Transform data > Data source
+   settings**.
+
+### Model
+
+- 15 relationships, all many-to-one from a fact to a dimension, filtering one way. Dates join on
+  `dim_date[date]`; for maintenance orders `opened_date` is active and `due_date` and
+  `completed_date` are inactive, used by the measures through `USERELATIONSHIP`.
+- `dim_date` is marked as the date table; automatic date tables are off.
+- Relationship auto-detection is off, so a refresh does not add relationships.
+
+### Measures
+
+| Measure | Table | DAX in short | Format |
+| --- | --- | --- | --- |
+| Fleet utilization % | `fact_vessel_day` | sum of mission hours / sum of available hours | 0.0% |
+| Total operating cost (USD) | `fact_cost` | sum of `amount_usd` where `amount_type = "actual"` | $ |
+| Actual cost of vessels (USD) | `fact_cost` | the same, only rows with a vessel | $ |
+| Budget (USD) | `fact_cost` | sum of `amount_usd` where `amount_type = "budget"` | $ |
+| Budget variance % | `fact_cost` | (actual of vessels - budget) / budget | 0.00% |
+| Fuel consumption (m3) | `fact_fuel` | sum of `fuel_consumed_m3` | 0.000 |
+| CO2 estimated (t) | `fact_fuel` | sum of `co2_estimated_t` | 0.0 |
+| Failures | `fact_maintenance_order` | corrective orders, by `opened_date` | 0 |
+| Run hours | `fact_equipment_run` | sum of `run_hours` where `previous_date` is on or after the first day of the period | 0.0 |
+| MTBF (h) | `fact_maintenance_order` | run hours / failures | 0.0 |
+| MTTR (h) | `fact_maintenance_order` | average `downtime_hours` of completed corrective orders, by `completed_date` | 0.0 |
+| Maintenance compliance % | `fact_maintenance_order` | preventive orders completed on time / preventive orders, by `due_date` | 0.0% |
+
+The full DAX and a description of each measure are in
+`OOAD.SemanticModel/definition/tables/<table>.tmdl`.
+
+### Check the measures against the API
+
+In Power BI Desktop, **DAX query view**, run this query (change the dates, and remove or change
+the vessel line, for the other scenarios):
+
+```dax
+EVALUATE
+CALCULATETABLE (
+    ROW (
+        "Fleet utilization %", [Fleet utilization %],
+        "Total operating cost (USD)", [Total operating cost (USD)],
+        "Budget variance %", [Budget variance %],
+        "Fuel consumption (m3)", [Fuel consumption (m3)],
+        "CO2 estimated (t)", [CO2 estimated (t)],
+        "MTBF (h)", [MTBF (h)],
+        "MTTR (h)", [MTTR (h)],
+        "Maintenance compliance %", [Maintenance compliance %]
+    ),
+    DATESBETWEEN ( dim_date[date], DATE ( 2025, 12, 1 ), DATE ( 2026, 11, 30 ) ),
+    dim_vessel[vessel_code] = "SIM-PSV-02"
+)
+```
+
+Expected with the seed-42 data, rounded as the API rounds them (the reference queries in
+`analytics/sql/kpi/`):
+
+| Scenario | Utilization | Cost (USD) | Variance | Fuel (m3) | CO2 (t) | MTBF (h) | MTTR (h) | Compliance |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Dec 2025 to Nov 2026, fleet | 54.5% | 168,742,730.14 | -0.34% | 61,253.008 | 166,920.6 | 9,410.1 | 42.2 | 85.5% |
+| March 2026, fleet | 55.5% | 14,465,627.04 | 2.28% | 5,302.269 | 14,449.2 | 7,000.3 | 42.3 | 81.5% |
+| Dec 2025 to Nov 2026, SIM-PSV-02 | 47.3% | 6,204,213.72 | -0.68% | 2,061.843 | 5,618.7 | 5,205.9 | 54.2 | 91.7% |
+
+The query returns unrounded numbers: they must round to these values.
 
 ## Read-only role for Power BI
 
@@ -89,7 +166,7 @@ Once, after the migrations, and again whenever you change the password. From the
    Expected: `Database role ooad_readonly can now sign in with POSTGRES_READONLY_PASSWORD.`
 
 3. Check it reads the views and nothing else. Inside the database container the connection
-   is trusted, so no password is asked; Power BI checks the password in step 5.3.
+   is trusted, so no password is asked; Power BI checks the password when it refreshes.
 
    ```powershell
    docker compose exec db psql -U ooad_readonly -d ooad -c "SELECT count(*) FROM analytics.fact_fuel;"

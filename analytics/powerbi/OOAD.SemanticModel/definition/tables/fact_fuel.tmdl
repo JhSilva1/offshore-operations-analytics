@@ -1,6 +1,18 @@
 table fact_fuel
 	lineageTag: ae361d51-128e-4546-8afc-74952d7df8b4
 
+	/// Fuel burned (fuel_consumption.sql).
+	measure 'Fuel consumption (m3)' = SUM ( fact_fuel[fuel_consumed_m3] )
+		formatString: #,0.000
+		displayFolder: KPIs
+		lineageTag: d5398207-2aba-5d79-a7cc-fadf26afae53
+
+	/// Estimate: fuel x 0.85 t/m3 assumed density x 3.206 (EU MRV default factor) (co2_emissions.sql).
+	measure 'CO2 estimated (t)' = SUM ( fact_fuel[co2_estimated_t] )
+		formatString: #,0.0
+		displayFolder: KPIs
+		lineageTag: 6dfb1fd1-c132-5c47-a59f-9a36a2765485
+
 	column fuel_record_id
 		dataType: int64
 		formatString: 0
@@ -25,11 +37,6 @@ table fact_fuel
 		lineageTag: 39b34a70-fd7f-452d-b4c9-07f0039e60fc
 		summarizeBy: none
 		sourceColumn: date
-
-		variation Variação
-			isDefault
-			relationship: 4e02998d-0741-4829-8001-f1079ed865df
-			defaultHierarchy: LocalDateTable_459a0b57-b7aa-41db-a0c7-a9e236823a93.'Hierarquia de datas'
 
 		annotation SummarizationSetBy = Automatic
 
@@ -120,8 +127,6 @@ table fact_fuel
 				    analytics_fact_fuel = Fonte{[Schema="analytics",Item="fact_fuel"]}[Data]
 				in
 				    analytics_fact_fuel
-
-	changedProperty = Name
 
 	annotation PBI_ResultType = Table
 

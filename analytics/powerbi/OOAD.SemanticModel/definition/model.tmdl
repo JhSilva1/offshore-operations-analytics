@@ -7,32 +7,21 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation __PBI_TimeIntelligenceEnabled = 1
+annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_QueryOrder = ["dim_date","dim_equipment","dim_cost_category","dim_vessel","fact_cost","fact_equipment_run","fact_fuel","fact_maintenance_order","fact_vessel_day"]
 
-annotation PBI_ProTooling = ["DevMode"]
+annotation PBI_ProTooling = ["DevMode","DaxQueryView_Desktop"]
 
 ref table dim_date
-ref table DateTableTemplate_1ebb15c0-994e-4e8b-b5a0-9a616309e4fa
-ref table LocalDateTable_c5cdbe0f-7371-4039-b74b-a8ebc37dc482
-ref table LocalDateTable_8c818817-f9aa-488c-b2d4-fb1639ace081
 ref table dim_equipment
 ref table dim_cost_category
 ref table dim_vessel
 ref table fact_cost
-ref table LocalDateTable_f8a05c5c-2e96-47be-b441-5e49fbc62d63
 ref table fact_equipment_run
-ref table LocalDateTable_a1800f2b-7761-4eb2-8d96-5aa1e0d9a381
-ref table LocalDateTable_bfe87fff-dace-446f-86b9-54129da7bfca
 ref table fact_fuel
-ref table LocalDateTable_459a0b57-b7aa-41db-a0c7-a9e236823a93
 ref table fact_maintenance_order
-ref table LocalDateTable_6a80b6eb-8420-4eb9-b119-061fa9f144e2
-ref table LocalDateTable_da9b957d-8754-4f95-ba3f-99e01b1258e9
-ref table LocalDateTable_b621a5b6-6f2c-4ec7-b327-43a0b4f73b7a
 ref table fact_vessel_day
-ref table LocalDateTable_c994c700-1052-4a3d-8d07-ce733032ace3
 
 ref cultureInfo pt-BR
 

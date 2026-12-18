@@ -95,7 +95,5 @@ table dim_vessel
 				in
 				    analytics_dim_vessel
 
-	changedProperty = Name
-
 	annotation PBI_ResultType = Table
 

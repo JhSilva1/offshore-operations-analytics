@@ -1,6 +1,12 @@
 table fact_vessel_day
 	lineageTag: 40df3f6f-ec40-401c-be82-dc1d0e1caa64
 
+	/// Mission hours / available hours (fleet_utilization.sql).
+	measure 'Fleet utilization %' = DIVIDE ( SUM ( fact_vessel_day[mission_hours] ), SUM ( fact_vessel_day[available_hours] ) )
+		formatString: 0.0%
+		displayFolder: KPIs
+		lineageTag: 5d2e790a-8a0c-5f52-9de4-9bcd37e7e83d
+
 	column vessel_id
 		dataType: int64
 		formatString: 0
@@ -16,11 +22,6 @@ table fact_vessel_day
 		lineageTag: 92b2da54-14b7-48b8-9200-29add3a41e5e
 		summarizeBy: none
 		sourceColumn: date
-
-		variation Variação
-			isDefault
-			relationship: c7a8e0cb-6d53-4403-9259-caab1e47ce67
-			defaultHierarchy: LocalDateTable_c994c700-1052-4a3d-8d07-ce733032ace3.'Hierarquia de datas'
 
 		annotation SummarizationSetBy = Automatic
 
@@ -54,8 +55,6 @@ table fact_vessel_day
 				    analytics_fact_vessel_day = Fonte{[Schema="analytics",Item="fact_vessel_day"]}[Data]
 				in
 				    analytics_fact_vessel_day
-
-	changedProperty = Name
 
 	annotation PBI_ResultType = Table
 
