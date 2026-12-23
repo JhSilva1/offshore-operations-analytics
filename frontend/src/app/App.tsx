@@ -14,6 +14,10 @@ import { OrderDetailPage } from "../features/maintenance/OrderDetailPage.tsx";
 import { OrderFormPage } from "../features/maintenance/OrderFormPage.tsx";
 import { OrdersListPage } from "../features/maintenance/OrdersListPage.tsx";
 import { ReliabilityPage } from "../features/maintenance/ReliabilityPage.tsx";
+import { MissionDetailPage } from "../features/missions/MissionDetailPage.tsx";
+import { MissionPerformancePage } from "../features/missions/MissionPerformancePage.tsx";
+import { MissionsListPage } from "../features/missions/MissionsListPage.tsx";
+import { MissionTimelinePage } from "../features/missions/MissionTimelinePage.tsx";
 import { VesselDetailPage } from "../features/fleet/VesselDetailPage.tsx";
 import { VesselFormPage } from "../features/fleet/VesselFormPage.tsx";
 import { AppLayout } from "./AppLayout.tsx";
@@ -71,6 +75,12 @@ export function App() {
           <Route path="new" element={guard("vessels:write", <VesselFormPage />)} />
           <Route path=":code" element={guard("vessels:read", <VesselDetailPage />)} />
           <Route path=":code/edit" element={guard("vessels:write", <VesselFormPage />)} />
+        </Route>
+        <Route path="missions">
+          <Route index element={guard("missions:read", <MissionsListPage />)} />
+          <Route path="timeline" element={guard("missions:read", <MissionTimelinePage />)} />
+          <Route path="performance" element={guard("missions:read", <MissionPerformancePage />)} />
+          <Route path=":code" element={guard("missions:read", <MissionDetailPage />)} />
         </Route>
         <Route path="equipment">
           <Route index element={guard("equipment:read", <EquipmentListPage />)} />

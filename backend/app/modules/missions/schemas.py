@@ -78,6 +78,7 @@ class TimelineBar(BaseModel):
     status: MissionStatus
     start: datetime = Field(description="Actual start, or planned start if not started")
     end: datetime = Field(description="Actual end, or planned end if not ended")
+    # an open mission past its planned end keeps end = planned_end and has late = true
     planned_start: datetime
     planned_end: datetime
     late: bool

@@ -5,6 +5,7 @@ import {
   Fuel,
   LayoutDashboard,
   MessageSquareText,
+  Route,
   Ship,
   Wrench,
 } from "lucide-react";
@@ -21,6 +22,7 @@ export type NavItem = {
 export const NAV_ITEMS: NavItem[] = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, permission: "dashboard:read" },
   { to: "/fleet", label: "Fleet", icon: Ship, permission: "vessels:read" },
+  { to: "/missions", label: "Missions", icon: Route, permission: "missions:read" },
   { to: "/equipment", label: "Equipment", icon: Cog, permission: "equipment:read" },
   { to: "/maintenance", label: "Maintenance", icon: Wrench, permission: "maintenance:read" },
   { to: "/fuel", label: "Fuel", icon: Fuel, permission: "fuel:read" },

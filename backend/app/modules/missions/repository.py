@@ -4,7 +4,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Select, func, or_, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.domain.listing import like_pattern
@@ -114,12 +114,7 @@ def timeline(
         select(Mission)
         .join(Mission.vessel)
         .join(Mission.mission_type)
-        .where(
-            Mission.status != "cancelled",
-            bar_start < end,
-            # an in-progress mission past its planned end still runs today
-            or_(bar_end > start, Mission.status == "in_progress"),
-        )
+        .where(Mission.status != "cancelled", bar_start < end, bar_end > start)
         .options(*_LOAD)
         .order_by(bar_start)
     )

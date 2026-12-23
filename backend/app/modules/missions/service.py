@@ -159,20 +159,19 @@ def timeline(
     )
     bars: dict[str, list[TimelineBar]] = {vessel.code: [] for vessel in vessels}
     for mission in missions:
-        late = is_late(mission.status, mission.planned_end, mission.actual_end, now)
-        end_at = mission.actual_end or mission.planned_end
-        if mission.status == "in_progress" and late:
-            end_at = now  # still running past its plan: the bar reaches today
+        # The bar ends where the data says: the actual end, else the planned end. A mission
+        # still open past its plan is flagged late but not stretched to today, so it never
+        # overlaps the next mission of the same vessel (the export may be older than today).
         bars.setdefault(mission.vessel.code, []).append(
             TimelineBar(
                 code=mission.code,
                 mission_type=mission.mission_type.code,
                 status=mission.status,
                 start=mission.actual_start or mission.planned_start,
-                end=end_at,
+                end=mission.actual_end or mission.planned_end,
                 planned_start=mission.planned_start,
                 planned_end=mission.planned_end,
-                late=late,
+                late=is_late(mission.status, mission.planned_end, mission.actual_end, now),
             )
         )
     names = {vessel.code: vessel.name for vessel in vessels}

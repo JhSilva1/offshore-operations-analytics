@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 7, step 7.2)
+
+- Missions in the portal (menu item "Missions", permission `missions:read`), read only:
+  - List with filters (text, vessel, type, status, planned start), sorting, pages, how late each mission ended, and CSV export for roles with `reports:export`.
+  - Detail: route, vessel, planned and actual dates, delay, fuel of the mission and, with `costs:read`, its direct cost against the estimate.
+  - Timeline: a Gantt chart of six weeks, one lane per vessel, moved two weeks at a time, filtered by vessel and type. Completed, in-progress and planned missions differ by fill and outline, not only color; the time past the planned end is striped; every bar is a link with a full text label, and the same missions are available as a table.
+  - Performance: completed missions, on time %, average delay and cost variance for the chosen months and vessel, plus the table by mission type.
+
+### Changed (phase 7, step 7.2)
+
+- `GET /api/v1/missions/timeline`: a mission still open after its planned end now ends at the planned end (flagged `late`) instead of being stretched to today. Stretched bars overlapped the next mission of the same vessel, because the simulated export (as of 2026-12-01) is older than today.
+
 ### Added (phase 7, step 7.1)
 
 - Missions API, read only (decision D21), permission `missions:read`:

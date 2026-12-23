@@ -203,7 +203,7 @@ def test_timeline_lanes_and_window(client, missions) -> None:
     assert [bar["code"] for bar in lanes["SIM-PSV-01"]] == ["SIM-MS-0006"]
     running = lanes["SIM-RSV-01"][0]
     assert (running["code"], running["late"]) == ("SIM-MS-0005", True)
-    assert running["end"] > running["planned_end"]  # the bar reaches today
+    assert running["end"] == running["planned_end"]  # flagged late, not stretched to today
     past = client.get(
         "/api/v1/missions/timeline",
         params={"start": "2026-06-01", "end": "2026-07-01"},

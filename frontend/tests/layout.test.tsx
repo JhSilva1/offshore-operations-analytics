@@ -15,6 +15,7 @@ describe("app layout", () => {
     expect(links).toEqual([
       "Dashboard",
       "Fleet",
+      "Missions",
       "Equipment",
       "Maintenance",
       "Fuel",
