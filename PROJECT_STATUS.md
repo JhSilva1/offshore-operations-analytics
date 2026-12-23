@@ -52,16 +52,17 @@ Last updated: 2026-12-23
 | 2026-12-18 | Step 5.4 - Report pages Fuel & CO2, Maintenance & reliability and Cost vs budget, plus 3 fuel measures (port hours excluded, as in `fuel_consumption.sql`) | Screenshots: 112,804.5 h at sea and 0.5117 m3/h; actual cost of vessels $168,449,068.23, budget $169,019,000.00, variance -0.34%; 45 failures; commits `9f960e7`, `ed92098` |
 | 2026-12-18 | **Phase 5 done** - gate met: 5 facts and 4 dimensions as views; every Power BI KPI equals the API for the default period, one month and one vessel | Steps 5.1 to 5.4 above; README with the 4 report pages |
 | 2026-12-18 | Phase 6 plan approved: 8 steps; decisions D16 (statistical anomaly detection), D17 (configurable LLM, local Ollama by default), D18 (fixed read-only tools), D19 (numbers never from the LLM), D20 (audit and rate limit) - ADR-0012 | Owner approval in chat; local LLM first, hosted free tiers as alternatives |
+| 2026-12-23 | Step 6.2 - Anomalies in the API (`GET /api/v1/equipment/{code}/anomalies`, `anomalies_last_30_days`) and on the equipment page | On Windows: backend `pytest` 280 passed; frontend 93 passed (the sign-in test timed out once under the full run and passed alone; its wait is longer in 6.3); red rings shown for SIM-PSV-01-ME2; commit `04c5e0e`, CI green |
+| 2026-12-23 | Local model for the assistant: Ollama with `qwen3:4b` (2.5 GB, CPU) on the owner's Ryzen 5 4600G with 16 GB and integrated graphics | `ollama run qwen3:4b` answered on Windows |
 | 2026-12-18 | Step 6.1 - Statistical anomaly detection: `ooad_pipelines.anomalies`, table `equipment_anomalies` (migration `0007`), report against the answer key | On Windows: `alembic current` showed `0007 (head)`; backend `pytest` 278 passed; pipelines `pytest` 179 passed; the command stored 1,059 flags, precision 0.8829, 72 of 73 drift episodes found with a median 4.8 days of warning, 282 of 307 spikes; commit `640141c`, CI green |
 
 ## In progress
 
-- Step 6.2 - Anomalies in the API (`GET /api/v1/equipment/{code}/anomalies`, `anomalies_last_30_days` in the detail) and marked on the equipment page (red ring on the sensor's chart, column in the reading table, count in Health). Waiting for the owner's checks on Windows and the commit.
+- Step 6.3 - LLM client for any OpenAI-compatible endpoint (`app/integrations/llm.py`), `LLM_*` settings, `FakeLlm` for tests, `python -m app.cli check-llm`, Compose passes the settings and maps `host.docker.internal`. Waiting for the owner's checks on Windows (with Ollama and `qwen3:4b`) and the commit.
 
 ## Next steps
 
-1. Step 6.3 - configurable LLM client (OpenAI-compatible, Ollama by default) and a fake LLM for tests.
-2. Before step 6.3: the owner's machine (RAM, graphics card) decides which local model to suggest.
+1. Step 6.4 - read-only tools and guardrails, with refusal tests.
 
 ## Pending decisions
 

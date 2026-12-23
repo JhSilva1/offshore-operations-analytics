@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 6, step 6.3)
+
+- LLM client for any OpenAI-compatible chat endpoint (`backend/app/integrations/llm.py`): temperature 0, tool calls read from text or object arguments, clear errors for unreachable or slow endpoints and unreadable answers, the key only in the request header. `FakeLlm` plays scripted replies in tests; no test calls a real model.
+- Settings `LLM_BASE_URL` (empty = assistant off), `LLM_MODEL` (default `qwen3:4b`), `LLM_API_KEY`, `LLM_TIMEOUT_SECONDS`, in `.env.example` and passed to the backend container, which can reach a model on the host at `host.docker.internal`.
+- `python -m app.cli check-llm`: a plain request and a tool-call request to the configured model, with timings.
+- `docs/assistant.md`: model choice (local Ollama by default, hosted free tiers as alternatives) and the check.
+
+### Changed (phase 6, step 6.3)
+
+- `httpx` moved from the test dependencies to the backend's runtime dependencies (the LLM client uses it).
+- The sign-in test waits up to 12 s for the page loaded on demand; it timed out once under a full run on Windows.
+
 ### Added (phase 6, step 6.2)
 
 - `GET /api/v1/equipment/{code}/anomalies` (permission `equipment:read`): readings flagged by the anomaly detection, oldest first, with kind (spike or drift), the sensor that moved most, its value, its usual value and the score. Same window rules as the readings (default: the 30 days up to the latest reading; at most 366 days; up to 5,000 flags with a `truncated` flag). The generator's answer key is not exposed.

@@ -31,7 +31,10 @@ describe("sign-in", () => {
     });
     renderApp("/fuel");
     await signIn();
-    expect(await screen.findByRole("heading", { name: "Fuel", level: 1 })).toBeInTheDocument();
+    // The fuel page is loaded on demand; under a full test run on Windows that can pass 5 s.
+    expect(
+      await screen.findByRole("heading", { name: "Fuel", level: 1 }, { timeout: 12_000 }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Demo Administrator")).toBeInTheDocument();
     const login = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");
     expect(JSON.parse(String(login?.[1]?.body))).toEqual({

@@ -52,11 +52,32 @@ class Settings(BaseSettings):
     # Shared password of the demo accounts created by `python -m app.cli create-demo-users`.
     demo_users_password: SecretStr | None = None
 
+    # Assistant (phase 6, ADR-0012 decision D17): any OpenAI-compatible chat endpoint. Empty
+    # LLM_BASE_URL leaves the assistant off. Local Ollama: http://localhost:11434/v1 (or
+    # http://host.docker.internal:11434/v1 from the backend container). Hosted free tiers need
+    # LLM_API_KEY. The model gets only the results of read-only tools, never the database.
+    llm_base_url: str | None = None
+    llm_model: str = "qwen3:4b"
+    llm_api_key: SecretStr | None = None
+    llm_timeout_seconds: float = Field(default=120, gt=0, le=600)  # small local models are slow
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
         if isinstance(value, str):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+    @field_validator("llm_base_url", mode="before")
+    @classmethod
+    def _check_llm_url(cls, value: object) -> object:
+        if value is None or (isinstance(value, str) and not value.strip()):
+            return None
+        if isinstance(value, str):
+            url = value.strip().rstrip("/")
+            if not url.startswith(("http://", "https://")):
+                raise ValueError("LLM_BASE_URL must start with http:// or https://")
+            return url
         return value
 
     def require_jwt_secret(self) -> str:

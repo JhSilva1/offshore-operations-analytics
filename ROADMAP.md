@@ -43,7 +43,7 @@ Approved on 2026-12-18 (decisions D16 to D20 in ADR-0012).
 | --- | --- |
 | 6.1 | Statistical anomaly detection, table `equipment_anomalies` (migration 0007), precision and recall report |
 | 6.2 | Anomalies in the API and marked on the equipment page |
-| 6.3 | Configurable LLM client (OpenAI-compatible, Ollama by default), fake LLM for tests, optional `ai` Compose profile |
+| 6.3 | Configurable LLM client (OpenAI-compatible, Ollama by default), fake LLM for tests, `check-llm` command. Ollama runs on the host, not in a Compose profile |
 | 6.4 | Read-only tools and guardrails, with tests that free SQL, writes, off-topic requests and data the role cannot see are refused |
 | 6.5 | `POST /api/v1/assistant/ask` with audit and rate limit |
 | 6.6 | Assistant page in the portal, showing the citations |

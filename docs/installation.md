@@ -249,7 +249,11 @@ npm run dev
 
 Open <http://localhost:5173>. Edits to files in `src/` appear in the browser immediately. Stop with `Ctrl+C`.
 
-## 12. Stop everything
+## 12. Assistant (optional)
+
+The assistant of phase 6 needs a chat model. It is off until `LLM_BASE_URL` is set in `.env`. The free local option is Ollama with `qwen3:4b`; the steps, the settings for the API in Docker and the check command are in [assistant.md](assistant.md).
+
+## 13. Stop everything
 
 ```powershell
 docker compose down

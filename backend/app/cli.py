@@ -127,6 +127,45 @@ def _set_readonly_db_password(_: argparse.Namespace) -> int:
     )
 
 
+CHECK_TOOL = {
+    "type": "function",
+    "function": {
+        "name": "get_fleet_size",
+        "description": "Number of vessels in the simulated fleet.",
+        "parameters": {"type": "object", "properties": {}, "required": []},
+    },
+}
+
+
+def _check_llm(_: argparse.Namespace) -> int:
+    """Two small requests to the configured model: plain text, then a tool call. No database."""
+    from app.integrations.llm import LlmError, llm_from_settings
+
+    settings = get_settings()
+    client = llm_from_settings(settings)
+    if client is None:
+        print("LLM_BASE_URL is empty in .env: the assistant is off.", file=sys.stderr)
+        return 1
+    print(f"Endpoint {client.base_url}, model {client.model}")
+    try:
+        text = client.chat([{"role": "user", "content": "Reply with one short sentence: hello."}])
+        print(f"  text reply in {text.seconds} s: {text.content[:200]!r}")
+        tool = client.chat(
+            [{"role": "user", "content": "How many vessels are in the fleet? Use the tool."}],
+            [CHECK_TOOL],
+        )
+    except LlmError as error:
+        print(f"  failed: {error}", file=sys.stderr)
+        return 1
+    names = [call.name for call in tool.tool_calls]
+    print(f"  tool request in {tool.seconds} s: tool calls {names or 'none'}")
+    if "get_fleet_size" not in names:
+        print("  the model answered without calling the tool; the assistant needs tool calls")
+        return 1
+    print("LLM check passed.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description="OOAD administration")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -146,6 +185,10 @@ def main(argv: list[str] | None = None) -> int:
         help="let the read-only database role for Power BI sign in (POSTGRES_READONLY_PASSWORD)",
     )
     readonly_db.set_defaults(handler=_set_readonly_db_password)
+    llm = commands.add_parser(
+        "check-llm", help="send two small requests to the model in LLM_BASE_URL (no database)"
+    )
+    llm.set_defaults(handler=_check_llm)
     args = parser.parse_args(argv)
     return args.handler(args)
 
