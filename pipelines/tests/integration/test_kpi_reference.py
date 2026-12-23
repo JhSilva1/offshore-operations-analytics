@@ -353,12 +353,64 @@ def test_cost_breakdowns_add_up_to_the_total(etl_settings, frames, start, end, v
         assert abs(sum(row["share_pct"] for row in rows) - 100) <= Decimal("0.05")
 
 
+def _mission_figures(missions: pd.DataFrame) -> dict:
+    """The mission performance definition in pandas and Decimal, without SQL."""
+    count = len(missions)
+    if not count:
+        return {"missions_completed": 0, "completed_on_time": 0, "on_time_pct": None}
+    end = _ts(missions["actual_end"])
+    planned = _ts(missions["planned_end"])
+    on_time = int((end <= planned).sum())
+    delay = sum(
+        (Decimal(max(seconds, 0)) for seconds in (end - planned).dt.total_seconds().astype(int)),
+        Decimal(0),
+    )
+    estimated = sum(_dec(missions["estimated_cost_usd"]), Decimal(0))
+    actual = sum(_dec(missions["actual_cost_usd"]), Decimal(0))
+    return {
+        "missions_completed": count,
+        "completed_on_time": on_time,
+        "on_time_pct": _round(Decimal(100) * on_time / count, "0.1"),
+        "avg_delay_hours": _round(delay / count / 3600, "0.1"),
+        "estimated_cost_usd": estimated,
+        "actual_cost_usd": actual,
+        "cost_variance_pct": _round(Decimal(100) * (actual - estimated) / estimated, "0.01"),
+    }
+
+
+@pytest.mark.parametrize(("start", "end", "vessel"), SCENARIOS)
+def test_mission_performance_and_by_type(etl_settings, frames, start, end, vessel) -> None:
+    missions = frames["missions"]
+    ended = _ts(missions["actual_end"])
+    scope = missions[
+        (missions["status"] == "completed")
+        & (ended >= pd.Timestamp(_utc(start)))
+        & (ended < pd.Timestamp(_utc(end)))
+        & missions["vessel_code"].isin(_vessel_codes(frames, vessel))
+    ]
+    params = {"period_start": start, "period_end": end, "vessel_code": vessel}
+    row = run_kpi(etl_settings, "mission_performance", **params)
+    expected = _mission_figures(scope)
+    assert {key: row[key] for key in expected} == expected
+    if vessel is None and start.year == 2025:
+        assert row["missions_completed"] > 300  # a year of the simulated fleet
+
+    by_type = _rows(etl_settings, "missions_by_type", **params)
+    assert len(by_type) == 6  # every mission type, also those without completed missions
+    for type_row in by_type:
+        rows = scope[scope["mission_type_code"] == type_row["mission_type"]]
+        figures = _mission_figures(rows)
+        assert {key: type_row[key] for key in figures} == figures, type_row["mission_type"]
+    assert sum(r["missions_completed"] for r in by_type) == row["missions_completed"]
+    assert sum(r["completed_on_time"] for r in by_type) == row["completed_on_time"]
+
+
 def test_every_reference_query_is_tested() -> None:
     names = {path.stem for path in Path(KPI_SQL).glob("*.sql")}
     tested = {
         "fleet_utilization", "total_operating_cost", "budget_variance", "fuel_consumption",
         "co2_emissions", "mtbf", "mttr", "maintenance_compliance", "overdue_orders",
         "reliability_by_equipment", "fuel_by_day", "fuel_by_mode", "cost_by_category",
-        "cost_by_vessel", "cost_by_cost_center",
+        "cost_by_vessel", "cost_by_cost_center", "mission_performance", "missions_by_type",
     }  # fmt: skip
     assert names == tested

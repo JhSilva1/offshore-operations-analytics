@@ -67,6 +67,9 @@ Files link to each other through codes (`SIM-PSV-01`, `SIM-PSV-01-ME1`, `SIM-MS-
   in a dry dock.
 - Status is the one seen at `as_of`: completed, in progress, planned (starts after `as_of`) or
   cancelled (about 3%).
+- Actual dates: a mission starts 0-8 h after its planned start and ends between 6 h early and
+  20 h late (uniform), so about three in four end after the plan. This makes the on-time KPI
+  low on purpose (about 23%); it shows the KPI working, not a real fleet's performance.
 - Mission cost means **direct cost**: services and logistics bought for that mission. Fuel,
   crew and maintenance have their own cost lines. Actual cost is the estimate times a factor
   (mean 1.04, sd 0.08).

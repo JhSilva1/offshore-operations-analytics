@@ -4,7 +4,7 @@ Last updated: 2026-12-23
 
 ## Current phase
 
-**Phase 6 - AI done** (2026-12-23). Phases 7 and 8 are optional: the next one starts only with the owner's decision and an approved plan.
+**Phase 7 - Evolution (optional), in progress.** Plan approved on 2026-12-23: 8 steps, decisions D21 to D23. Phase 6 - AI done on 2026-12-23.
 
 ## Completed
 
@@ -56,6 +56,7 @@ Last updated: 2026-12-23
 | 2026-12-23 | Step 6.3 - LLM client (OpenAI-compatible), `LLM_*` settings, `FakeLlm`, `check-llm` | On Windows, inside the backend container with Ollama on the host: text reply in 30.2 s, tool request in 52.7 s with tool call `get_fleet_size`, "LLM check passed."; backend and frontend tests passed; commit `0d2ab11`, CI green |
 | 2026-12-23 | Step 6.2 - Anomalies in the API (`GET /api/v1/equipment/{code}/anomalies`, `anomalies_last_30_days`) and on the equipment page | On Windows: backend `pytest` 280 passed; frontend 93 passed (the sign-in test timed out once under the full run and passed alone; its wait is longer in 6.3); red rings shown for SIM-PSV-01-ME2; commit `04c5e0e`, CI green |
 | 2026-12-23 | Local model for the assistant: Ollama with `qwen3:4b` (2.5 GB, CPU) on the owner's Ryzen 5 4600G with 16 GB and integrated graphics | `ollama run qwen3:4b` answered on Windows |
+| 2026-12-23 | Phase 7 plan approved: 8 steps; decisions D21 (missions read only in the API, they come from the pipeline), D22 (alerts raised by a command run after the ETL, no scheduler in the API), D23 (advanced reports: CSV exports plus a Power BI page for missions and HSE) | Owner approval in chat |
 | 2026-12-23 | **Phase 6 done** - gate met: the assistant answered the 7 sample questions citing period and source, each with every item of its reference (7 of 7, `qwen3:4b-instruct` on CPU, 19 to 116 s); refusal of free SQL and writes proven by the tests in CI | `docs/assistant-acceptance.md`; GIF in the README |
 | 2026-12-23 | Step 6.8 - Acceptance report (`app.cli sample-questions` with a reference per question) | First run 7 of 7 by the first rule, but review found 3 wrong or incomplete answers; fixed (6.8b); second run: 3 questions failed with HTTP 500 from Ollama (memory), third run 7 of 7 with the reference check; commit `8fd010d` |
 | 2026-12-23 | Step 6.7 - Executive summary (`POST /api/v1/assistant/summary`, dashboard panel); nginx waits 600 s on `/api/v1/assistant/` | On Windows: the first try answered 504 (nginx 60 s), fixed by 6.7b; the summary then worked on the dashboard; tests passed; commit `9d7d6ed`, CI green |
@@ -66,11 +67,17 @@ Last updated: 2026-12-23
 
 ## In progress
 
-Nothing.
+- Step 7.1 - Missions API: list, detail, performance KPIs, timeline, CSV export (read only, D21).
 
 ## Next steps
 
-1. Owner's decision: phase 7 (missions, HSE, alerts), phase 8 (quality and optional Azure deployment), or stop here.
+1. Step 7.2 - Missions page: list, detail, timeline per vessel.
+2. Step 7.3 - Alert rules: anomalies, overdue orders, month over budget, failed equipment; a command run after the ETL (D22).
+3. Step 7.4 - Alerts API and page: list, acknowledge, resolve (audited), open count in the menu.
+4. Step 7.5 - Audit page for the roles with `audit:read`.
+5. Step 7.6 - HSE data: migration `0008`, simulated events and worked hours, generator, ETL, tests.
+6. Step 7.7 - HSE API and page: events by month and type, days since the last lost-time incident, rate per 200,000 simulated hours.
+7. Step 7.8 - Reports and acceptance: CSV of alerts and HSE, Power BI page for missions and HSE (D23), ADR-0013, docs, close of the phase.
 
 ## Pending decisions
 

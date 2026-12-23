@@ -32,6 +32,7 @@ The dashboard endpoints (permission `dashboard:read`) run these same queries:
 | `GET /api/v1/fuel/daily` | One row per day with fuel records (`fuel_by_day.sql`), at most 366 days; permission `fuel:read` |
 | `GET /api/v1/fuel/monthly` | Per calendar month: `fuel_consumption.sql` and `co2_emissions.sql`; permission `fuel:read` |
 | `GET /api/v1/costs/summary` | Total cost (`total_operating_cost.sql`) split by category, vessel and cost center (`cost_by_*.sql`); permission `costs:read` |
+| `GET /api/v1/missions/performance` | Completed missions: on time, average delay and, with `costs:read`, cost variance (`mission_performance.sql`), plus one row per mission type (`missions_by_type.sql`); permission `missions:read` |
 | `GET /api/v1/costs/monthly` | Per calendar month: total cost and `budget_variance.sql`, plus the variance of the whole period; permission `costs:read` |
 
 Parameters: `start` (inclusive), `end` (exclusive), `vessel_code`. Without them, the period is
@@ -175,6 +176,20 @@ definition of the KPI it splits, and a test checks that the rows add up to that 
   not the fleet KPI, which leaves time in port out.
 - **SQL:** `analytics/sql/kpi/fuel_by_day.sql`, `fuel_by_mode.sql`, `cost_by_category.sql`,
   `cost_by_vessel.sql`, `cost_by_cost_center.sql`
+
+## Mission performance
+
+- **Question:** do missions finish when planned, and do they cost what was estimated?
+- **Formula:** completed missions whose `actual_end` falls in the period.
+  - On time % = missions with `actual_end` on or before `planned_end` / completed missions x 100.
+  - Average delay = mean of the hours past `planned_end`, counting 0 for missions on time.
+  - Cost variance % = (sum of actual cost - sum of estimated cost) / sum of estimated cost x 100.
+- **Notes:** planned, in-progress and cancelled missions are left out; a cancelled mission spent
+  part of its estimate and would make the variance look better than it is. The simulated fleet
+  finishes most missions a few hours late on purpose (`docs/simulation-assumptions.md`); the
+  figure is not a target for any real operation. `missions_by_type.sql` gives one row per
+  mission type, also types without completed missions, and adds up to the fleet row.
+- **SQL:** `analytics/sql/kpi/mission_performance.sql`, `missions_by_type.sql`
 
 ## Not in the MVP
 

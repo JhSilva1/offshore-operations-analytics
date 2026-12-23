@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 7, step 7.1)
+
+- Missions API, read only (decision D21), permission `missions:read`:
+  - `GET /api/v1/missions`: list with filters (vessel, mission type, status, planned start, text), sorting and pages; each mission says whether it is late and by how many hours.
+  - `GET /api/v1/missions/{code}`: detail with the fuel of its linked fuel records.
+  - `GET /api/v1/missions/performance`: on time %, average delay and cost variance of the completed missions, for the fleet and per mission type, plus the missions per status.
+  - `GET /api/v1/missions/timeline`: one lane per active vessel with its missions in a window of up to 92 days, for a Gantt chart.
+  - `GET /api/v1/missions/export.csv`: the filtered list, with `reports:export`; the download is audited.
+  - Costs are `null` for roles without `costs:read` (Viewer).
+- Reference queries `analytics/sql/kpi/mission_performance.sql` and `missions_by_type.sql`, in the KPI catalog, checked against pandas in `test_kpi_reference.py`.
+- `app/domain/missions.py`: delay, lateness and cost variance rules, with unit tests.
+
 ### Phase 6 done (2026-12-23)
 
 - `docs/assistant-acceptance.md`: the seven sample questions answered by `qwen3:4b-instruct` on a CPU, 7 of 7 with every item of their reference.
