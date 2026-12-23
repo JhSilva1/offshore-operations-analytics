@@ -4,7 +4,7 @@ Last updated: 2026-12-23
 
 ## Current phase
 
-**Phase 6 - AI (optional), in progress.** Plan approved on 2026-12-18 (D16 to D20, ADR-0012). Phase 5 - BI done on 2026-12-18.
+**Phase 6 - AI done** (2026-12-23). Phases 7 and 8 are optional: the next one starts only with the owner's decision and an approved plan.
 
 ## Completed
 
@@ -56,6 +56,8 @@ Last updated: 2026-12-23
 | 2026-12-23 | Step 6.3 - LLM client (OpenAI-compatible), `LLM_*` settings, `FakeLlm`, `check-llm` | On Windows, inside the backend container with Ollama on the host: text reply in 30.2 s, tool request in 52.7 s with tool call `get_fleet_size`, "LLM check passed."; backend and frontend tests passed; commit `0d2ab11`, CI green |
 | 2026-12-23 | Step 6.2 - Anomalies in the API (`GET /api/v1/equipment/{code}/anomalies`, `anomalies_last_30_days`) and on the equipment page | On Windows: backend `pytest` 280 passed; frontend 93 passed (the sign-in test timed out once under the full run and passed alone; its wait is longer in 6.3); red rings shown for SIM-PSV-01-ME2; commit `04c5e0e`, CI green |
 | 2026-12-23 | Local model for the assistant: Ollama with `qwen3:4b` (2.5 GB, CPU) on the owner's Ryzen 5 4600G with 16 GB and integrated graphics | `ollama run qwen3:4b` answered on Windows |
+| 2026-12-23 | **Phase 6 done** - gate met: the assistant answered the 7 sample questions citing period and source, each with every item of its reference (7 of 7, `qwen3:4b-instruct` on CPU, 19 to 116 s); refusal of free SQL and writes proven by the tests in CI | `docs/assistant-acceptance.md`; GIF in the README |
+| 2026-12-23 | Step 6.8 - Acceptance report (`app.cli sample-questions` with a reference per question) | First run 7 of 7 by the first rule, but review found 3 wrong or incomplete answers; fixed (6.8b); second run: 3 questions failed with HTTP 500 from Ollama (memory), third run 7 of 7 with the reference check; commit `8fd010d` |
 | 2026-12-23 | Step 6.7 - Executive summary (`POST /api/v1/assistant/summary`, dashboard panel); nginx waits 600 s on `/api/v1/assistant/` | On Windows: the first try answered 504 (nginx 60 s), fixed by 6.7b; the summary then worked on the dashboard; tests passed; commit `9d7d6ed`, CI green |
 | 2026-12-23 | Step 6.6 - Assistant page in the portal | On Windows with `qwen3:4b-instruct`: "What was fleet utilization in March 2026?" answered 55.5% in 39.2 s, source Dashboard KPIs Mar 1 - Mar 31, 2026; commit `b7c4c65`, CI green |
 | 2026-12-23 | Step 6.5 - `POST /api/v1/assistant/ask`, status, audit, rate limit, `app.cli ask` | On Windows with `qwen3:4b-instruct`: "Which vessel burned the most fuel from Dec 2025 to Nov 2026?" answered in 81.7 s, SIM-AHTS-04 with 4,666.563 m3, period 2025-12-01 to 2026-12-01, cited `fuel_by_vessel`; commit `f6108eb`, CI green |
@@ -64,11 +66,11 @@ Last updated: 2026-12-23
 
 ## In progress
 
-- Step 6.8 - Phase 6 acceptance. First run with `qwen3:4b-instruct`: 7 of 7 by the first rule, but review found question 3 incomplete (8 of 11 vessels), question 6 on a wrong window ("no anomalies" instead of 16 flags) and question 7 ending 2026 on December 31. Fixed in 6.8b (reference check in the report, tool payloads, prompt). Waiting for the second run, the report in `docs/assistant-acceptance.md`, a GIF for the README and the close of the phase.
+Nothing.
 
 ## Next steps
 
-1. Step 6.8 - phase 6 acceptance: the 7 sample questions with the local model (answers, sources, times), refusal tests in CI, GIF in the README, docs.
+1. Owner's decision: phase 7 (missions, HSE, alerts), phase 8 (quality and optional Azure deployment), or stop here.
 
 ## Pending decisions
 

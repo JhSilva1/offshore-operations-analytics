@@ -21,7 +21,7 @@ O OOAD é uma plataforma web para monitorar e analisar operações simuladas de 
 | 3 | Engenharia de dados: gerador sintético e ETL | Concluída |
 | 4 | MVP: dashboard, frota, equipamentos, manutenção, combustível, custos, login e perfis | Concluída |
 | 5 | Business intelligence: modelo estrela e Power BI | Concluída |
-| 6 | IA: detecção de anomalias e assistente | Em andamento (opcional) |
+| 6 | IA: detecção de anomalias e assistente | Concluída |
 | 7 | Missões, HSE, relatórios avançados, alertas | Planejada (opcional) |
 | 8 | Qualidade, publicação, deploy opcional no Azure | Planejada (opcional) |
 
@@ -36,6 +36,8 @@ O andamento dia a dia, com a evidência de cada etapa, está em [PROJECT_STATUS.
 - **Combustível e custos:** tendência de consumo, consumo por modo de operação, CO₂ estimado, lançamentos de custo e custo contra orçamento por mês e categoria.
 - **Login e perfis:** cinco perfis com permissões diferentes. A sessão fica num cookie httpOnly; o Visualizador não vê custos nem exporta; toda alteração e toda exportação ficam na auditoria.
 - **Exportação CSV** das listas filtradas de embarcações, combustível e custos, para os perfis que podem exportar.
+- **Detecção de anomalias:** estatística marca picos e desvios lentos dos sensores antes das falhas (72 de 73 desvios encontrados, aviso mediano de 4,8 dias nos dados simulados); os alertas aparecem na página do equipamento.
+- **Assistente:** perguntas em inglês respondidas por um modelo local (Ollama, gratuito, nada sai da máquina) que só pode chamar seis ferramentas somente leitura; todo número é conferido contra o resultado das ferramentas e mostrado com a fonte; pedidos para alterar dados e SQL são recusados. Um resumo executivo do período no dashboard segue as mesmas regras.
 - **Gráficos acessíveis:** todo gráfico tem uma visão em tabela com os mesmos números, e toda página tem estados de carregamento, vazio e erro.
 
 | Leituras de equipamento | Ordens de manutenção | Custo contra orçamento |
@@ -43,6 +45,12 @@ O andamento dia a dia, com a evidência de cada etapa, está em [PROJECT_STATUS.
 | ![Leituras de sensores de um gerador diesel simulado em um ano, com os pontos fora da faixa marcados](docs/images/equipment-readings.png) | ![Lista de ordens de manutenção com filtros e sinal de atraso](docs/images/maintenance.png) | ![Página de custos com variação orçamentária e custo mensal contra orçamento](docs/images/costs.png) |
 
 A interface está em inglês.
+
+## Assistente
+
+Perguntas sobre os dados simulados, respondidas por um modelo local pequeno com ferramentas somente leitura. Os números nunca vêm do modelo: o backend roda as ferramentas, confere cada número da resposta e cita a fonte. Como funciona e suas proteções: [docs/assistant.md](docs/assistant.md) (em inglês). As sete perguntas de exemplo com o modelo local, cada uma conferida contra uma referência: [docs/assistant-acceptance.md](docs/assistant-acceptance.md) (7 de 7).
+
+![O assistente respondendo "What was fleet utilization in March 2026?" com 55,5% e a fonte, os KPIs do dashboard de março de 2026 (a espera do modelo local foi encurtada)](docs/images/assistant-demo.gif)
 
 ## Relatório Power BI
 
@@ -112,6 +120,7 @@ A documentação da API (Swagger) fica em <http://localhost:8000/docs>. Como rod
 - Todos os dados são simulados; faixas normais, preços e intervalos são premissas da simulação, não números da indústria ([simulation-assumptions.md](docs/simulation-assumptions.md)).
 - O CO₂ é uma estimativa a partir do combustível queimado (densidade assumida de 0,85 t/m³ × 3,206 t de CO₂ por t, o fator padrão do EU MRV), não um valor reportado.
 - A interface está só em inglês e só em tema escuro.
+- O assistente precisa de um modelo local (Ollama) ou de um gratuito na nuvem; num processador, uma resposta leva de um a dois minutos.
 - A sessão dura 60 minutos, sem refresh token.
 - No MVP só embarcações e ordens de manutenção podem ser editadas; os demais dados vêm do pipeline.
 

@@ -21,7 +21,7 @@ OOAD is a web platform for monitoring and analyzing simulated offshore support o
 | 3 | Data engineering: synthetic data generator and ETL | Done |
 | 4 | MVP: dashboard, fleet, equipment, maintenance, fuel, costs, sign-in and roles | Done |
 | 5 | Business intelligence: star schema and Power BI | Done |
-| 6 | AI: anomaly detection and assistant | In progress (optional) |
+| 6 | AI: anomaly detection and assistant | Done |
 | 7 | Missions, HSE, advanced reports, alerts | Planned (optional) |
 | 8 | Quality, publication, optional Azure deployment | Planned (optional) |
 
@@ -36,11 +36,19 @@ Day-by-day progress, with the evidence for each step: [PROJECT_STATUS.md](PROJEC
 - **Fuel and costs:** consumption trend, consumption per operating mode, estimated CO₂, cost lines, and cost against budget by month and category.
 - **Sign-in and roles:** five roles with different permissions. The session lives in an httpOnly cookie; a Viewer sees no costs and exports nothing; every change and every export is audited.
 - **CSV exports** of the filtered vessel, fuel and cost lists, for the roles allowed to export.
+- **Anomaly detection:** statistics flag sensor spikes and slow drifts before failures (72 of 73 drifts found, median 4.8 days of warning on the simulated data); flags show on the equipment page.
+- **Assistant:** questions in plain English answered by a local model (Ollama, free, nothing leaves the machine) that can only call six read-only tools; every figure is checked against the tool results and shown with its source; requests to change data and SQL are refused. An executive summary of the period on the dashboard follows the same rules.
 - **Accessible charts:** every chart has a table view with the same numbers, and every page has loading, empty and error states.
 
 | Equipment readings | Maintenance orders | Cost against budget |
 | --- | --- | --- |
 | ![Sensor readings of a simulated diesel generator over one year, with out-of-range points marked](docs/images/equipment-readings.png) | ![Maintenance order list with filters and overdue flags](docs/images/maintenance.png) | ![Costs page with budget variance and monthly cost against budget](docs/images/costs.png) |
+
+## Assistant
+
+Questions about the simulated data, answered by a small local model with read-only tools. Numbers never come from the model: the backend runs the tools, checks every figure in the answer, and cites the source. How it works and its guardrails: [docs/assistant.md](docs/assistant.md). The seven sample questions with the local model, each checked against a reference: [docs/assistant-acceptance.md](docs/assistant-acceptance.md) (7 of 7).
+
+![The assistant answering "What was fleet utilization in March 2026?" with 55.5% and its source, the dashboard KPIs for March 2026 (the wait of the local model is shortened)](docs/images/assistant-demo.gif)
 
 ## Power BI report
 
@@ -110,6 +118,7 @@ API documentation (Swagger) runs at <http://localhost:8000/docs>. How to run the
 - All data is simulated; normal ranges, prices and intervals are simulation assumptions, not industry figures ([simulation-assumptions.md](docs/simulation-assumptions.md)).
 - CO₂ is an estimate from fuel burned (0.85 t/m³ assumed density × 3.206 t CO₂ per t, the EU MRV default factor), not a reported figure.
 - The interface is in English only, with a dark theme only.
+- The assistant needs a local model (Ollama) or a free hosted one; on a CPU an answer takes about one to two minutes.
 - Sessions last 60 minutes, with no refresh token.
 - In the MVP only vessels and maintenance orders can be edited; the other data comes from the pipeline.
 

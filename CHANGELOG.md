@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Phase 6 done (2026-12-23)
+
+- `docs/assistant-acceptance.md`: the seven sample questions answered by `qwen3:4b-instruct` on a CPU, 7 of 7 with every item of their reference.
+- README (English and Portuguese): assistant and anomaly detection in "What it does", an Assistant section with a short GIF (`docs/images/assistant-demo.gif`, the model's wait shortened), the limitation of answer time on a CPU; phase 6 marked done.
+- ROADMAP and PROJECT_STATUS: phase 6 done; phases 7 and 8 wait for the owner's decision.
+
 ### Added (phase 6, step 6.8)
 
 - `python -m app.cli sample-questions --email ... [--output file]`: asks the seven sample questions of the phase 6 gate and writes a Markdown report (answers, sources, tools, times, pass or not). Each question has a reference from the same tools run with the right period; an answer missing any of it is marked incomplete.
