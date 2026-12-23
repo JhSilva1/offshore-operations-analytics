@@ -104,6 +104,10 @@ def test_fuel_and_costs_by_vessel_equal_the_vessel_table(
     over = {row["vessel_code"]: row["over_budget"] for row in costs.data["vessels"]}
     assert over == {"SIM-PSV-01": True, "SIM-AHTS-01": False}  # 300k vs 280k; 351.5k vs 360k
     assert Decimal(costs.data["fleet"]["budget_usd"]) == Decimal("640000.00")
+    assert (costs.data["over_budget_count"], costs.data["over_budget_vessels"]) == (
+        1,
+        ["SIM-PSV-01"],
+    )
 
 
 def test_a_viewer_gets_no_cost_tool_and_restricted_cost_kpis(db: Session, data) -> None:
@@ -183,7 +187,20 @@ def test_overdue_orders_and_anomalies(client: TestClient, db: Session, data) -> 
     assert flags.data["by_kind"] == {"spike": 0, "drift": 1}
     assert flags.data["anomalies"][0]["value"] == "92.40"
     assert flags.data["window_days"] == 61
+    assert flags.data["readings_in_window"] is True
+    assert flags.data["latest_reading_at"].startswith("2026-09-02T10:00")
     assert "injected_anomaly" not in flags.for_model()
+
+    empty = run(
+        db,
+        "Viewer",
+        "equipment_anomalies",
+        equipment_code="SIM-AHTS-01-ME1",
+        start="2026-12-01",
+        end="2026-12-23",
+    )
+    assert empty.data["readings_in_window"] is False
+    assert empty.data["note"].startswith("No readings in this window")
 
 
 def test_list_vessels_and_the_specs_the_model_sees(db: Session, data) -> None:

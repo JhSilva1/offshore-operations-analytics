@@ -61,6 +61,25 @@ The page says how the text was made: "Worded by <model>; every figure checked ag
 
 In Docker, nginx forwards `/api/v1/assistant/` with a 600 s read timeout instead of its default 60 s, which a local model on a CPU exceeds (`frontend/nginx.conf`).
 
+## Acceptance (phase 6 gate)
+
+`python -m app.cli sample-questions --email <user>` asks the seven sample questions of the gate through the same path as the API and writes a Markdown report: each answer, its sources, the tools called, the time taken, a **reference** and whether it passed. The reference is what a right answer must contain, from the same tools run with the right period without the model (the vessel, the figure, every vessel over budget, every overdue equipment...). An answer passes when it cites a tool, is the model's own wording with every number checked, and contains every item of the reference (rounding and thousands separators allowed). The report of the owner's run with the local model is [assistant-acceptance.md](assistant-acceptance.md); the refusals (write requests, SQL, unknown tools, forbidden tools, writing tools) are proven by the tests in CI.
+
+```powershell
+docker compose exec backend python -m app.cli sample-questions --email demo.admin@ooad.example --output /tmp/assistant-acceptance.md
+docker compose cp backend:/tmp/assistant-acceptance.md docs/assistant-acceptance.md
+```
+
+### What the first run taught
+
+The first run (2026-12-23, `qwen3:4b-instruct`, without the reference check) marked 7 of 7 as passed, but reading it showed three problems the number check cannot see, because no figure was invented:
+
+- question 3 named 8 of the 11 vessels over budget;
+- question 6 chose its own 10-day window after the last reading and answered "no anomalies" (the default window has 16 flags);
+- question 7 ended 2026 on December 31 instead of January 1, 2027.
+
+Fixes: the reference check above; the cost tool returns the list and count of vessels over budget; the anomaly tool says when its window has no readings and gives the latest reading; the prompt tells the model to leave dates out for "now", "recent" or "last N days", to name every item with the count, and how "in 2026" ends.
+
 ## Tools
 
 The model is told only about the tools the user's role may run, and can only ask for one of them by name. The backend checks the call and runs it.

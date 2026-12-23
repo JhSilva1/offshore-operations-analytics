@@ -230,7 +230,10 @@ def _cost_vs_budget(session: Session, user: User, args: PeriodVesselArgs):
             }
         )
     rows.sort(key=lambda row: Decimal(row["budget_variance_pct"] or 0), reverse=True)
+    over = [row["vessel_code"] for row in rows if row["over_budget"]]
     data = {
+        "over_budget_count": len(over),
+        "over_budget_vessels": over,
         "vessels": rows,
         "order": "most over budget first",
         "budget_months_complete": whole_months(start, end),
@@ -290,9 +293,13 @@ def _anomalies(session: Session, user: User, args: AnomalyArgs):
     except equipment.ReadingWindowError as error:
         raise ToolRefusedError("invalid_arguments", str(error)) from None
     flags = [flag.model_dump() for flag in series.anomalies]
+    readings = equipment.get_readings(session, args.equipment_code, series.start, series.end, 1)
+    latest = equipment.get_detail(session, args.equipment_code).latest_reading
     data = {
         "equipment_code": series.equipment_code,
         "window_days": (series.end - series.start).days,
+        "readings_in_window": bool(readings.readings),
+        "latest_reading_at": latest.recorded_at if latest else None,
         "flagged_readings": len(flags),
         "by_kind": {kind: sum(f["kind"] == kind for f in flags) for kind in ("spike", "drift")},
         "anomalies": flags,
@@ -300,6 +307,11 @@ def _anomalies(session: Session, user: User, args: AnomalyArgs):
         "detector_version": series.detector_version,
         "note": "A flag is a warning to look at the equipment, not a diagnosis.",
     }
+    if not readings.readings:
+        data["note"] = (
+            "No readings in this window, so no flags can exist here. Leave start and end out "
+            "to get the 30 days up to the latest reading."
+        )
     citation = Citation(
         "equipment_anomalies",
         "equipment_anomalies: statistical anomaly detection (docs/anomaly-detection.md)",
@@ -357,8 +369,9 @@ TOOLS: dict[str, Tool] = {
         ),
         Tool(
             "equipment_anomalies",
-            "Anomaly flags (spike or drift) of one piece of equipment; default the 30 days up "
-            "to its latest reading.",
+            "Anomaly flags (spike or drift) of one piece of equipment. For 'last 30 days' or "
+            "'recent', leave start and end out: the default is the 30 days up to its latest "
+            "reading.",
             "equipment:read",
             AnomalyArgs,
             _anomalies,

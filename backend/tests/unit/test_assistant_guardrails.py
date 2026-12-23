@@ -168,7 +168,10 @@ def test_the_prompt_switches_thinking_off_only_for_thinking_models():
     assert "/no_think" not in system_prompt(day, "llama-3.3-70b-versatile")
     assert _user_turn("KPIs?", "qwen3:4b") == "KPIs? /no_think"
     assert _user_turn("KPIs?", "qwen3:4b-instruct") == "KPIs?"
-    assert "2025-12-01 to 2026-12-01" in system_prompt(day, "qwen3:4b-instruct")
+    prompt = system_prompt(day, "qwen3:4b-instruct")
+    assert "2025-12-01 to 2026-12-01" in prompt
+    assert "in 2026 = 2026-01-01 to 2027-01-01" in prompt
+    assert "leave start and end out" in prompt
 
 
 def test_the_summary_template_reads_like_the_dashboard():

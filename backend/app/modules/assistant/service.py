@@ -37,6 +37,17 @@ MAX_ROUNDS = 3
 MAX_CALLS_PER_ROUND = 3
 _THINK = re.compile(r"<think>[\s\S]*?</think>", re.IGNORECASE)
 
+# The seven sample questions of the phase 6 gate (ROADMAP.md, docs/assistant-acceptance.md).
+SAMPLE_QUESTIONS = (
+    "What was fleet utilization in March 2026?",
+    "Which vessel burned the most fuel from Dec 2025 to Nov 2026?",
+    "Which vessels were over budget in Q3 2026?",
+    "How many maintenance orders are overdue now, and on which equipment?",
+    "What were fleet MTBF and MTTR in the default period?",
+    "What anomalies did SIM-PSV-01-ME2 have in the last 30 days?",
+    "Compare operating cost of SIM-PSV-02 and SIM-PSV-03 in 2026.",
+)
+
 NO_TOOL_ANSWER = (
     "I could not answer that from my read-only tools. I can report the dashboard KPIs, fuel and "
     "cost by vessel, overdue maintenance orders, equipment anomaly flags and the vessel list."
@@ -52,11 +63,12 @@ def system_prompt(today: date, model: str) -> str:
         f"You answer questions about a SIMULATED offshore fleet. Today is {today.isoformat()}. "
         "Get every figure from the tools; never guess one. Periods: start inclusive, end "
         "exclusive, so end is the first day AFTER the last month asked (March 2026 = "
-        "2026-03-01 to 2026-04-01; Q3 2026 = 2026-07-01 to 2026-10-01; Dec 2025 to Nov 2026 = "
-        "2025-12-01 to 2026-12-01); no period = leave start and end out. Answer in English in "
-        "at most three "
-        "short sentences, copy figures as given or rounded, and say the period. You can only "
-        "read data; you take no decisions."
+        "2026-03-01 to 2026-04-01; Q3 2026 = 2026-07-01 to 2026-10-01; in 2026 = 2026-01-01 "
+        "to 2027-01-01; Dec 2025 to Nov 2026 = 2025-12-01 to 2026-12-01). For 'now', "
+        "'recent', 'last N days' or no period, leave start and end out: the tools have "
+        "defaults. When asked which ones, name every item the tool lists, with the count. "
+        "Answer in English in at most three short sentences, copy figures as given or "
+        "rounded, and say the period. You can only read data; you take no decisions."
     )
     if _thinks(model):
         prompt += " /no_think"  # qwen3 soft switch: skip the slow thinking phase

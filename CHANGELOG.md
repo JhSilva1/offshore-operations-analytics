@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 6, step 6.8)
+
+- `python -m app.cli sample-questions --email ... [--output file]`: asks the seven sample questions of the phase 6 gate and writes a Markdown report (answers, sources, tools, times, pass or not). Each question has a reference from the same tools run with the right period; an answer missing any of it is marked incomplete.
+
+### Changed (phase 6, step 6.8)
+
+- `cost_vs_budget` also returns `over_budget_count` and `over_budget_vessels`; `equipment_anomalies` returns `readings_in_window` and `latest_reading_at`, and says so when its window has no readings.
+- The assistant's prompt: dates left out for "now", "recent" or "last N days"; every listed item named with the count; "in 2026" ends on 2027-01-01.
+
 ### Added (phase 6, step 6.7)
 
 - `POST /api/v1/assistant/summary` (permission `dashboard:read`): an executive summary of the dashboard KPIs for a period, fleet or one vessel. Fixed sentences are always built from the `get_kpis` values; a configured model may reword them, and its text is kept only when every number matches. Falls back to the sentences when the model is off, fails or adds a number (`source`, `reason`). Cost figures stay hidden from roles without `costs:read`. Logged as `AI_QUERY`.
