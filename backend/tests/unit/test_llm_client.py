@@ -61,6 +61,7 @@ def test_sends_an_openai_style_request_at_temperature_zero():
         "messages": [{"role": "user", "content": "hi"}],
         "temperature": 0,
         "stream": False,
+        "max_tokens": 600,
         "tools": [TOOL],
     }
 

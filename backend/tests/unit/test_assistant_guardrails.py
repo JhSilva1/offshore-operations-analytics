@@ -155,3 +155,17 @@ def test_arguments_take_codes_and_dates_only():
     assert PeriodVesselArgs.model_validate({"vessel_code": " SIM-AHTS-03 "}).vessel_code == (
         "SIM-AHTS-03"
     )
+
+
+def test_the_prompt_switches_thinking_off_only_for_thinking_models():
+    from datetime import date
+
+    from app.modules.assistant.service import _user_turn, system_prompt
+
+    day = date(2026, 12, 23)
+    assert system_prompt(day, "qwen3:4b").endswith("/no_think")
+    assert "/no_think" not in system_prompt(day, "qwen3:4b-instruct")
+    assert "/no_think" not in system_prompt(day, "llama-3.3-70b-versatile")
+    assert _user_turn("KPIs?", "qwen3:4b") == "KPIs? /no_think"
+    assert _user_turn("KPIs?", "qwen3:4b-instruct") == "KPIs?"
+    assert "2025-12-01 to 2026-12-01" in system_prompt(day, "qwen3:4b-instruct")

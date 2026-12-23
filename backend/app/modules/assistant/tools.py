@@ -78,7 +78,9 @@ class ToolResult:
 
     def for_model(self) -> str:
         """What the model reads: the data and the citation as JSON."""
-        return json.dumps({"data": self.data, "citation": self.citation.as_dict()})
+        return json.dumps(
+            {"data": self.data, "citation": self.citation.as_dict()}, separators=(",", ":")
+        )
 
 
 class _Args(BaseModel):
@@ -86,12 +88,12 @@ class _Args(BaseModel):
 
 
 class PeriodArgs(_Args):
-    start: date | None = Field(None, description="First day, YYYY-MM-DD. Default: 12 months ago")
-    end: date | None = Field(None, description="Day after the last day (exclusive), YYYY-MM-DD")
+    start: date | None = Field(None, description="YYYY-MM-DD, inclusive")
+    end: date | None = Field(None, description="YYYY-MM-DD, exclusive")
 
 
 class PeriodVesselArgs(PeriodArgs):
-    vessel_code: VesselCode | None = Field(None, description="One vessel; omit for the fleet")
+    vessel_code: VesselCode | None = Field(None, description="Omit for the fleet")
 
 
 class OverdueArgs(_Args):
@@ -101,7 +103,7 @@ class OverdueArgs(_Args):
 
 class AnomalyArgs(_Args):
     equipment_code: EquipmentCode
-    start: date | None = Field(None, description="Default: 30 days before the latest reading")
+    start: date | None = None
     end: date | None = Field(None, description="Exclusive")
 
     @model_validator(mode="after")
@@ -187,15 +189,13 @@ def _vessels(session: Session) -> list[tuple[str, str, str, str]]:
 def _fuel_by_vessel(session: Session, user: User, args: PeriodArgs):
     start, end = _period(args)
     rows = []
-    for code, name, vessel_type, _ in _vessels(session):
+    for code, _, _, _ in _vessels(session):
         fuel = dashboard_repository.run_kpi(
             session, "fuel_consumption", period_start=start, period_end=end, vessel_code=code
         )
         rows.append(
             {
                 "vessel_code": code,
-                "vessel_name": name,
-                "vessel_type": vessel_type,
                 "fuel_consumed_m3": fuel["fuel_consumed_m3"],
                 "fuel_m3_per_operating_hour": fuel["fuel_m3_per_operating_hour"],
             }
@@ -213,7 +213,7 @@ def _cost_vs_budget(session: Session, user: User, args: PeriodVesselArgs):
         raise ToolRefusedError("not_found", f"Vessel {args.vessel_code} not found")
     params = {"period_start": start, "period_end": end}
     rows = []
-    for code, name, _, _ in vessels:
+    for code, _, _, _ in vessels:
         variance = dashboard_repository.run_kpi(
             session, "budget_variance", **params, vessel_code=code
         )
@@ -223,9 +223,7 @@ def _cost_vs_budget(session: Session, user: User, args: PeriodVesselArgs):
         rows.append(
             {
                 "vessel_code": code,
-                "vessel_name": name,
                 "total_operating_cost_usd": total["total_operating_cost_usd"],
-                "actual_usd": variance["actual_usd"],
                 "budget_usd": variance["budget_usd"],
                 "budget_variance_pct": variance["budget_variance_pct"],
                 "over_budget": Decimal(variance["budget_variance_pct"] or 0) > 0,
@@ -266,10 +264,7 @@ def _overdue_orders(session: Session, user: User, args: OverdueArgs):
             {
                 "code": order.code,
                 "equipment_code": order.equipment_code,
-                "vessel_code": order.vessel_code,
-                "title": order.title,
                 "priority": order.priority,
-                "status": order.status,
                 "due_date": order.due_date,
                 "days_overdue": order.days_overdue,
             }
@@ -320,8 +315,8 @@ def _list_vessels(session: Session, user: User, args: NoArgs):
     data = {
         "vessels": len(vessels),
         "fleet": [
-            {"code": code, "name": name, "vessel_type": vessel_type, "status": status}
-            for code, name, vessel_type, status in vessels
+            {"code": code, "type": vessel_type, "status": status}
+            for code, _, vessel_type, status in vessels
         ],
     }
     return data, Citation("list_vessels", "vessels table", as_of=today_utc())
@@ -332,46 +327,45 @@ TOOLS: dict[str, Tool] = {
     for tool in (
         Tool(
             "get_kpis",
-            "The eight dashboard KPIs (fleet utilization, operating cost, budget variance, fuel, "
-            "CO2, MTBF, MTTR, maintenance compliance) for a period, for the fleet or one vessel.",
+            "Dashboard KPIs (utilization, cost, budget variance, fuel, CO2, MTBF, MTTR, "
+            "maintenance compliance) for a period; fleet or one vessel.",
             "dashboard:read",
             PeriodVesselArgs,
             _kpis,
         ),
         Tool(
             "fuel_by_vessel",
-            "Fuel burned by each vessel in a period, most first, with fuel per operating hour.",
+            "Fuel burned by each vessel in a period, most first.",
             "fuel:read",
             PeriodArgs,
             _fuel_by_vessel,
         ),
         Tool(
             "cost_vs_budget",
-            "Operating cost against budget by vessel for a period, most over budget first, with "
-            "the fleet total. Positive variance means over budget.",
+            "Cost vs budget by vessel for a period, most over budget first; positive variance "
+            "is over budget.",
             "costs:read",
             PeriodVesselArgs,
             _cost_vs_budget,
         ),
         Tool(
             "overdue_orders",
-            "Maintenance orders still open after their due date, today, optionally for one "
-            "vessel or one piece of equipment.",
+            "Maintenance orders open past their due date today; fleet, a vessel or equipment.",
             "maintenance:read",
             OverdueArgs,
             _overdue_orders,
         ),
         Tool(
             "equipment_anomalies",
-            "Readings of one piece of equipment flagged by the statistical anomaly detection "
-            "(spike or drift) in a window, default the 30 days up to its latest reading.",
+            "Anomaly flags (spike or drift) of one piece of equipment; default the 30 days up "
+            "to its latest reading.",
             "equipment:read",
             AnomalyArgs,
             _anomalies,
         ),
         Tool(
             "list_vessels",
-            "Every vessel of the simulated fleet: code, name, type and status.",
+            "Every vessel: code, type and status.",
             "vessels:read",
             NoArgs,
             _list_vessels,

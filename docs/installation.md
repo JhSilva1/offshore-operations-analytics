@@ -251,7 +251,7 @@ Open <http://localhost:5173>. Edits to files in `src/` appear in the browser imm
 
 ## 12. Assistant (optional)
 
-The assistant of phase 6 needs a chat model. It is off until `LLM_BASE_URL` is set in `.env`. The free local option is Ollama with `qwen3:4b`; the steps, the settings for the API in Docker and the check command are in [assistant.md](assistant.md).
+The assistant of phase 6 needs a chat model. It is off until `LLM_BASE_URL` is set in `.env`. The free local option is Ollama with `qwen3:4b-instruct`; the steps, the settings for the API in Docker and the check command are in [assistant.md](assistant.md).
 
 ## 13. Stop everything
 

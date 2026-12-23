@@ -19,6 +19,10 @@ def login_limit() -> str:
     return get_settings().login_rate_limit
 
 
+def assistant_limit() -> str:
+    return get_settings().assistant_rate_limit
+
+
 def rate_limit_exceeded(request: Request, exc: RateLimitExceeded) -> JSONResponse:
     return JSONResponse(
         status_code=429,

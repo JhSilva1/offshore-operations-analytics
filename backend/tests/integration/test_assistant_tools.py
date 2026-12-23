@@ -35,8 +35,8 @@ WHERE e.code = 'SIM-AHTS-01-ME1' AND r.recorded_at = '2026-09-02T10:00Z'
 """
 
 
-@pytest.fixture
-def data(db: Session) -> None:
+def seed(db: Session) -> None:
+    """The dashboard test data, one anomaly flag and the demo accounts (rolled back later)."""
     from app.cli import create_demo_users
 
     for statement in [*SEED.split(";"), ANOMALY]:
@@ -44,6 +44,11 @@ def data(db: Session) -> None:
             db.execute(text(statement))
     create_demo_users(db, PASSWORD)
     db.commit()
+
+
+@pytest.fixture
+def data(db: Session) -> None:
+    seed(db)
 
 
 def user(db: Session, role: str) -> User:

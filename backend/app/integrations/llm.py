@@ -81,7 +81,7 @@ def parse_reply(body: Any, seconds: float = 0.0) -> LlmReply:
 
 
 class OpenAICompatibleClient:
-    """POST {base_url}/chat/completions, temperature 0, no streaming."""
+    """POST {base_url}/chat/completions, temperature 0, no streaming, a cap on the reply."""
 
     def __init__(
         self,
@@ -90,12 +90,14 @@ class OpenAICompatibleClient:
         api_key: str | None = None,
         timeout_seconds: float = 120,
         transport: httpx.BaseTransport | None = None,
+        max_tokens: int = 600,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.model = model
         self._api_key = api_key
         self._timeout = timeout_seconds
         self._transport = transport
+        self.max_tokens = max_tokens
 
     def __repr__(self) -> str:  # never show the key
         return f"OpenAICompatibleClient(base_url={self.base_url!r}, model={self.model!r})"
@@ -106,6 +108,8 @@ class OpenAICompatibleClient:
             "messages": list(messages),
             "temperature": 0,
             "stream": False,
+            # A cap on the reply: a small model can otherwise repeat itself until the timeout.
+            "max_tokens": self.max_tokens,
         }
         if tools:
             payload["tools"] = list(tools)
@@ -157,4 +161,5 @@ def llm_from_settings(settings: Settings) -> OpenAICompatibleClient | None:
         settings.llm_model,
         api_key=key or None,
         timeout_seconds=settings.llm_timeout_seconds,
+        max_tokens=settings.llm_max_tokens,
     )

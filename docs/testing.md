@@ -8,7 +8,7 @@ Last reviewed: 2026-12-16
 | --- | --- | --- |
 | `backend/tests/unit/` | Pure logic and project rules (e.g. migration history has one head), the LLM client against a fake HTTP server (`test_llm_client.py`: no model, no network), and the assistant's guardrails (`test_assistant_guardrails.py`: write and SQL requests refused, invented numbers caught, closed tool list) | No |
 | `backend/tests/api/` | HTTP endpoints with the database replaced by fakes; `test_route_permissions.py` checks that every endpoint is public on purpose or protected | No |
-| `backend/tests/integration/` | Real database: connection, migrations up and down, schema rules (`test_schema.py`), sign-in API (`test_auth_api.py`), access per role (`test_permissions.py`), rights of the `ooad_api` database role (`test_api_db_role.py`), rights of the `ooad_readonly` role for Power BI and the list of star views (`test_readonly_db_role.py`), dashboard equal to the reference SQL (`test_dashboard_api.py`), fleet module (`test_fleet_api.py`), equipment module (`test_equipment_api.py`), maintenance module (`test_maintenance_api.py`), fuel module (`test_fuel_api.py`), costs module (`test_costs_api.py`) | Yes |
+| `backend/tests/integration/` | Real database: connection, migrations up and down, schema rules (`test_schema.py`), sign-in API (`test_auth_api.py`), access per role (`test_permissions.py`), rights of the `ooad_api` database role (`test_api_db_role.py`), rights of the `ooad_readonly` role for Power BI and the list of star views (`test_readonly_db_role.py`), dashboard equal to the reference SQL (`test_dashboard_api.py`), fleet module (`test_fleet_api.py`), equipment module (`test_equipment_api.py`), maintenance module (`test_maintenance_api.py`), fuel module (`test_fuel_api.py`), costs module (`test_costs_api.py`), assistant tools equal to the dashboard API, permissions and read-only stop (`test_assistant_tools.py`), assistant endpoint with a scripted model: refusals before the model, tool loop, citations, number check and template, errors, audit, rate limit (`test_assistant_api.py`) | Yes |
 
 Tests sign tokens with a random key of their own (`backend/tests/conftest.py`), so they never use the `JWT_SECRET_KEY` from `.env`.
 
@@ -124,4 +124,4 @@ Dependabot (`.github/dependabot.yml`) opens monthly pull requests for Python (ba
 
 ## Known warnings
 
-Two deprecation warnings come from dependencies (FastAPI telemetry import, Starlette test client using `httpx`). They do not affect results and will disappear when those libraries update.
+Deprecation warnings come from dependencies: the Starlette test client using `httpx`, and slowapi calling `asyncio.iscoroutinefunction` once per rate-limited endpoint (login, token, assistant). They do not affect results and will disappear when those libraries update.

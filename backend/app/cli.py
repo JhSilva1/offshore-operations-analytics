@@ -166,6 +166,36 @@ def _check_llm(_: argparse.Namespace) -> int:
     return 0
 
 
+def _ask(args: argparse.Namespace) -> int:
+    """One assistant question as a given user, printed with its citations (for checks)."""
+    from app.integrations.llm import LlmError, llm_from_settings
+    from app.modules.assistant import service as assistant
+
+    with get_session_factory()() as session:
+        user = repository.get_user_by_email(session, args.email)
+        if user is None:
+            print(f"No user with e-mail {args.email}", file=sys.stderr)
+            return 1
+        try:
+            answer = assistant.ask(
+                session, user, args.question, llm_from_settings(get_settings()), agent="cli"
+            )
+        except (assistant.AssistantOffError, LlmError) as error:
+            print(f"Failed: {error}", file=sys.stderr)
+            return 1
+    label = "refused" if answer.refused else "template" if answer.fallback else "answered"
+    print(f"[{label} in {answer.seconds} s, model {answer.model or 'not called'}]")
+    print(answer.answer)
+    for tool in answer.tools:
+        state = "ok" if tool.ok else f"refused: {tool.refused}"
+        print(f"  tool {tool.name} {tool.arguments} -> {state}")
+    for citation in answer.citations:
+        print(f"  source: {citation.model_dump(mode='json', exclude_none=True)}")
+    if answer.unsupported_numbers:
+        print(f"  numbers not found in the tools: {answer.unsupported_numbers}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description="OOAD administration")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -189,6 +219,10 @@ def main(argv: list[str] | None = None) -> int:
         "check-llm", help="send two small requests to the model in LLM_BASE_URL (no database)"
     )
     llm.set_defaults(handler=_check_llm)
+    ask = commands.add_parser("ask", help="ask the assistant one question as a user")
+    ask.add_argument("--email", required=True, help="e.g. demo.viewer@ooad.example")
+    ask.add_argument("question")
+    ask.set_defaults(handler=_ask)
     args = parser.parse_args(argv)
     return args.handler(args)
 

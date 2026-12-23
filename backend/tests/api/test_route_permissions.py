@@ -16,6 +16,9 @@ PUBLIC = {
 SIGNED_IN_ONLY = {  # every signed-in user may call these
     ("GET", "/api/v1/auth/me"),
     ("POST", "/api/v1/auth/logout"),
+    # The assistant: each of its tools checks the permission of its page (ADR-0012, D18).
+    ("GET", "/api/v1/assistant/status"),
+    ("POST", "/api/v1/assistant/ask"),
 }
 
 

@@ -10,6 +10,7 @@ from slowapi.errors import RateLimitExceeded
 
 from app.core.config import get_settings
 from app.core.rate_limit import limiter, rate_limit_exceeded
+from app.modules.assistant.router import router as assistant_router
 from app.modules.auth.router import router as auth_router
 from app.modules.auth.user_router import router as user_router
 from app.modules.costs.router import router as costs_router
@@ -33,6 +34,7 @@ ROUTERS = [
     maintenance_router,
     fuel_router,
     costs_router,
+    assistant_router,
 ]
 
 

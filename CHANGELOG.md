@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 6, step 6.5)
+
+- `POST /api/v1/assistant/ask` (any signed-in user): refuses write and SQL requests before the model; runs the model's tool calls in read-only savepoints (at most 3 rounds of 3 calls, then no tools); checks every number of the answer against the tool results and replaces a failing answer with a template built from those results; returns the citations from the tools, the tools called with any refusal, the model and the time taken. 503 when the assistant is off or the model cannot be reached, 502 when the model answers something unusable.
+- `GET /api/v1/assistant/status`: on or off, the model, and the tools of your role.
+- One `AI_QUERY` audit row per question (user, question, tools, outcome; never the answer).
+- `ASSISTANT_RATE_LIMIT` (default 10 questions a minute per client IP), in `.env.example` and Compose.
+- `python -m app.cli ask --email ... "question"`: the same path from the command line, with sources.
+- For `qwen3` models the system prompt turns off the thinking phase; `<think>` blocks are removed from answers.
+- Shorter prompt and tool results for small local models on a CPU (compact JSON; codes instead of names; about 6,000 characters for a two-call question). A model timeout names the call that failed.
+- Default local model `qwen3:4b-instruct` (Qwen3-4B-Instruct-2507: no thinking phase) instead of `qwen3:4b`, which on a CPU spent its whole reply thinking; default `LLM_TIMEOUT_SECONDS` 300. The prompt spells out that a period "Dec 2025 to Nov 2026" ends on 2026-12-01.
+- `LLM_MAX_TOKENS` (default 600) caps each reply, so a small model cannot repeat itself until the timeout; for `qwen3` the no-thinking switch also goes in the question turn.
+
 ### Added (phase 6, step 6.4)
 
 - Assistant tools (`backend/app/modules/assistant/tools.py`), a closed list of six read-only queries: `get_kpis`, `fuel_by_vessel`, `cost_vs_budget`, `overdue_orders`, `equipment_anomalies`, `list_vessels`. They reuse the dashboard's reference queries and the API services, so their numbers equal the pages'. Each needs the permission of the matching page, validates its arguments (codes and dates only, no unknown fields) and returns a citation (tool, source, period or date, subject).

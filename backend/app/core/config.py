@@ -57,9 +57,11 @@ class Settings(BaseSettings):
     # http://host.docker.internal:11434/v1 from the backend container). Hosted free tiers need
     # LLM_API_KEY. The model gets only the results of read-only tools, never the database.
     llm_base_url: str | None = None
-    llm_model: str = "qwen3:4b"
+    llm_model: str = "qwen3:4b-instruct"
     llm_api_key: SecretStr | None = None
     llm_timeout_seconds: float = Field(default=120, gt=0, le=600)  # small local models are slow
+    llm_max_tokens: int = Field(default=600, ge=64, le=8192)  # longest reply the model may write
+    assistant_rate_limit: str = "10/minute"  # per client IP, on POST /assistant/ask
 
     @field_validator("cors_origins", mode="before")
     @classmethod

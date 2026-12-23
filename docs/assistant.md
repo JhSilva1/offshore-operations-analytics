@@ -8,13 +8,33 @@ The assistant is being built in steps (ROADMAP, phase 6 plan; ADR-0012). This pa
 | --- | --- |
 | 6.3 | A client for any OpenAI-compatible chat endpoint (`backend/app/integrations/llm.py`), its settings, a fake model for tests, and `python -m app.cli check-llm` |
 | 6.4 | Six read-only tools and the guardrails (`backend/app/modules/assistant/`) |
-| 6.5 to 6.7 | The endpoint, the portal page and the executive summary (planned) |
+| 6.5 | `POST /api/v1/assistant/ask`, `GET /api/v1/assistant/status`, audit, rate limit, `python -m app.cli ask` |
+| 6.6 to 6.7 | The portal page and the executive summary (planned) |
 
 ## Rules it is built on
 
 - The model never gets a database connection and never writes SQL. It can only ask for one of a fixed list of read-only tools; the backend runs the tool and gives back the result (D18).
 - Numbers never come from the model: each answer carries citations built by the backend, and every number in the text is checked against the tool results (D19).
 - With no `LLM_BASE_URL` the assistant is off. Tests and CI use `FakeLlm`, never a real model.
+
+## How a question is answered
+
+`POST /api/v1/assistant/ask` with `{"question": "..."}`, for any signed-in user:
+
+1. The question check runs first. A request to change data or SQL gets a fixed refusal (`refused: true`); the model is never called.
+2. The model gets a short system prompt (today's date, how periods work, "figures only from tools", "you can only read") and the tools of the user's role. For the original `qwen3` models, which think before answering, the prompt adds the `/no_think` switch; the instruct models need none.
+3. When the model asks for tools, the backend runs each call (at most 3 a round, 3 rounds), each in its own read-only savepoint, and sends back the result or the refusal. After the last round the model gets no tools and must answer.
+4. Every number in the final text is checked against the tool results and the question. If one does not match, or the model wrote figures without using any tool, the answer is replaced by a fixed template listing what the tools returned (`fallback: true`, `unsupported_numbers`).
+5. The response carries the citations from the tools, the tools called (with refusals), the model and the time taken.
+6. One `AI_QUERY` row goes to `audit_logs`: the user, the question, the tools called and the outcome (`answered`, `template`, `refused:...`, `model_error`). Never the answer or tool data.
+
+`GET /api/v1/assistant/status` says whether the assistant is on, the model, and the tools of your role. The endpoint is limited to `ASSISTANT_RATE_LIMIT` questions per minute per client IP (default 10). It answers 503 when the assistant is off or the model cannot be reached, 502 when the model answers something unusable.
+
+From the command line, the same path as the API (useful to check a model):
+
+```powershell
+docker compose exec backend python -m app.cli ask --email demo.viewer@ooad.example "Which vessel burned the most fuel from Dec 2025 to Nov 2026?"
+```
 
 ## Tools
 
@@ -52,15 +72,15 @@ Rounding ("55.5%" for 55.53) and scale words ("14.5 million") are accepted; a nu
 
 | Option | Cost | Setting in `.env` |
 | --- | --- | --- |
-| Ollama on your computer (default) | Free; nothing leaves the machine | `LLM_BASE_URL=http://localhost:11434/v1` for the API run with uv, `http://host.docker.internal:11434/v1` for the API in Docker; `LLM_MODEL=qwen3:4b` |
+| Ollama on your computer (default) | Free; nothing leaves the machine | `LLM_BASE_URL=http://localhost:11434/v1` for the API run with uv, `http://host.docker.internal:11434/v1` for the API in Docker; `LLM_MODEL=qwen3:4b-instruct` |
 | A hosted free tier (Groq, Gemini and others with an OpenAI-compatible endpoint) | Free with daily limits; the provider may keep the prompts | The provider's base URL, model name and `LLM_API_KEY` |
 
-`qwen3:4b` is a small model that can call tools and runs on a CPU with about 8 GB of free memory. On a CPU an answer can take a minute or more, hence `LLM_TIMEOUT_SECONDS=120`. Free tiers change their limits and models often: check the provider's page before relying on one. No paid service is used without the owner's approval.
+`qwen3:4b-instruct` (Qwen3-4B-Instruct-2507, 2.5 GB) is a small model that calls tools well and runs on a CPU with about 8 GB of free memory. It never "thinks" before answering. The original `qwen3:4b` was tried first and dropped: on a CPU its thinking used the whole reply budget and it answered nothing. On the owner's Ryzen 5 4600G (CPU only) a question takes about 85 s for two model calls (choose the tool, then write the answer), hence `LLM_TIMEOUT_SECONDS=300`; the timeout applies to each call, and `LLM_MAX_TOKENS=600` caps each reply. Free tiers change their limits and models often: check the provider's page before relying on one. No paid service is used without the owner's approval.
 
 Install Ollama from <https://ollama.com/download>, then:
 
 ```powershell
-ollama pull qwen3:4b
+ollama pull qwen3:4b-instruct
 ```
 
 The Compose file maps `host.docker.internal` for the backend container, so the API in Docker reaches Ollama on the host. Ollama runs outside Docker: on Windows it is simpler, and it keeps the model download out of the project's volumes (a change from the `ai` Compose profile in the first plan).
