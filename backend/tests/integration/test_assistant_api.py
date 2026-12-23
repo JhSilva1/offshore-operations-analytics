@@ -234,3 +234,75 @@ def test_questions_are_rate_limited(client: TestClient, db: Session, data) -> No
     ]
     assert codes[:10] == [200] * 10
     assert codes[10] == 429
+
+
+# ---------------------------------------------------------------- executive summary
+
+SUMMARY = "/api/v1/assistant/summary"
+
+
+def test_summary_without_a_model_uses_the_template(client: TestClient, db: Session, data) -> None:
+    use(client, None)
+    value = utilization(client)
+
+    admin = client.post(SUMMARY, json=YEAR, headers=_headers(client, "Administrator")).json()
+    viewer = client.post(SUMMARY, json=YEAR, headers=_headers(client, "Viewer")).json()
+
+    assert admin["source"] == "template"
+    assert admin["reason"] == "no model configured"
+    assert admin["summary"].startswith("From Jan 1, 2026 to Dec 31, 2026, for the fleet:")
+    assert f"utilization was {float(value):,.1f}%" in admin["summary"]
+    assert "budget" in admin["summary"]
+    assert "Cost figures are not available to your role." in viewer["summary"]
+    assert "$" not in viewer["summary"]
+    assert admin["citation"]["period_end"] == "2027-01-01"
+    assert [row["outcome"] for row in audit_rows(db)] == ["summary:template", "summary:template"]
+
+
+def test_summary_keeps_the_model_text_only_when_its_numbers_check(
+    client: TestClient, db: Session, data
+) -> None:
+    value = utilization(client)
+    headers = _headers(client, "Viewer")
+    good = FakeLlm(
+        [LlmReply(f"In 2026 fleet utilization was {value}%.")], model="qwen3:4b-instruct"
+    )
+    use(client, good)
+    kept = client.post(SUMMARY, json=YEAR, headers=headers).json()
+
+    use(client, FakeLlm([LlmReply("In 2026 utilization reached 88.8% and cost fell 12%.")]))
+    replaced = client.post(SUMMARY, json=YEAR, headers=headers).json()
+
+    assert (kept["source"], kept["summary"]) == (
+        "model",
+        f"In 2026 fleet utilization was {value}%.",
+    )
+    assert good.calls[0][1] == []  # no tools for the summary
+    assert value in good.calls[0][0][1]["content"]  # the model gets the KPI values
+    assert replaced["source"] == "template"
+    assert replaced["unsupported_numbers"] == ["88.8", "12"]
+    assert replaced["reason"] == "the model's text failed the number check"
+    assert "88.8" not in replaced["summary"]
+
+
+def test_summary_survives_a_failed_model_and_checks_its_input(
+    client: TestClient, db: Session, data
+) -> None:
+    class Down(FakeLlm):
+        def chat(self, messages, tools=()):
+            raise LlmUnavailableError("no answer from the model in 300 s")
+
+    headers = _headers(client, "Viewer")
+    use(client, Down([]))
+
+    body = client.post(SUMMARY, json=YEAR, headers=headers).json()
+    unknown = client.post(SUMMARY, json={"vessel_code": "SIM-PSV-77"}, headers=headers)
+    backwards = client.post(
+        SUMMARY, json={"start": "2026-06-01", "end": "2026-01-01"}, headers=headers
+    )
+
+    assert body["source"] == "template"
+    assert body["reason"].startswith("the model failed: no answer")
+    assert unknown.status_code == 404
+    assert backwards.status_code == 422
+    assert client.post(SUMMARY, json=YEAR).status_code == 401

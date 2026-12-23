@@ -10,7 +10,7 @@ The assistant is being built in steps (ROADMAP, phase 6 plan; ADR-0012). This pa
 | 6.4 | Six read-only tools and the guardrails (`backend/app/modules/assistant/`) |
 | 6.5 | `POST /api/v1/assistant/ask`, `GET /api/v1/assistant/status`, audit, rate limit, `python -m app.cli ask` |
 | 6.6 | Portal page **Assistant** (`/assistant`, every signed-in user) |
-| 6.7 | Executive summary on the dashboard (planned) |
+| 6.7 | Executive summary on the dashboard (`POST /api/v1/assistant/summary`) |
 
 ## Rules it is built on
 
@@ -47,6 +47,19 @@ docker compose exec backend python -m app.cli ask --email demo.viewer@ooad.examp
 - the model and the seconds taken.
 
 Answers stay on the page until you leave it; nothing is stored in the browser. When the assistant is off, the page says so, and write requests are still refused.
+
+## Executive summary (dashboard)
+
+On the dashboard, **Write a summary** under the KPI cards asks `POST /api/v1/assistant/summary` with the period and vessel shown (permission `dashboard:read`):
+
+1. The backend runs `get_kpis` for that period: the same values as the cards, cost KPIs hidden from roles without `costs:read`.
+2. Fixed sentences are always built from those values (the template).
+3. If a model is configured, it gets only those values, no tools, and words two or three sentences. Its text is kept only when every number in it matches the KPIs (rounding allowed).
+4. Otherwise, or if the model fails or is off, the template is returned. `source` says which (`model` or `template`) and `reason` says why.
+
+The page says how the text was made: "Worded by <model>; every figure checked against the KPIs" or "Built from the KPIs with fixed sentences (<reason>)". Each summary is logged as an `AI_QUERY` with outcome `summary:model` or `summary:template`. The summary always answers, so the dashboard works the same with the assistant off.
+
+In Docker, nginx forwards `/api/v1/assistant/` with a 600 s read timeout instead of its default 60 s, which a local model on a CPU exceeds (`frontend/nginx.conf`).
 
 ## Tools
 

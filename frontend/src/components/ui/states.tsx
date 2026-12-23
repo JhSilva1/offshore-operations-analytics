@@ -73,6 +73,13 @@ export function describeError(error: unknown): ErrorDescription {
   if (error.status === 422) {
     return { title: "Invalid request", message: error.message, canRetry: false };
   }
+  if (error.status === 504) {
+    return {
+      title: "No answer in time",
+      message: "The server took too long to answer. Try again in a moment.",
+      canRetry: true,
+    };
+  }
   if (error.status === 429) {
     return { title: "Too many requests", message: "Wait a minute and try again.", canRetry: true };
   }

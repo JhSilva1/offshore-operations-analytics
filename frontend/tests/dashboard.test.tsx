@@ -111,9 +111,26 @@ const VESSELS: VesselComparison = {
   ],
 };
 
+const SUMMARY_TEXT = "From Dec 2025 to Nov 2026 fleet utilization was 54.5%.";
+
 function api(user = ADMIN, kpis = KPIS) {
   return mockApi({
     "GET /auth/me": { status: 200, body: user },
+    "POST /assistant/summary": (body) => ({
+      status: 200,
+      body: {
+        notice: "Simulated data",
+        summary: (body as { vessel_code?: string }).vessel_code
+          ? "Template sentences for one vessel."
+          : SUMMARY_TEXT,
+        source: (body as { vessel_code?: string }).vessel_code ? "template" : "model",
+        reason: (body as { vessel_code?: string }).vessel_code ? "no model configured" : null,
+        unsupported_numbers: [],
+        citation: { tool: "get_kpis", source: "KPI reference queries", ...PERIOD },
+        model: "qwen3:4b-instruct",
+        seconds: 41.2,
+      },
+    }),
     "GET /dashboard/kpis": { status: 200, body: kpis },
     "GET /dashboard/monthly": {
       status: 200,
@@ -156,6 +173,37 @@ describe("executive dashboard", () => {
     expect(params?.get("start")).toBe("2025-12-01");
     expect(params?.get("end")).toBe("2026-12-01"); // last month inclusive, end exclusive
     expect(params?.has("vessel_code")).toBe(false);
+  });
+
+  it("writes a summary of the period on request, for the period shown", async () => {
+    const user = userEvent.setup();
+    const fetchMock = api();
+    renderApp("/?from=2025-12&to=2026-11");
+    await screen.findByRole("list", { name: "Key figures" });
+
+    await user.click(screen.getByRole("button", { name: "Write a summary" }));
+
+    expect(await screen.findByText(SUMMARY_TEXT)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Worded by qwen3:4b-instruct; every figure checked against the KPIs/),
+    ).toBeInTheDocument();
+    const posted = fetchMock.mock.calls.find(
+      ([input, init]) => String(input).endsWith("/assistant/summary") && init?.method === "POST",
+    );
+    expect(JSON.parse(String(posted?.[1]?.body))).toEqual(PERIOD);
+    expect(screen.getByRole("button", { name: "Write again" })).toBeInTheDocument();
+  });
+
+  it("says when the summary is built from fixed sentences", async () => {
+    const user = userEvent.setup();
+    api();
+    renderApp("/?from=2025-12&to=2026-11&vessel=SIM-PSV-02");
+    await screen.findByRole("list", { name: "Key figures" });
+
+    await user.click(screen.getByRole("button", { name: "Write a summary" }));
+
+    expect(await screen.findByText("Template sentences for one vessel.")).toBeInTheDocument();
+    expect(screen.getByText(/fixed sentences \(no model configured\)/)).toBeInTheDocument();
   });
 
   it("hides costs from the viewer", async () => {

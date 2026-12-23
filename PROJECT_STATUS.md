@@ -56,17 +56,18 @@ Last updated: 2026-12-23
 | 2026-12-23 | Step 6.3 - LLM client (OpenAI-compatible), `LLM_*` settings, `FakeLlm`, `check-llm` | On Windows, inside the backend container with Ollama on the host: text reply in 30.2 s, tool request in 52.7 s with tool call `get_fleet_size`, "LLM check passed."; backend and frontend tests passed; commit `0d2ab11`, CI green |
 | 2026-12-23 | Step 6.2 - Anomalies in the API (`GET /api/v1/equipment/{code}/anomalies`, `anomalies_last_30_days`) and on the equipment page | On Windows: backend `pytest` 280 passed; frontend 93 passed (the sign-in test timed out once under the full run and passed alone; its wait is longer in 6.3); red rings shown for SIM-PSV-01-ME2; commit `04c5e0e`, CI green |
 | 2026-12-23 | Local model for the assistant: Ollama with `qwen3:4b` (2.5 GB, CPU) on the owner's Ryzen 5 4600G with 16 GB and integrated graphics | `ollama run qwen3:4b` answered on Windows |
+| 2026-12-23 | Step 6.6 - Assistant page in the portal | On Windows with `qwen3:4b-instruct`: "What was fleet utilization in March 2026?" answered 55.5% in 39.2 s, source Dashboard KPIs Mar 1 - Mar 31, 2026; commit `b7c4c65`, CI green |
 | 2026-12-23 | Step 6.5 - `POST /api/v1/assistant/ask`, status, audit, rate limit, `app.cli ask` | On Windows with `qwen3:4b-instruct`: "Which vessel burned the most fuel from Dec 2025 to Nov 2026?" answered in 81.7 s, SIM-AHTS-04 with 4,666.563 m3, period 2025-12-01 to 2026-12-01, cited `fuel_by_vessel`; commit `f6108eb`, CI green |
 | 2026-12-23 | Local model changed to `qwen3:4b-instruct` (no thinking phase) | With `qwen3:4b` the assistant timed out at 120 s and 300 s, then answered nothing after 100 s with the reply capped (thinking used the budget); `qwen3:4b-instruct` answered "Which vessel burned the most fuel..." in 84.8 s with `fuel_by_vessel` and its citation |
 | 2026-12-18 | Step 6.1 - Statistical anomaly detection: `ooad_pipelines.anomalies`, table `equipment_anomalies` (migration `0007`), report against the answer key | On Windows: `alembic current` showed `0007 (head)`; backend `pytest` 278 passed; pipelines `pytest` 179 passed; the command stored 1,059 flags, precision 0.8829, 72 of 73 drift episodes found with a median 4.8 days of warning, 282 of 307 spikes; commit `640141c`, CI green |
 
 ## In progress
 
-- Step 6.6 - Assistant page in the portal (`/assistant`): question box, sample questions, elapsed time, answers with sources, tools called, refusals and template notes. Waiting for the owner's checks on Windows and the commit.
+- Step 6.7 - Executive summary on the dashboard: `POST /api/v1/assistant/summary` (KPIs from `get_kpis`, fixed sentences always, model wording kept only when its numbers check) and a **Write a summary** panel under the cards. Waiting for the owner's checks on Windows and the commit.
 
 ## Next steps
 
-1. Step 6.7 - executive summary of the period on the dashboard, its numbers checked.
+1. Step 6.8 - phase 6 acceptance: the 7 sample questions with the local model (answers, sources, times), refusal tests in CI, GIF in the README, docs.
 
 ## Pending decisions
 

@@ -6,6 +6,7 @@ import { PeriodFilters } from "../../components/ui/PeriodFilters.tsx";
 import { ErrorState, LoadingState } from "../../components/ui/states.tsx";
 import { useKpis, useMonthly, useVesselComparison } from "./api.ts";
 import { formatDay, lastDay } from "./format.ts";
+import { ExecutiveSummary } from "./ExecutiveSummary.tsx";
 import { KpiCards } from "./KpiCards.tsx";
 import { MonthlyCharts } from "./MonthlyCharts.tsx";
 import { MonthlyTable } from "./MonthlyTable.tsx";
@@ -65,6 +66,12 @@ export function DashboardPage() {
                   </p>
                 )}
                 <KpiCards data={kpis.data} />
+                <ExecutiveSummary
+                  key={`${period.start}|${period.end}|${vessel ?? ""}`}
+                  start={period.start}
+                  end={period.end}
+                  vessel={vessel}
+                />
               </>
             )}
           </section>

@@ -8,7 +8,7 @@ Last reviewed: 2026-12-16
 | --- | --- | --- |
 | `backend/tests/unit/` | Pure logic and project rules (e.g. migration history has one head), the LLM client against a fake HTTP server (`test_llm_client.py`: no model, no network), and the assistant's guardrails (`test_assistant_guardrails.py`: write and SQL requests refused, invented numbers caught, closed tool list) | No |
 | `backend/tests/api/` | HTTP endpoints with the database replaced by fakes; `test_route_permissions.py` checks that every endpoint is public on purpose or protected | No |
-| `backend/tests/integration/` | Real database: connection, migrations up and down, schema rules (`test_schema.py`), sign-in API (`test_auth_api.py`), access per role (`test_permissions.py`), rights of the `ooad_api` database role (`test_api_db_role.py`), rights of the `ooad_readonly` role for Power BI and the list of star views (`test_readonly_db_role.py`), dashboard equal to the reference SQL (`test_dashboard_api.py`), fleet module (`test_fleet_api.py`), equipment module (`test_equipment_api.py`), maintenance module (`test_maintenance_api.py`), fuel module (`test_fuel_api.py`), costs module (`test_costs_api.py`), assistant tools equal to the dashboard API, permissions and read-only stop (`test_assistant_tools.py`), assistant endpoint with a scripted model: refusals before the model, tool loop, citations, number check and template, errors, audit, rate limit (`test_assistant_api.py`) | Yes |
+| `backend/tests/integration/` | Real database: connection, migrations up and down, schema rules (`test_schema.py`), sign-in API (`test_auth_api.py`), access per role (`test_permissions.py`), rights of the `ooad_api` database role (`test_api_db_role.py`), rights of the `ooad_readonly` role for Power BI and the list of star views (`test_readonly_db_role.py`), dashboard equal to the reference SQL (`test_dashboard_api.py`), fleet module (`test_fleet_api.py`), equipment module (`test_equipment_api.py`), maintenance module (`test_maintenance_api.py`), fuel module (`test_fuel_api.py`), costs module (`test_costs_api.py`), assistant tools equal to the dashboard API, permissions and read-only stop (`test_assistant_tools.py`), assistant endpoint with a scripted model: refusals before the model, tool loop, citations, number check and template, errors, audit, rate limit; executive summary: template without a model, model text kept only when its numbers check, template when the model fails, cost hidden from Viewer (`test_assistant_api.py`) | Yes |
 
 Tests sign tokens with a random key of their own (`backend/tests/conftest.py`), so they never use the `JWT_SECRET_KEY` from `.env`.
 
@@ -43,13 +43,13 @@ uv run pytest tests/unit -q --cov=app/domain --cov-report=term --cov-fail-under=
 | `npm test` | Component tests with Vitest and Testing Library, `fetch` replaced by fakes |
 | `npm run build` | Type check + production bundle |
 
-Component tests (`frontend/tests/`, 97 tests) cover:
+Component tests (`frontend/tests/`, 99 tests) cover:
 
 - the System status card: healthy, database unavailable (HTTP 503) and API unreachable;
 - sign-in: redirect to the sign-in page and back, wrong password (lockout text), too many attempts (429), demo account list, sign-out, API down;
 - the layout: menu items per role, the current page marked, `No access` for a page the role cannot open, page not found, the small-screen menu, the simulated-data notice;
 - the HTTP client: error messages from the API's `detail`, field errors, network failure, and the user being signed out locally when any request answers 401;
-- the executive dashboard: cards with the API's exact values, the period sent to the API, a backwards range refused before any request, the vessel filter, cost restriction for Viewer, table sorting, the monthly table, the API's 422 message;
+- the executive dashboard: cards with the API's exact values, the period sent to the API, a backwards range refused before any request, the vessel filter, cost restriction for Viewer, table sorting, the monthly table, the API's 422 message, the summary of the period on request (model or fixed sentences, for the period and vessel shown);
 - number formats and period rules (`format.test.ts`);
 - the fleet pages: list with filters, server sort, pages and role-based buttons; detail; the vessel form (checks before sending, create, edit sending only changed fields, 409 and 422 from the API, Viewer kept out); the form rules (`fleet-model.test.ts`);
 - the fuel and cost pages: figures equal to the API's, daily or monthly trend by period length, records and ledger with their filters, price, cost and CSV only for the right roles, Viewer kept out of costs;
@@ -125,4 +125,4 @@ Dependabot (`.github/dependabot.yml`) opens monthly pull requests for Python (ba
 
 ## Known warnings
 
-Deprecation warnings come from dependencies: the Starlette test client using `httpx`, and slowapi calling `asyncio.iscoroutinefunction` once per rate-limited endpoint (login, token, assistant). They do not affect results and will disappear when those libraries update.
+Deprecation warnings come from dependencies: the Starlette test client using `httpx`, and slowapi calling `asyncio.iscoroutinefunction` once per rate-limited endpoint (login, token, assistant question and summary). They do not affect results and will disappear when those libraries update.

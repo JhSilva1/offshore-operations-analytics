@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 6, step 6.7)
+
+- `POST /api/v1/assistant/summary` (permission `dashboard:read`): an executive summary of the dashboard KPIs for a period, fleet or one vessel. Fixed sentences are always built from the `get_kpis` values; a configured model may reword them, and its text is kept only when every number matches. Falls back to the sentences when the model is off, fails or adds a number (`source`, `reason`). Cost figures stay hidden from roles without `costs:read`. Logged as `AI_QUERY`.
+- nginx waits up to 600 s for `/api/v1/assistant/` (the default 60 s answered 504 while a local model was still working); a 504 now reads "No answer in time".
+- Dashboard: a **Write a summary** panel under the KPI cards, for the period and vessel shown, saying whether the text was worded by the model (figures checked) or built from fixed sentences.
+
 ### Added (phase 6, step 6.6)
 
 - Portal page **Assistant** (`/assistant`, in the menu for every signed-in user): a question box (Enter to ask, 500 characters), the seven sample questions as one-click buttons, the seconds elapsed while the model works, and each answer with its sources (period shown with its last day), the tools called with any refusal, notes for refusals and template answers, the model and the time taken. Says when the assistant is off or the model cannot be reached. Answers stay on the page only.

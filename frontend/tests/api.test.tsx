@@ -42,6 +42,7 @@ describe("error messages", () => {
     [401, "Session expired"],
     [403, "No access"],
     [429, "Too many requests"],
+    [504, "No answer in time"],
     [500, "Server error"],
   ])("HTTP %i", (status, title) => {
     expect(describeError(new ApiError(status, "x")).title).toBe(title);

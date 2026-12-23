@@ -40,11 +40,15 @@ function useElapsed(running: boolean): number {
 }
 
 function AskError({ error }: { error: unknown }) {
-  if (error instanceof ApiError && (error.status === 503 || error.status === 502)) {
+  if (error instanceof ApiError && [502, 503, 504].includes(error.status)) {
     return (
       <div role="alert" className="rounded-lg border border-warn/40 bg-warn/10 px-4 py-3 text-sm">
         <p className="font-semibold text-ink">
-          {error.status === 503 ? "The assistant is not available" : "The model failed"}
+          {error.status === 503
+            ? "The assistant is not available"
+            : error.status === 504
+              ? "The model took too long"
+              : "The model failed"}
         </p>
         <p className="mt-1 text-ink-muted">{error.message}</p>
       </div>

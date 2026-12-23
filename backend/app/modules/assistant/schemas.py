@@ -1,10 +1,11 @@
 """Request and response of the assistant endpoint."""
 
 from datetime import date
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from app.domain.fleet import CODE_PATTERN
 from app.modules.assistant.guardrails import MAX_QUESTION_CHARS
 
 NOTICE = "Simulated data for a portfolio project. Figures come from read-only tools."
@@ -57,3 +58,22 @@ class AssistantStatus(BaseModel):
     enabled: bool
     model: str | None = None
     tools: list[str] = Field(description="The tools your role may use")
+
+
+class SummaryRequest(BaseModel):
+    start: date | None = Field(None, description="Inclusive; default: 12 months ago")
+    end: date | None = Field(None, description="Exclusive")
+    vessel_code: str | None = Field(None, pattern=CODE_PATTERN)
+
+
+class ExecutiveSummary(BaseModel):
+    notice: str = NOTICE
+    summary: str
+    source: Literal["model", "template"] = Field(
+        description="model: the model's wording, every number checked; template: fixed sentences"
+    )
+    reason: str | None = Field(None, description="Why the template was used")
+    unsupported_numbers: list[str] = []
+    citation: CitationOut
+    model: str | None = None
+    seconds: float

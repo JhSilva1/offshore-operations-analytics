@@ -169,3 +169,41 @@ def test_the_prompt_switches_thinking_off_only_for_thinking_models():
     assert _user_turn("KPIs?", "qwen3:4b") == "KPIs? /no_think"
     assert _user_turn("KPIs?", "qwen3:4b-instruct") == "KPIs?"
     assert "2025-12-01 to 2026-12-01" in system_prompt(day, "qwen3:4b-instruct")
+
+
+def test_the_summary_template_reads_like_the_dashboard():
+    from datetime import date
+
+    from app.modules.assistant.summary import template_summary
+    from app.modules.assistant.tools import Citation, ToolResult
+
+    def card(value, restricted=False):
+        return {"label": "x", "value": value, "unit": "", "restricted": restricted}
+
+    kpis = {
+        "fleet_utilization": card("54.53"),
+        "total_operating_cost": card("168742730.14"),
+        "budget_variance": card("-0.34"),
+        "fuel_consumption": card("61253.008"),
+        "co2_emissions": card("166920.6"),
+        "mtbf": card("9410.1"),
+        "mttr": card("42.2"),
+        "maintenance_compliance": card("85.5"),
+    }
+    citation = Citation("get_kpis", "src", date(2025, 12, 1), date(2026, 12, 1))
+    result = ToolResult(
+        "get_kpis", {}, {"kpis": kpis, "overdue_orders_at_period_end": 16}, citation
+    )
+
+    assert template_summary(result) == (
+        "From Dec 1, 2025 to Nov 30, 2026, for the fleet: utilization was 54.5%; fuel burned "
+        "was 61,253 m3 (about 166,921 t CO2, estimated). Operating cost was $168.7 million, "
+        "0.34% under budget. MTBF was 9,410.1 h, MTTR 42.2 h, maintenance compliance 85.5%. "
+        "16 maintenance orders were overdue at the end of the period."
+    )
+
+    kpis["total_operating_cost"] = card(None, restricted=True)
+    kpis["budget_variance"] = card(None, restricted=True)
+    viewer = template_summary(ToolResult("get_kpis", {}, {"kpis": kpis}, citation))
+    assert "Cost figures are not available to your role." in viewer
+    assert "$" not in viewer

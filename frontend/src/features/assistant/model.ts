@@ -30,6 +30,17 @@ export type AssistantAnswer = {
   seconds: number;
 };
 
+export type ExecutiveSummary = {
+  notice: string;
+  summary: string;
+  source: "model" | "template";
+  reason: string | null;
+  unsupported_numbers: string[];
+  citation: Citation;
+  model: string | null;
+  seconds: number;
+};
+
 export type AssistantStatus = { enabled: boolean; model: string | null; tools: string[] };
 
 /** One question of this visit and its answer (kept in memory only, never stored). */
