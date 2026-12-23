@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 6, step 6.6)
+
+- Portal page **Assistant** (`/assistant`, in the menu for every signed-in user): a question box (Enter to ask, 500 characters), the seven sample questions as one-click buttons, the seconds elapsed while the model works, and each answer with its sources (period shown with its last day), the tools called with any refusal, notes for refusals and template answers, the model and the time taken. Says when the assistant is off or the model cannot be reached. Answers stay on the page only.
+- `frontend/tests/assistant.test.tsx` (4 tests).
+
 ### Added (phase 6, step 6.5)
 
 - `POST /api/v1/assistant/ask` (any signed-in user): refuses write and SQL requests before the model; runs the model's tool calls in read-only savepoints (at most 3 rounds of 3 calls, then no tools); checks every number of the answer against the tool results and replaces a failing answer with a template built from those results; returns the citations from the tools, the tools called with any refusal, the model and the time taken. 503 when the assistant is off or the model cannot be reached, 502 when the model answers something unusable.

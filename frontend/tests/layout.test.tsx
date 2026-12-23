@@ -19,6 +19,7 @@ describe("app layout", () => {
       "Maintenance",
       "Fuel",
       "Costs",
+      "Assistant",
       "System status",
     ]);
     expect(within(nav).getByRole("link", { name: "System status" })).toHaveAttribute(

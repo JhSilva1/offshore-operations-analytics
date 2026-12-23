@@ -30,6 +30,11 @@ const FuelPage = lazy(() =>
 const CostsPage = lazy(() =>
   import("../features/costs/CostsPage.tsx").then((module) => ({ default: module.CostsPage })),
 );
+const AssistantPage = lazy(() =>
+  import("../features/assistant/AssistantPage.tsx").then((module) => ({
+    default: module.AssistantPage,
+  })),
+);
 const DashboardPage = lazy(() =>
   import("../features/dashboard/DashboardPage.tsx").then((module) => ({
     default: module.DashboardPage,
@@ -103,6 +108,14 @@ export function App() {
               <CostsPage />
             </Suspense>,
           )}
+        />
+        <Route
+          path="assistant"
+          element={
+            <Suspense fallback={<LoadingState label="Loading the assistant" />}>
+              <AssistantPage />
+            </Suspense>
+          }
         />
         <Route path="system" element={<SystemPage />} />
         <Route path="*" element={<NotFoundPage />} />

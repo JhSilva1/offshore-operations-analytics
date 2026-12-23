@@ -43,7 +43,7 @@ uv run pytest tests/unit -q --cov=app/domain --cov-report=term --cov-fail-under=
 | `npm test` | Component tests with Vitest and Testing Library, `fetch` replaced by fakes |
 | `npm run build` | Type check + production bundle |
 
-Component tests (`frontend/tests/`, 91 tests) cover:
+Component tests (`frontend/tests/`, 97 tests) cover:
 
 - the System status card: healthy, database unavailable (HTTP 503) and API unreachable;
 - sign-in: redirect to the sign-in page and back, wrong password (lockout text), too many attempts (429), demo account list, sign-out, API down;
@@ -54,7 +54,8 @@ Component tests (`frontend/tests/`, 91 tests) cover:
 - the fleet pages: list with filters, server sort, pages and role-based buttons; detail; the vessel form (checks before sending, create, edit sending only changed fields, 409 and 422 from the API, Viewer kept out); the form rules (`fleet-model.test.ts`);
 - the fuel and cost pages: figures equal to the API's, daily or monthly trend by period length, records and ledger with their filters, price, cost and CSV only for the right roles, Viewer kept out of costs;
 - the maintenance pages: orders list with the equipment and overdue filters; the workflow (start, complete with downtime and costs, cancel with confirmation, the API's rule message); read-only view for Viewer; the order form (failure mode rule, prefilled equipment, Viewer kept out); reliability; the form rules;
-- the equipment pages: list with links, status and past-due maintenance; filters from the address; detail with health, the reading window sent to the API and changed by the buttons; no readings; unknown code; the range check rule and window bounds.
+- the equipment pages: list with links, status and past-due maintenance; filters from the address; detail with health, the reading window sent to the API and changed by the buttons; anomaly flags for the same window, and the readings still shown when the flags fail; no readings; unknown code; the range check rule and window bounds;
+- the assistant page: a question sent and its answer shown with the source period (exclusive end shown as the last day) and the tools called with refusals; a refusal and a template answer explained, newest first; a sample question in one click; the assistant off (status) and a 503 from the model.
 
 `tests/helpers.tsx` replaces `fetch` with fake API answers per `METHOD /path`. `tests/setup.ts` gives charts a fixed size (jsdom has no layout) and lets `findBy` and `waitFor` wait up to 5 s (each test may take up to 15 s, `vite.config.ts`), so the tests pass on slower machines too. Wait for results with `findBy` or `waitFor`, not `expect.poll`: only the first two wrap React updates in `act`.
 

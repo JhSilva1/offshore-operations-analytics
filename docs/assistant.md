@@ -9,7 +9,8 @@ The assistant is being built in steps (ROADMAP, phase 6 plan; ADR-0012). This pa
 | 6.3 | A client for any OpenAI-compatible chat endpoint (`backend/app/integrations/llm.py`), its settings, a fake model for tests, and `python -m app.cli check-llm` |
 | 6.4 | Six read-only tools and the guardrails (`backend/app/modules/assistant/`) |
 | 6.5 | `POST /api/v1/assistant/ask`, `GET /api/v1/assistant/status`, audit, rate limit, `python -m app.cli ask` |
-| 6.6 to 6.7 | The portal page and the executive summary (planned) |
+| 6.6 | Portal page **Assistant** (`/assistant`, every signed-in user) |
+| 6.7 | Executive summary on the dashboard (planned) |
 
 ## Rules it is built on
 
@@ -35,6 +36,17 @@ From the command line, the same path as the API (useful to check a model):
 ```powershell
 docker compose exec backend python -m app.cli ask --email demo.viewer@ooad.example "Which vessel burned the most fuel from Dec 2025 to Nov 2026?"
 ```
+
+## Portal page
+
+**Assistant** in the menu, for every signed-in user. Type a question (Enter to ask) or click one of the seven sample questions. While the model works, the page shows the seconds elapsed. Each answer shows:
+
+- the text, and a note when the question was refused before the model or when the template replaced the model's wording (with the numbers that came from no tool);
+- **Sources**: each tool's citation, the period shown with its last day (the API's end is exclusive) or the "as of" date, and the source;
+- **Tools called**: each call with its arguments, `ok` or why it was refused;
+- the model and the seconds taken.
+
+Answers stay on the page until you leave it; nothing is stored in the browser. When the assistant is off, the page says so, and write requests are still refused.
 
 ## Tools
 
