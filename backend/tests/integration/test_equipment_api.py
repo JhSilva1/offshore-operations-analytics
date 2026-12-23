@@ -43,6 +43,12 @@ FROM (VALUES
 ) AS r(code, at, temp, pres, vib, hours, planted)
 JOIN equipment e ON e.code = r.code;
 
+INSERT INTO equipment_anomalies (reading_id, equipment_id, recorded_at, kind, sensor, value,
+                                 baseline, score, detector_version)
+SELECT r.id, r.equipment_id, r.recorded_at, 'spike', 'vibration', 12.3, 4.1, 9.8, 'robust-z-1'
+FROM equipment_readings r JOIN equipment e ON e.id = r.equipment_id
+WHERE e.code = 'SIM-PSV-01-ME1' AND r.recorded_at = '2026-11-29T10:00Z';
+
 INSERT INTO maintenance_orders (code, equipment_id, maintenance_type_id, priority, status, title,
                                 opened_at, due_date)
 SELECT 'SIM-MO-00001', e.id, t.id, 'high', 'open', 'Predictive check', '2026-11-29T12:00Z',
@@ -182,6 +188,46 @@ def test_equipment_works_with_the_api_database_role(client, equipment, db) -> No
         "/api/v1/equipment",
         "/api/v1/equipment/SIM-PSV-01-ME1",
         "/api/v1/equipment/SIM-PSV-01-ME1/readings",
+        "/api/v1/equipment/SIM-PSV-01-ME1/anomalies",
         "/api/v1/equipment/export.csv",
     ):
         assert client.get(url, headers=headers).status_code == 200, url
+
+
+def test_detail_counts_the_flags_of_the_last_thirty_days(client, equipment) -> None:
+    headers = auth_headers(client, "Viewer")
+    engine = client.get("/api/v1/equipment/SIM-PSV-01-ME1", headers=headers).json()
+    pump = client.get("/api/v1/equipment/SIM-PSV-01-PU1", headers=headers).json()
+    idle = client.get("/api/v1/equipment/SIM-RSV-01-HY1", headers=headers).json()
+    assert (engine["anomalies_last_30_days"], pump["anomalies_last_30_days"]) == (1, 0)
+    assert idle["anomalies_last_30_days"] == 0  # no readings at all
+
+
+def test_anomalies_follow_the_reading_window(client, equipment) -> None:
+    headers = auth_headers(client, "Viewer")
+    url = "/api/v1/equipment/SIM-PSV-01-ME1/anomalies"
+
+    body = client.get(url, headers=headers).json()
+    assert body["detector_version"] == "robust-z-1"
+    assert body["anomalies"] == [
+        {
+            "recorded_at": "2026-11-29T10:00:00Z",
+            "kind": "spike",
+            "sensor": "vibration",
+            "value": "12.30",
+            "baseline": "4.10",
+            "score": "9.80",
+        }
+    ]
+    assert body["truncated"] is False
+    assert "injected_anomaly" not in body["anomalies"][0]
+
+    earlier = {"start": "2026-09-01T00:00:00Z", "end": "2026-10-01T00:00:00Z"}
+    empty = client.get(url, params=earlier, headers=headers).json()
+    assert (empty["anomalies"], empty["detector_version"]) == ([], None)
+
+    bad = {"start": "2026-10-01T00:00:00Z", "end": "2026-09-01T00:00:00Z"}
+    assert client.get(url, params=bad, headers=headers).status_code == 422
+    unknown = "/api/v1/equipment/SIM-PSV-01-XX9/anomalies"
+    assert client.get(unknown, headers=headers).status_code == 404
+    assert client.get(url).status_code == 401

@@ -34,6 +34,16 @@ uv run python -m ooad_pipelines.anomalies --dry-run  # detect and report only
 Each run replaces every row of `equipment_anomalies` in one transaction. The report goes to
 `data/processed/anomaly_report.md` and `.json`.
 
+## Where the flags show
+
+- API: `GET /api/v1/equipment/{code}/anomalies?start=&end=` (same window rules as the readings) and `anomalies_last_30_days` in `GET /api/v1/equipment/{code}`. Open to every role, like the readings. Swagger at `/docs` has the fields.
+- Portal, equipment page: a red ring on each flagged reading of the chart of the sensor that moved most, the kind and usual value in the tooltip, an "Anomaly flag" column in the reading table, and the count of the last 30 days under Health.
+
+Drifts are often flagged while every reading is still inside the simulated normal range: the
+detector compares each machine with its own recent history, not with the fixed range of its type.
+
+![Equipment page of a simulated main engine: vibration readings drifting up are ringed in red while still inside the simulated range](images/equipment-anomalies.png)
+
 ## How good it is on seed 42
 
 Measured against the generator's answer key, `injected_anomaly` (readings inside a drift window

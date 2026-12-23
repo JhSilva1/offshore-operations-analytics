@@ -11,8 +11,10 @@ from app.modules.audit import service as audit
 from app.modules.auth.models import User
 from app.modules.auth.service import ClientInfo
 from app.modules.equipment import repository
-from app.modules.equipment.models import Equipment, EquipmentReading
+from app.modules.equipment.models import Equipment, EquipmentAnomaly, EquipmentReading
 from app.modules.equipment.schemas import (
+    AnomalyOut,
+    AnomalySeries,
     EquipmentDetail,
     EquipmentOut,
     LatestReading,
@@ -103,6 +105,10 @@ def get_detail(session: Session, code: str) -> EquipmentDetail:
             Ranges(**ranges.model_dump(exclude={"maintenance_interval_hours"})),
         )
         latest_out = LatestReading(**_reading(latest).model_dump(), flags=flags)
+    recent = 0
+    if latest is not None:
+        until = latest.recorded_at + timedelta(seconds=1)
+        recent = repository.anomaly_count(session, item.id, until - DEFAULT_WINDOW, until)
     return EquipmentDetail(
         **to_out(item).model_dump(),
         vessel_name=item.vessel.name,
@@ -111,14 +117,14 @@ def get_detail(session: Session, code: str) -> EquipmentDetail:
         latest_reading=latest_out,
         health=health(flags),
         open_maintenance_orders=repository.open_order_count(session, item.id),
+        anomalies_last_30_days=recent,
     )
 
 
-def get_readings(
-    session: Session, code: str, start: datetime | None, end: datetime | None, limit: int
-) -> ReadingSeries:
-    """Readings in [start, end). Without bounds: the 30 days up to the latest reading."""
-    item = _get(session, code)
+def _window(
+    session: Session, item: Equipment, start: datetime | None, end: datetime | None
+) -> tuple[datetime, datetime]:
+    """[start, end) checked. Without bounds: the 30 days up to the latest reading."""
     if end is None:
         latest = repository.latest_reading(session, item.id)
         if start is not None:
@@ -134,6 +140,15 @@ def get_readings(
         raise ReadingWindowError("end must be after start (end is exclusive)")
     if end - start > MAX_WINDOW:
         raise ReadingWindowError("the window can be at most 366 days")
+    return start, end
+
+
+def get_readings(
+    session: Session, code: str, start: datetime | None, end: datetime | None, limit: int
+) -> ReadingSeries:
+    """Readings in [start, end). Without bounds: the 30 days up to the latest reading."""
+    item = _get(session, code)
+    start, end = _window(session, item, start, end)
     rows = repository.readings(session, item.id, start, end, limit)
     return ReadingSeries(
         equipment_code=item.code,
@@ -141,6 +156,34 @@ def get_readings(
         end=end,
         normal_ranges=_ranges(item),
         readings=[_reading(row) for row in rows[:limit]],
+        truncated=len(rows) > limit,
+    )
+
+
+def _anomaly(row: EquipmentAnomaly) -> AnomalyOut:
+    return AnomalyOut(
+        recorded_at=row.recorded_at,
+        kind=row.kind,
+        sensor=row.sensor,
+        value=row.value,
+        baseline=row.baseline,
+        score=row.score,
+    )
+
+
+def get_anomalies(
+    session: Session, code: str, start: datetime | None, end: datetime | None, limit: int
+) -> AnomalySeries:
+    """Readings flagged by the anomaly detection, same window rules as get_readings."""
+    item = _get(session, code)
+    start, end = _window(session, item, start, end)
+    rows = repository.anomalies(session, item.id, start, end, limit)
+    return AnomalySeries(
+        equipment_code=item.code,
+        start=start,
+        end=end,
+        detector_version=rows[0].detector_version if rows else None,
+        anomalies=[_anomaly(row) for row in rows[:limit]],
         truncated=len(rows) > limit,
     )
 

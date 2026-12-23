@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-18
+Last updated: 2026-12-23
 
 ## Current phase
 
@@ -52,14 +52,15 @@ Last updated: 2026-12-18
 | 2026-12-18 | Step 5.4 - Report pages Fuel & CO2, Maintenance & reliability and Cost vs budget, plus 3 fuel measures (port hours excluded, as in `fuel_consumption.sql`) | Screenshots: 112,804.5 h at sea and 0.5117 m3/h; actual cost of vessels $168,449,068.23, budget $169,019,000.00, variance -0.34%; 45 failures; commits `9f960e7`, `ed92098` |
 | 2026-12-18 | **Phase 5 done** - gate met: 5 facts and 4 dimensions as views; every Power BI KPI equals the API for the default period, one month and one vessel | Steps 5.1 to 5.4 above; README with the 4 report pages |
 | 2026-12-18 | Phase 6 plan approved: 8 steps; decisions D16 (statistical anomaly detection), D17 (configurable LLM, local Ollama by default), D18 (fixed read-only tools), D19 (numbers never from the LLM), D20 (audit and rate limit) - ADR-0012 | Owner approval in chat; local LLM first, hosted free tiers as alternatives |
+| 2026-12-18 | Step 6.1 - Statistical anomaly detection: `ooad_pipelines.anomalies`, table `equipment_anomalies` (migration `0007`), report against the answer key | On Windows: `alembic current` showed `0007 (head)`; backend `pytest` 278 passed; pipelines `pytest` 179 passed; the command stored 1,059 flags, precision 0.8829, 72 of 73 drift episodes found with a median 4.8 days of warning, 282 of 307 spikes; commit `640141c`, CI green |
 
 ## In progress
 
-- Step 6.1 - Statistical anomaly detection: `ooad_pipelines.anomalies`, table `equipment_anomalies` (migration `0007`), report against the answer key. Waiting for the owner's checks on Windows and the commit.
+- Step 6.2 - Anomalies in the API (`GET /api/v1/equipment/{code}/anomalies`, `anomalies_last_30_days` in the detail) and marked on the equipment page (red ring on the sensor's chart, column in the reading table, count in Health). Waiting for the owner's checks on Windows and the commit.
 
 ## Next steps
 
-1. Step 6.2 - anomalies in the API and on the equipment page.
+1. Step 6.3 - configurable LLM client (OpenAI-compatible, Ollama by default) and a fake LLM for tests.
 2. Before step 6.3: the owner's machine (RAM, graphics card) decides which local model to suggest.
 
 ## Pending decisions

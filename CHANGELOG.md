@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 6, step 6.2)
+
+- `GET /api/v1/equipment/{code}/anomalies` (permission `equipment:read`): readings flagged by the anomaly detection, oldest first, with kind (spike or drift), the sensor that moved most, its value, its usual value and the score. Same window rules as the readings (default: the 30 days up to the latest reading; at most 366 days; up to 5,000 flags with a `truncated` flag). The generator's answer key is not exposed.
+- `anomalies_last_30_days` in `GET /api/v1/equipment/{code}`.
+- Equipment page: a red ring on each flagged reading of the sensor's chart, with the kind and the usual value in the tooltip; an "Anomaly flag" column in the reading table; the count of flagged readings of the last 30 days under Health. If the flags fail to load, the readings still show, with a note.
+
 ### Added (phase 6, step 6.1)
 
 - Statistical anomaly detection on the sensor readings (`pipelines/ooad_pipelines/anomaly/`): a robust rolling baseline per equipment and sensor finds single spikes, and a smoothed health index of temperature, pressure and vibration finds slow drifts before failures. No machine learning, no LLM.

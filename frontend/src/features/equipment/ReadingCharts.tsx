@@ -13,33 +13,61 @@ import {
 import { formatDateTimeUtc } from "../../lib/dates.ts";
 import { AXIS_TICK, GRID, SERIES_1, TooltipBox } from "../dashboard/charts.tsx";
 import { formatDecimal } from "../dashboard/format.ts";
-import { FLAG_TEXT, MEASURES, flagOf, rangeText } from "./model.ts";
-import type { Reading, ReadingSeries } from "./model.ts";
+import { ANOMALY_KINDS, FLAG_TEXT, MEASURES, flagOf, rangeText } from "./model.ts";
+import type { Anomaly, Reading, ReadingSeries } from "./model.ts";
 
 const START_SIZE = { width: 320, height: 200 };
-const DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const DAY = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
 const WARN = "var(--color-warn)";
 const BAND = "var(--color-ocean-800)";
+const FLAGGED = "var(--color-critical)";
 
-type Point = { time: number; value: number; reading: Reading; outside: boolean };
+type Point = {
+  time: number;
+  value: number;
+  reading: Reading;
+  outside: boolean;
+  anomaly: Anomaly | undefined;
+};
 
 /**
  * One small chart per measure (temperature, pressure, vibration), each with its own scale, and
- * the type's simulated normal range as a shaded band. Readings outside the range get an amber dot
- * and say so in the tooltip; the table below lists every value.
+ * the type's simulated normal range as a shaded band. Readings outside the range get an amber dot;
+ * readings the anomaly detection flagged on that sensor get a red ring. Both say so in the
+ * tooltip, and the table below lists every value.
  */
-export function ReadingCharts({ series }: { series: ReadingSeries }) {
+export function ReadingCharts({
+  series,
+  anomalies = [],
+}: {
+  series: ReadingSeries;
+  anomalies?: Anomaly[];
+}) {
   return (
     <div className="grid grid-cols-1 gap-3 xl:grid-cols-3">
       {MEASURES.map((measure) => {
         const range = measure.range(series.normal_ranges);
-        const points: Point[] = series.readings.map((reading) => ({
-          time: new Date(reading.recorded_at).getTime(),
-          value: Number(measure.value(reading)),
-          reading,
-          outside: flagOf(measure.value(reading), range) !== "ok",
-        }));
+        const flagged = new Map(
+          anomalies
+            .filter((anomaly) => anomaly.sensor === measure.key)
+            .map((anomaly) => [new Date(anomaly.recorded_at).getTime(), anomaly]),
+        );
+        const points: Point[] = series.readings.map((reading) => {
+          const time = new Date(reading.recorded_at).getTime();
+          return {
+            time,
+            value: Number(measure.value(reading)),
+            reading,
+            outside: flagOf(measure.value(reading), range) !== "ok",
+            anomaly: flagged.get(time),
+          };
+        });
         const outside = points.filter((point) => point.outside).length;
+        const marked = points.filter((point) => point.anomaly).length;
         return (
           <section
             key={measure.key}
@@ -54,6 +82,7 @@ export function ReadingCharts({ series }: { series: ReadingSeries }) {
               {outside === 0
                 ? "every reading in range"
                 : `${outside} of ${points.length} readings outside`}
+              {marked > 0 && ` · ${marked} flagged by anomaly detection`}
             </p>
             <div className="mt-3 h-52">
               <ResponsiveContainer width="100%" height="100%" initialDimension={START_SIZE}>
@@ -95,7 +124,18 @@ export function ReadingCharts({ series }: { series: ReadingSeries }) {
                               label: measure.label,
                               value: `${formatDecimal(value)} ${measure.unit}`,
                             },
-                            { label: "Range check", value: FLAG_TEXT[flagOf(value, range)] },
+                            {
+                              label: "Range check",
+                              value: FLAG_TEXT[flagOf(value, range)],
+                            },
+                            ...(point.anomaly
+                              ? [
+                                  {
+                                    label: "Flagged",
+                                    value: `${ANOMALY_KINDS[point.anomaly.kind]}, usual ${formatDecimal(point.anomaly.baseline)} ${measure.unit}`,
+                                  },
+                                ]
+                              : []),
                           ]}
                         />
                       );
@@ -107,7 +147,17 @@ export function ReadingCharts({ series }: { series: ReadingSeries }) {
                     strokeWidth={2}
                     isAnimationActive={false}
                     dot={(props: { cx?: number; cy?: number; payload?: Point; index?: number }) =>
-                      props.payload?.outside ? (
+                      props.payload?.anomaly ? (
+                        <circle
+                          key={props.index}
+                          cx={props.cx}
+                          cy={props.cy}
+                          r={5}
+                          fill={props.payload.outside ? WARN : "none"}
+                          stroke={FLAGGED}
+                          strokeWidth={2}
+                        />
+                      ) : props.payload?.outside ? (
                         <circle
                           key={props.index}
                           cx={props.cx}

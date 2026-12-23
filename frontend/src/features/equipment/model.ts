@@ -72,6 +72,7 @@ export type EquipmentDetail = Equipment & {
   latest_reading: (Reading & { flags: Record<Measure, Flag> }) | null;
   health: "normal" | "warning" | "no_data";
   open_maintenance_orders: number;
+  anomalies_last_30_days: number;
 };
 
 export type ReadingSeries = {
@@ -81,6 +82,30 @@ export type ReadingSeries = {
   normal_ranges: NormalRanges;
   readings: Reading[];
   truncated: boolean;
+};
+
+/** A reading flagged by the statistical anomaly detection (pipelines, docs/anomaly-detection.md). */
+export type Anomaly = {
+  recorded_at: string;
+  kind: "spike" | "drift";
+  sensor: Measure;
+  value: string;
+  baseline: string;
+  score: string;
+};
+
+export type AnomalySeries = {
+  equipment_code: string;
+  start: string;
+  end: string;
+  detector_version: string | null;
+  anomalies: Anomaly[];
+  truncated: boolean;
+};
+
+export const ANOMALY_KINDS: Record<Anomaly["kind"], string> = {
+  spike: "Spike",
+  drift: "Drift",
 };
 
 /** The three measures: where each value is, its unit and its simulated range. */

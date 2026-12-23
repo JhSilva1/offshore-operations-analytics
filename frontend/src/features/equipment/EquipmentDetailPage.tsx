@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, LoadingState } from "../../components/ui/states
 import { LINK } from "../../components/ui/styles.ts";
 import { formatDate, formatDateTimeUtc } from "../../lib/dates.ts";
 import { formatDecimal } from "../dashboard/format.ts";
-import { useEquipment, useReadings } from "./api.ts";
+import { useAnomalies, useEquipment, useReadings } from "./api.ts";
 import {
   CRITICALITIES,
   EQUIPMENT_STATUSES,
@@ -68,7 +68,9 @@ export function EquipmentDetailPage() {
     ? Number(params.get("days"))
     : 30;
   const latest = item.data?.latest_reading?.recorded_at ?? null;
-  const readings = useReadings(code, latest ? windowBounds(latest, days) : null);
+  const bounds = latest ? windowBounds(latest, days) : null;
+  const readings = useReadings(code, bounds);
+  const anomalies = useAnomalies(code, bounds);
 
   const back = (
     <Link to="/equipment" className={`inline-flex items-center gap-1 text-sm ${LINK}`}>
@@ -131,12 +133,23 @@ export function EquipmentDetailPage() {
             ))}
           </dl>
         )}
+        {reading && (
+          <p className="mt-3 text-sm text-ink">
+            Anomaly detection:{" "}
+            {e.anomalies_last_30_days === 0
+              ? "no reading flagged in the last 30 days"
+              : `${e.anomalies_last_30_days} ${
+                  e.anomalies_last_30_days === 1 ? "reading" : "readings"
+                } flagged in the last 30 days`}
+          </p>
+        )}
         <p className="mt-3 text-xs text-ink-muted">
           {e.latest_reading
             ? `Latest reading ${formatDateTimeUtc(e.latest_reading.recorded_at)}. `
             : ""}
-          Ranges are simulated for this equipment type, not manufacturer data; a reading outside
-          them is a warning, not a diagnosis.
+          Ranges are simulated for this equipment type, not manufacturer data. A reading outside
+          them, or flagged by the statistical anomaly detection (a spike, or a drift the way wear
+          moves the sensors), is a warning to look at the equipment, not a diagnosis.
         </p>
       </section>
 
@@ -181,7 +194,9 @@ export function EquipmentDetailPage() {
                   type="button"
                   aria-pressed={w.days === days}
                   onClick={() =>
-                    setParams(w.days === 30 ? {} : { days: String(w.days) }, { replace: true })
+                    setParams(w.days === 30 ? {} : { days: String(w.days) }, {
+                      replace: true,
+                    })
                   }
                   className={`rounded-md border px-3 py-1 text-sm transition-colors ${
                     w.days === days
@@ -206,8 +221,13 @@ export function EquipmentDetailPage() {
               {formatDateTimeUtc(readings.data.start)} to {formatDateTimeUtc(readings.data.end)}
               {readings.data.truncated && " · showing the first 5,000 readings of this window"}
             </p>
-            <ReadingCharts series={readings.data} />
-            <ReadingTable series={readings.data} />
+            {anomalies.isError && (
+              <p className="text-xs text-warn">
+                Anomaly flags could not be loaded; the readings below are complete.
+              </p>
+            )}
+            <ReadingCharts series={readings.data} anomalies={anomalies.data?.anomalies} />
+            <ReadingTable series={readings.data} anomalies={anomalies.data?.anomalies} />
           </>
         )}
       </section>

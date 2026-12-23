@@ -6,7 +6,12 @@ from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.domain.listing import like_pattern
-from app.modules.equipment.models import Equipment, EquipmentReading, EquipmentType
+from app.modules.equipment.models import (
+    Equipment,
+    EquipmentAnomaly,
+    EquipmentReading,
+    EquipmentType,
+)
 from app.modules.fleet.models import Vessel
 from app.modules.maintenance.models import MaintenanceOrder
 
@@ -94,5 +99,31 @@ def readings(
 def open_order_count(session: Session, equipment_id: int) -> int:
     statement = select(func.count()).where(
         MaintenanceOrder.equipment_id == equipment_id, MaintenanceOrder.status.in_(OPEN_ORDER)
+    )
+    return session.scalar(statement)
+
+
+def anomalies(
+    session: Session, equipment_id: int, start: datetime, end: datetime, limit: int
+) -> list[EquipmentAnomaly]:
+    """Flags in [start, end), oldest first, at most limit + 1 rows."""
+    statement = (
+        select(EquipmentAnomaly)
+        .where(
+            EquipmentAnomaly.equipment_id == equipment_id,
+            EquipmentAnomaly.recorded_at >= start,
+            EquipmentAnomaly.recorded_at < end,
+        )
+        .order_by(EquipmentAnomaly.recorded_at)
+        .limit(limit + 1)
+    )
+    return list(session.scalars(statement))
+
+
+def anomaly_count(session: Session, equipment_id: int, start: datetime, end: datetime) -> int:
+    statement = select(func.count()).where(
+        EquipmentAnomaly.equipment_id == equipment_id,
+        EquipmentAnomaly.recorded_at >= start,
+        EquipmentAnomaly.recorded_at < end,
     )
     return session.scalar(statement)

@@ -16,6 +16,7 @@ from app.modules.auth.router import client_info
 from app.modules.equipment import service
 from app.modules.equipment.repository import SORT_COLUMNS
 from app.modules.equipment.schemas import (
+    AnomalySeries,
     Criticality,
     EquipmentDetail,
     EquipmentOut,
@@ -134,6 +135,38 @@ def get_readings(
     """Sensor readings, oldest first. Without start and end: the 30 days up to the latest one."""
     try:
         return service.get_readings(db, code, start, end, limit)
+    except service.EquipmentNotFoundError as error:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from None
+    except service.ReadingWindowError as error:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)) from None
+
+
+@router.get(
+    "/{code}/anomalies",
+    response_model=AnomalySeries,
+    responses={**DENIED, **NOT_FOUND, 422: {"description": "Invalid window"}},
+)
+def get_anomalies(
+    code: str,
+    _: Reader,
+    db: Db,
+    start: Annotated[
+        datetime | None,
+        Query(description="Inclusive, with time zone", examples=["2026-11-01T00:00:00Z"]),
+    ] = None,
+    end: Annotated[
+        datetime | None,
+        Query(description="Exclusive, with time zone", examples=["2026-12-01T00:00:00Z"]),
+    ] = None,
+    limit: Annotated[int, Query(ge=1, le=5000, description="Most flags returned")] = 1000,
+) -> AnomalySeries:
+    """Readings flagged by the statistical anomaly detection, oldest first.
+
+    Same window as the readings: without start and end, the 30 days up to the latest reading.
+    A flag is a warning to look at the equipment, not a diagnosis. The data is simulated.
+    """
+    try:
+        return service.get_anomalies(db, code, start, end, limit)
     except service.EquipmentNotFoundError as error:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from None
     except service.ReadingWindowError as error:

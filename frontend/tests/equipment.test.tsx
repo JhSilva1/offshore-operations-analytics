@@ -2,7 +2,12 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import type { Equipment, EquipmentDetail, ReadingSeries } from "../src/features/equipment/model.ts";
+import type {
+  AnomalySeries,
+  Equipment,
+  EquipmentDetail,
+  ReadingSeries,
+} from "../src/features/equipment/model.ts";
 import { flagOf, windowBounds } from "../src/features/equipment/model.ts";
 import { ADMIN, VIEWER, mockApi, renderApp, requests } from "./helpers.tsx";
 
@@ -44,6 +49,7 @@ const DETAIL: EquipmentDetail = {
   },
   health: "warning",
   open_maintenance_orders: 1,
+  anomalies_last_30_days: 1,
 };
 
 const SERIES: ReadingSeries = {
@@ -66,6 +72,24 @@ const SERIES: ReadingSeries = {
       pressure_bar: "6.1",
       vibration_mm_s: "3.2",
       operating_hours: "18250.5",
+    },
+  ],
+};
+
+const FLAGS: AnomalySeries = {
+  equipment_code: PUMP.code,
+  start: SERIES.start,
+  end: SERIES.end,
+  detector_version: "robust-z-1",
+  truncated: false,
+  anomalies: [
+    {
+      recorded_at: "2026-11-30T06:00:00Z",
+      kind: "drift",
+      sensor: "temperature",
+      value: "74.20",
+      baseline: "61.50",
+      score: "2.10",
     },
   ],
 };
@@ -124,6 +148,7 @@ describe("equipment detail", () => {
       "GET /auth/me": { status: 200, body: VIEWER },
       [`GET /equipment/${PUMP.code}`]: { status: 200, body: DETAIL },
       [`GET /equipment/${PUMP.code}/readings`]: { status: 200, body: SERIES },
+      [`GET /equipment/${PUMP.code}/anomalies`]: { status: 200, body: FLAGS },
     });
     renderApp(`/equipment/${PUMP.code}`);
     expect(
@@ -137,6 +162,49 @@ describe("equipment detail", () => {
     expect(first?.params.get("start")).toBe("2026-10-31T06:00:01.000Z");
     const table = screen.getByRole("table", { name: /Sensor readings/ });
     expect(within(table).getAllByRole("row")[1]).toHaveTextContent("Above range");
+  });
+
+  it("marks the readings the anomaly detection flagged, for the same window", async () => {
+    const fetchMock = mockApi({
+      "GET /auth/me": { status: 200, body: VIEWER },
+      [`GET /equipment/${PUMP.code}`]: { status: 200, body: DETAIL },
+      [`GET /equipment/${PUMP.code}/readings`]: { status: 200, body: SERIES },
+      [`GET /equipment/${PUMP.code}/anomalies`]: { status: 200, body: FLAGS },
+    });
+    renderApp(`/equipment/${PUMP.code}`);
+    expect(
+      await screen.findByText("Anomaly detection: 1 reading flagged in the last 30 days"),
+    ).toBeInTheDocument();
+    expect(await screen.findByText(/1 flagged by anomaly detection/)).toBeInTheDocument();
+    const table = screen.getByRole("table", { name: /Sensor readings/ });
+    const rows = within(table).getAllByRole("row");
+    expect(rows[1]).toHaveTextContent("Drift · temperature"); // newest first
+    expect(rows[2]).toHaveTextContent("—");
+    const [flags] = requests(fetchMock, `/equipment/${PUMP.code}/anomalies`);
+    const [readings] = requests(fetchMock, `/equipment/${PUMP.code}/readings`);
+    expect(flags?.params.get("start")).toBe(readings?.params.get("start"));
+    expect(flags?.params.get("end")).toBe(readings?.params.get("end"));
+  });
+
+  it("still shows the readings when the anomaly flags fail", async () => {
+    mockApi({
+      "GET /auth/me": { status: 200, body: VIEWER },
+      [`GET /equipment/${PUMP.code}`]: {
+        status: 200,
+        body: { ...DETAIL, anomalies_last_30_days: 0 },
+      },
+      [`GET /equipment/${PUMP.code}/readings`]: { status: 200, body: SERIES },
+      [`GET /equipment/${PUMP.code}/anomalies`]: {
+        status: 500,
+        body: { detail: "Boom" },
+      },
+    });
+    renderApp(`/equipment/${PUMP.code}`);
+    expect(
+      await screen.findByText("Anomaly detection: no reading flagged in the last 30 days"),
+    ).toBeInTheDocument();
+    expect(await screen.findByText(/Anomaly flags could not be loaded/)).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: /Sensor readings/ })).toBeInTheDocument();
   });
 
   it("changes the reading window", async () => {
@@ -171,7 +239,10 @@ describe("equipment detail", () => {
   it("shows the API's message for an unknown code", async () => {
     mockApi({
       "GET /auth/me": { status: 200, body: VIEWER },
-      "GET /equipment/SIM-XX": { status: 404, body: { detail: "Equipment SIM-XX not found" } },
+      "GET /equipment/SIM-XX": {
+        status: 404,
+        body: { detail: "Equipment SIM-XX not found" },
+      },
     });
     renderApp("/equipment/SIM-XX");
     expect(await screen.findByRole("alert")).toHaveTextContent("Equipment SIM-XX not found");
