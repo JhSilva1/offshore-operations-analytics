@@ -57,7 +57,7 @@ Sample questions for the gate:
 3. Which vessels were over budget in Q3 2026?
 4. How many maintenance orders are overdue now, and on which equipment?
 5. What were fleet MTBF and MTTR in the default period?
-6. What anomalies did SIM-PSV-02-GE1 have in the last 30 days?
+6. What anomalies did SIM-PSV-01-ME2 have in the last 30 days?
 7. Compare operating cost of SIM-PSV-02 and SIM-PSV-03 in 2026.
 
 ## Backlog

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 6, step 6.4)
+
+- Assistant tools (`backend/app/modules/assistant/tools.py`), a closed list of six read-only queries: `get_kpis`, `fuel_by_vessel`, `cost_vs_budget`, `overdue_orders`, `equipment_anomalies`, `list_vessels`. They reuse the dashboard's reference queries and the API services, so their numbers equal the pages'. Each needs the permission of the matching page, validates its arguments (codes and dates only, no unknown fields) and returns a citation (tool, source, period or date, subject).
+- Tools run in a `READ ONLY` database transaction: a tool that tries to write is stopped by PostgreSQL.
+- Guardrails (`guardrails.py`): requests to change data and SQL are refused before any model call; numbers in an answer that no tool result supports are reported.
+- Tests: `tests/unit/test_assistant_guardrails.py` and `tests/integration/test_assistant_tools.py` (tool values equal the dashboard API, Viewer refused costs, unknown tools and injected arguments refused, a writing tool stopped).
+
+### Changed (phase 6, step 6.4)
+
+- Sample question 6 now asks about SIM-PSV-01-ME2, which has flags in the last 30 days of the seed-42 data.
+
 ### Added (phase 6, step 6.3)
 
 - LLM client for any OpenAI-compatible chat endpoint (`backend/app/integrations/llm.py`): temperature 0, tool calls read from text or object arguments, clear errors for unreachable or slow endpoints and unreadable answers, the key only in the request header. `FakeLlm` plays scripted replies in tests; no test calls a real model.
