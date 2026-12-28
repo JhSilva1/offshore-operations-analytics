@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Phase 7 done (2026-12-28)
+
+- ADR-0013: read-only missions (D21), alerts raised by fixed rules after the ETL (D22), CSV exports and a Power BI page as advanced reports (D23), simulated HSE and the permission `hse:read`.
+- README (English and Portuguese): missions, alerts, HSE, audit log and the wider CSV exports in "What it does"; screenshots of the mission timeline, alerts, HSE and the Power BI page "Missions & HSE"; limitations updated; phase 7 marked done.
+- ROADMAP and PROJECT_STATUS: phase 7 done; phase 8 waits for the owner's decision.
+
 ### Added (phase 7, step 7.8b)
 
 - Power BI: tables `fact_mission`, `fact_hse_event` and `fact_hse_hours` with 6 relationships and 13 measures (missions completed, on time %, average delay, cost variance; hours worked, HSE events, recordable and lost-time injuries, near misses, days lost, and the three rates per 200,000 hours), and a fifth page "Missions & HSE". `docs/bi.md` has the DAX check query and the expected values.

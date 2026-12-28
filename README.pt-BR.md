@@ -22,7 +22,7 @@ O OOAD é uma plataforma web para monitorar e analisar operações simuladas de 
 | 4 | MVP: dashboard, frota, equipamentos, manutenção, combustível, custos, login e perfis | Concluída |
 | 5 | Business intelligence: modelo estrela e Power BI | Concluída |
 | 6 | IA: detecção de anomalias e assistente | Concluída |
-| 7 | Missões, HSE, relatórios avançados, alertas | Planejada (opcional) |
+| 7 | Missões, HSE, alertas, log de auditoria, relatórios avançados | Concluída |
 | 8 | Qualidade, publicação, deploy opcional no Azure | Planejada (opcional) |
 
 O andamento dia a dia, com a evidência de cada etapa, está em [PROJECT_STATUS.md](PROJECT_STATUS.md) (em inglês).
@@ -35,14 +35,20 @@ O andamento dia a dia, com a evidência de cada etapa, está em [PROJECT_STATUS.
 - **Manutenção:** ordens de serviço com filtros e sinal de atraso; abrir, iniciar, concluir e cancelar; confiabilidade por embarcação e tipo de equipamento.
 - **Combustível e custos:** tendência de consumo, consumo por modo de operação, CO₂ estimado, lançamentos de custo e custo contra orçamento por mês e categoria.
 - **Login e perfis:** cinco perfis com permissões diferentes. A sessão fica num cookie httpOnly; o Visualizador não vê custos nem exporta; toda alteração e toda exportação ficam na auditoria.
-- **Exportação CSV** das listas filtradas de embarcações, combustível e custos, para os perfis que podem exportar.
+- **Exportação CSV** das listas filtradas de embarcações, combustível, custos, missões, alertas, eventos de HSE e auditoria, para os perfis que podem exportar; todo download é auditado.
 - **Detecção de anomalias:** estatística marca picos e desvios lentos dos sensores antes das falhas (72 de 73 desvios encontrados, aviso mediano de 4,8 dias nos dados simulados); os alertas aparecem na página do equipamento.
 - **Assistente:** perguntas em inglês respondidas por um modelo local (Ollama, gratuito, nada sai da máquina) que só pode chamar seis ferramentas somente leitura; todo número é conferido contra o resultado das ferramentas e mostrado com a fonte; pedidos para alterar dados e SQL são recusados. Um resumo executivo do período no dashboard segue as mesmas regras.
+- **Missões:** lista, detalhe, desempenho (% no prazo, atraso, variação de custo) e uma linha do tempo de seis semanas por embarcação; só leitura, vêm do pipeline.
+- **Alertas:** quatro regras fixas os geram depois de cada carga (episódios de anomalia nos sensores, estouro de orçamento, manutenção atrasada, equipamento em falha); o menu mostra quantos aguardam; os perfis autorizados reconhecem e resolvem, e toda ação é auditada.
+- **HSE:** eventos de segurança e horas trabalhadas simulados; taxas de lesões registráveis, com afastamento e de quase acidentes por 200.000 horas, por mês e por embarcação, e dias desde o último afastamento. Simulado, marcado como sem valor de referência.
+- **Log de auditoria:** quem fez o quê e quando, para o administrador; o registro só aceita inclusões no banco.
 - **Gráficos acessíveis:** todo gráfico tem uma visão em tabela com os mesmos números, e toda página tem estados de carregamento, vazio e erro.
 
 | Leituras de equipamento | Ordens de manutenção | Custo contra orçamento |
 | --- | --- | --- |
 | ![Leituras de sensores de um gerador diesel simulado em um ano, com os pontos fora da faixa marcados](docs/images/equipment-readings.png) | ![Lista de ordens de manutenção com filtros e sinal de atraso](docs/images/maintenance.png) | ![Página de custos com variação orçamentária e custo mensal contra orçamento](docs/images/costs.png) |
+| **Linha do tempo das missões** | **Alertas** | **HSE** |
+| ![Gráfico de Gantt de seis semanas com uma faixa por embarcação; missões concluídas, em andamento e planejadas, e o tempo após o fim planejado listrado](docs/images/missions-timeline.jpg) | ![Página de alertas com contagens por gravidade, filtros e alertas com links e botões de reconhecer e resolver](docs/images/alerts.jpg) | ![Página de HSE com as taxas de lesões registráveis, com afastamento e de quase acidentes, dias desde o último afastamento e quase acidentes e lesões por mês](docs/images/hse.jpg) |
 
 A interface está em inglês.
 
@@ -54,13 +60,15 @@ Perguntas sobre os dados simulados, respondidas por um modelo local pequeno com 
 
 ## Relatório Power BI
 
-Quatro páginas sobre um modelo estrela de views (4 dimensões, 5 fatos) que o Power BI lê com um papel de banco somente leitura. Todo número nelas é igual ao da API para o mesmo período e embarcação. Como é construído e conferido: [docs/bi.md](docs/bi.md) (em inglês).
+Cinco páginas sobre um modelo estrela de views (4 dimensões, 8 fatos) que o Power BI lê com um papel de banco somente leitura. Todo número nelas é igual ao da API para o mesmo período e embarcação. Como é construído e conferido: [docs/bi.md](docs/bi.md) (em inglês).
 
 | Executivo | Combustível e CO₂ |
 | --- | --- |
 | ![Página executiva do Power BI com os 8 KPIs, utilização e custo contra orçamento por mês](docs/images/powerbi-executive.jpg) | ![Página de combustível do Power BI com consumo por mês e por modo de operação](docs/images/powerbi-fuel.jpg) |
 | **Manutenção e confiabilidade** | **Custo contra orçamento** |
 | ![Página de manutenção do Power BI com falhas por mês e MTBF por tipo de equipamento](docs/images/powerbi-maintenance.jpg) | ![Página de custos do Power BI com custo contra orçamento por mês e custo por categoria](docs/images/powerbi-cost.jpg) |
+| **Missões e HSE** | |
+| ![Página do Power BI com o desempenho das missões e as taxas de HSE, missões no prazo e quase acidentes e lesões por mês, e uma tabela por embarcação](docs/images/powerbi-missions-hse.jpg) | |
 
 ## Stack
 
@@ -122,7 +130,9 @@ A documentação da API (Swagger) fica em <http://localhost:8000/docs>. Como rod
 - A interface está só em inglês e só em tema escuro.
 - O assistente precisa de um modelo local (Ollama) ou de um gratuito na nuvem; num processador, uma resposta leva de um a dois minutos.
 - A sessão dura 60 minutos, sem refresh token.
-- No MVP só embarcações e ordens de manutenção podem ser editadas; os demais dados vêm do pipeline.
+- No portal só se alteram embarcações, ordens de manutenção e o estado dos alertas; missões, HSE e o resto vêm do pipeline.
+- Eventos e taxas de HSE são simulados; as taxas não servem de referência para nenhuma frota real.
+- Os alertas são gerados por um comando rodado depois de cada carga, não de forma contínua.
 
 ## Licença
 

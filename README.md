@@ -22,7 +22,7 @@ OOAD is a web platform for monitoring and analyzing simulated offshore support o
 | 4 | MVP: dashboard, fleet, equipment, maintenance, fuel, costs, sign-in and roles | Done |
 | 5 | Business intelligence: star schema and Power BI | Done |
 | 6 | AI: anomaly detection and assistant | Done |
-| 7 | Missions, HSE, advanced reports, alerts | Planned (optional) |
+| 7 | Missions, HSE, alerts, audit log, advanced reports | Done |
 | 8 | Quality, publication, optional Azure deployment | Planned (optional) |
 
 Day-by-day progress, with the evidence for each step: [PROJECT_STATUS.md](PROJECT_STATUS.md).
@@ -35,14 +35,20 @@ Day-by-day progress, with the evidence for each step: [PROJECT_STATUS.md](PROJEC
 - **Maintenance:** work orders with filters and overdue flags, open, start, complete and cancel; reliability per vessel and equipment type.
 - **Fuel and costs:** consumption trend, consumption per operating mode, estimated CO₂, cost lines, and cost against budget by month and category.
 - **Sign-in and roles:** five roles with different permissions. The session lives in an httpOnly cookie; a Viewer sees no costs and exports nothing; every change and every export is audited.
-- **CSV exports** of the filtered vessel, fuel and cost lists, for the roles allowed to export.
+- **CSV exports** of the filtered vessels, fuel, costs, missions, alerts, HSE events and audit log, for the roles allowed to export; every download is audited.
 - **Anomaly detection:** statistics flag sensor spikes and slow drifts before failures (72 of 73 drifts found, median 4.8 days of warning on the simulated data); flags show on the equipment page.
 - **Assistant:** questions in plain English answered by a local model (Ollama, free, nothing leaves the machine) that can only call six read-only tools; every figure is checked against the tool results and shown with its source; requests to change data and SQL are refused. An executive summary of the period on the dashboard follows the same rules.
+- **Missions:** list, detail, performance (on time %, delay, cost variance) and a six-week timeline per vessel; read only, they come from the pipeline.
+- **Alerts:** four fixed rules raise them after each data load (sensor anomaly episodes, budget overruns, overdue maintenance, failed equipment); the menu shows how many wait; roles allowed acknowledge and resolve them, and every action is audited.
+- **HSE:** simulated safety events and hours worked; recordable injury, lost-time injury and near-miss rates per 200,000 hours, month by month and per vessel, days since the last lost-time injury. Simulated, labelled as no benchmark.
+- **Audit log:** who did what and when, for the administrator; the trail is append-only in the database.
 - **Accessible charts:** every chart has a table view with the same numbers, and every page has loading, empty and error states.
 
 | Equipment readings | Maintenance orders | Cost against budget |
 | --- | --- | --- |
 | ![Sensor readings of a simulated diesel generator over one year, with out-of-range points marked](docs/images/equipment-readings.png) | ![Maintenance order list with filters and overdue flags](docs/images/maintenance.png) | ![Costs page with budget variance and monthly cost against budget](docs/images/costs.png) |
+| **Mission timeline** | **Alerts** | **HSE** |
+| ![Gantt chart of six weeks with one lane per vessel; completed, in-progress and planned missions, and the time past the planned end striped](docs/images/missions-timeline.jpg) | ![Alerts page with counts by severity, filters, and alerts with links and Acknowledge and Resolve buttons](docs/images/alerts.jpg) | ![HSE page with recordable injury, lost-time and near-miss rates, days since a lost-time injury and near misses and injuries by month](docs/images/hse.jpg) |
 
 ## Assistant
 
@@ -52,13 +58,15 @@ Questions about the simulated data, answered by a small local model with read-on
 
 ## Power BI report
 
-Four pages built on a star schema of views (4 dimensions, 5 facts) that Power BI reads as a read-only database role. Every number on them equals the API for the same period and vessel. How it is built and checked: [docs/bi.md](docs/bi.md).
+Five pages built on a star schema of views (4 dimensions, 8 facts) that Power BI reads as a read-only database role. Every number on them equals the API for the same period and vessel. How it is built and checked: [docs/bi.md](docs/bi.md).
 
 | Executive | Fuel & CO₂ |
 | --- | --- |
 | ![Power BI executive page with the 8 KPIs, utilization and cost against budget by month](docs/images/powerbi-executive.jpg) | ![Power BI fuel page with consumption by month and by operating mode](docs/images/powerbi-fuel.jpg) |
 | **Maintenance & reliability** | **Cost vs budget** |
 | ![Power BI maintenance page with failures by month and MTBF by equipment type](docs/images/powerbi-maintenance.jpg) | ![Power BI cost page with cost against budget by month and cost by category](docs/images/powerbi-cost.jpg) |
+| **Missions & HSE** | |
+| ![Power BI page with mission performance and HSE rates, missions on time and near misses and injuries by month, and a table by vessel](docs/images/powerbi-missions-hse.jpg) | |
 
 ## Stack
 
@@ -120,7 +128,9 @@ API documentation (Swagger) runs at <http://localhost:8000/docs>. How to run the
 - The interface is in English only, with a dark theme only.
 - The assistant needs a local model (Ollama) or a free hosted one; on a CPU an answer takes about one to two minutes.
 - Sessions last 60 minutes, with no refresh token.
-- In the MVP only vessels and maintenance orders can be edited; the other data comes from the pipeline.
+- Only vessels, maintenance orders and the state of alerts can be changed in the portal; missions, HSE and the rest come from the pipeline.
+- HSE events and rates are simulated; the rates are no benchmark for any real fleet.
+- Alerts are raised by a command run after each data load, not continuously.
 
 ## License
 

@@ -4,7 +4,7 @@ Last updated: 2026-12-23
 
 ## Current phase
 
-**Phase 7 - Evolution (optional), in progress.** Plan approved on 2026-12-23: 8 steps, decisions D21 to D23. Phase 6 - AI done on 2026-12-23.
+**Phase 7 - Evolution done** (2026-12-28). Phase 8 is optional: it starts only with the owner's decision and an approved plan.
 
 ## Completed
 
@@ -56,6 +56,8 @@ Last updated: 2026-12-23
 | 2026-12-23 | Step 6.3 - LLM client (OpenAI-compatible), `LLM_*` settings, `FakeLlm`, `check-llm` | On Windows, inside the backend container with Ollama on the host: text reply in 30.2 s, tool request in 52.7 s with tool call `get_fleet_size`, "LLM check passed."; backend and frontend tests passed; commit `0d2ab11`, CI green |
 | 2026-12-23 | Step 6.2 - Anomalies in the API (`GET /api/v1/equipment/{code}/anomalies`, `anomalies_last_30_days`) and on the equipment page | On Windows: backend `pytest` 280 passed; frontend 93 passed (the sign-in test timed out once under the full run and passed alone; its wait is longer in 6.3); red rings shown for SIM-PSV-01-ME2; commit `04c5e0e`, CI green |
 | 2026-12-23 | Local model for the assistant: Ollama with `qwen3:4b` (2.5 GB, CPU) on the owner's Ryzen 5 4600G with 16 GB and integrated graphics | `ollama run qwen3:4b` answered on Windows |
+| 2026-12-28 | **Phase 7 done** - gate met: missions, alerts, HSE and audit pages navigable and tested (backend, frontend, pipelines and CI green at every step); advanced reports: CSV for missions, alerts, HSE events and the audit log, and the Power BI page "Missions & HSE" | ADR-0013; README with the new pages |
+| 2026-12-28 | Step 7.8b - Power BI page "Missions & HSE": 3 tables, 6 relationships, 13 measures | In Power BI Desktop the DAX query gave 427, 23.0%, 7.6 h, 4.48%, 2,223,600 h, 2.16, 0.90 and 16.46 for Dec 2025 to Nov 2026, the expected values; the page showed the same; commit `2b8e457`, CI green |
 | 2026-12-28 | Step 7.8a - Star views `fact_mission`, `fact_hse_event`, `fact_hse_hours` (migration `0011`), equal to the reference queries; alerts CSV export | Owner ran the migration and the backend, star schema and frontend tests; commit `7c894c8`, CI green |
 | 2026-12-28 | Step 7.7 - HSE rates (reference queries `hse_rates`, `hse_monthly`, `hse_by_vessel`), HSE API and page, permission `hse:read` (migration `0010`) | Owner ran the migration, the backend, KPI reference and frontend tests and checked the page (TRIR 2.16 for Dec 2025 to Nov 2026); commit `698f1b5`, CI green |
 | 2026-12-28 | Step 7.6 - HSE data: migration `0009`, generator (own stream; the 9 other files byte-identical), ETL | On Windows: migration `0008 -> 0009`; ETL inserted 288 worked-hours rows and 1,065 events, every other table unchanged; backend 413 passed; pipelines 197 passed; commit `6252165`, CI green |
@@ -75,11 +77,11 @@ Last updated: 2026-12-23
 
 ## In progress
 
-- Step 7.8b - Power BI page "Missions & HSE": three model tables, 13 measures, the page; to be checked in Power BI Desktop against docs/bi.md.
+Nothing.
 
 ## Next steps
 
-1. Step 7.8c - ADR-0013, README, ROADMAP and close of phase 7.
+1. Owner's decision: phase 8 (end-to-end tests, security review, demo video, optional Azure deployment only if costs are approved), or stop here.
 
 ## Pending decisions
 
