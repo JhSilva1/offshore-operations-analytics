@@ -15,6 +15,8 @@ import { OrderFormPage } from "../features/maintenance/OrderFormPage.tsx";
 import { OrdersListPage } from "../features/maintenance/OrdersListPage.tsx";
 import { AlertsPage } from "../features/alerts/AlertsPage.tsx";
 import { AuditPage } from "../features/audit/AuditPage.tsx";
+import { HseEventsPage } from "../features/hse/HseEventsPage.tsx";
+import { HsePage } from "../features/hse/HsePage.tsx";
 import { ReliabilityPage } from "../features/maintenance/ReliabilityPage.tsx";
 import { MissionDetailPage } from "../features/missions/MissionDetailPage.tsx";
 import { MissionPerformancePage } from "../features/missions/MissionPerformancePage.tsx";
@@ -83,6 +85,10 @@ export function App() {
           <Route path="timeline" element={guard("missions:read", <MissionTimelinePage />)} />
           <Route path="performance" element={guard("missions:read", <MissionPerformancePage />)} />
           <Route path=":code" element={guard("missions:read", <MissionDetailPage />)} />
+        </Route>
+        <Route path="hse">
+          <Route index element={guard("hse:read", <HsePage />)} />
+          <Route path="events" element={guard("hse:read", <HseEventsPage />)} />
         </Route>
         <Route path="audit" element={guard("audit:read", <AuditPage />)} />
         <Route path="alerts" element={guard("alerts:read", <AlertsPage />)} />

@@ -56,6 +56,7 @@ Last updated: 2026-12-23
 | 2026-12-23 | Step 6.3 - LLM client (OpenAI-compatible), `LLM_*` settings, `FakeLlm`, `check-llm` | On Windows, inside the backend container with Ollama on the host: text reply in 30.2 s, tool request in 52.7 s with tool call `get_fleet_size`, "LLM check passed."; backend and frontend tests passed; commit `0d2ab11`, CI green |
 | 2026-12-23 | Step 6.2 - Anomalies in the API (`GET /api/v1/equipment/{code}/anomalies`, `anomalies_last_30_days`) and on the equipment page | On Windows: backend `pytest` 280 passed; frontend 93 passed (the sign-in test timed out once under the full run and passed alone; its wait is longer in 6.3); red rings shown for SIM-PSV-01-ME2; commit `04c5e0e`, CI green |
 | 2026-12-23 | Local model for the assistant: Ollama with `qwen3:4b` (2.5 GB, CPU) on the owner's Ryzen 5 4600G with 16 GB and integrated graphics | `ollama run qwen3:4b` answered on Windows |
+| 2026-12-28 | Step 7.6 - HSE data: migration `0009`, generator (own stream; the 9 other files byte-identical), ETL | On Windows: migration `0008 -> 0009`; ETL inserted 288 worked-hours rows and 1,065 events, every other table unchanged; backend 413 passed; pipelines 197 passed; commit `6252165`, CI green |
 | 2026-12-28 | Step 7.5 - Audit log API and page (`audit:read`): filters, labels and links, CSV export (audited); the trail stays append-only | Owner checked the page as administrator (alert acknowledgements and resolutions listed with the note); commit `4162826`, CI green |
 | 2026-12-28 | Step 7.4 - Alerts API and page: list, summary, acknowledge and resolve (audited, 409 when repeated), count in the menu; budget amounts hidden without `costs:read` | Owner acknowledged and resolved alerts as the maintenance analyst and checked the viewer sees no buttons and no amounts; commit `eca6888`, CI green |
 | 2026-12-28 | Step 7.3 - Alert rules (`python -m ooad_pipelines.alerts`), migration `0008` | On Windows: backend 400 passed, pipelines 191 passed; first run raised 103 alerts (68 anomaly episodes with 12 open, 18 budget overruns, 16 overdue orders, 1 failed machine), the second raised 0; commit `c9c9156`, CI green |
@@ -72,12 +73,11 @@ Last updated: 2026-12-23
 
 ## In progress
 
-- Step 7.6 - HSE data: migration `0009` (`hse_events`, `hse_worked_hours`), generator (own random stream), ETL and tests.
+- Step 7.7 - HSE API and page: rates per 200,000 hours (reference queries), days since the last lost-time injury, events list; permission `hse:read` (migration `0010`).
 
 ## Next steps
 
-1. Step 7.7 - HSE API and page: events by month and type, days since the last lost-time incident, rate per 200,000 simulated hours.
-2. Step 7.8 - Reports and acceptance: CSV of alerts and HSE, Power BI page for missions and HSE (D23), ADR-0013, docs, close of the phase.
+1. Step 7.8 - Reports and acceptance: CSV of alerts and HSE, Power BI page for missions and HSE (D23), ADR-0013, docs, close of the phase.
 
 ## Pending decisions
 

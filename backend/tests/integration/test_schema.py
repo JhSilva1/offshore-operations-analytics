@@ -123,7 +123,7 @@ def test_reference_data_is_loaded(db):
         )
     ).one()
 
-    assert tuple(counts) == (5, 19, 5, 6, 4, 7, 6)
+    assert tuple(counts) == (5, 20, 5, 6, 4, 7, 6)
 
 
 def test_viewer_can_only_read_and_cannot_see_cost_details(db):

@@ -33,6 +33,7 @@ The dashboard endpoints (permission `dashboard:read`) run these same queries:
 | `GET /api/v1/fuel/monthly` | Per calendar month: `fuel_consumption.sql` and `co2_emissions.sql`; permission `fuel:read` |
 | `GET /api/v1/costs/summary` | Total cost (`total_operating_cost.sql`) split by category, vessel and cost center (`cost_by_*.sql`); permission `costs:read` |
 | `GET /api/v1/missions/performance` | Completed missions: on time, average delay and, with `costs:read`, cost variance (`mission_performance.sql`), plus one row per mission type (`missions_by_type.sql`); permission `missions:read` |
+| `GET /api/v1/hse/summary` | HSE rates of the period (`hse_rates.sql`), month by month (`hse_monthly.sql`) and per vessel (`hse_by_vessel.sql`), plus days since the last lost-time injury and open investigations; permission `hse:read` |
 | `GET /api/v1/costs/monthly` | Per calendar month: total cost and `budget_variance.sql`, plus the variance of the whole period; permission `costs:read` |
 
 Parameters: `start` (inclusive), `end` (exclusive), `vessel_code`. Without them, the period is
@@ -190,6 +191,25 @@ definition of the KPI it splits, and a test checks that the rows add up to that 
   figure is not a target for any real operation. `missions_by_type.sql` gives one row per
   mission type, also types without completed missions, and adds up to the fleet row.
 - **SQL:** `analytics/sql/kpi/mission_performance.sql`, `missions_by_type.sql`
+
+## HSE rates
+
+- **Question:** how often do people get hurt, or nearly hurt, for the hours they work?
+- **Formula:** events that occurred in the period x 200,000 / hours worked in the months of the
+  period. 200,000 hours is a common convention for safety rates (about 100 people working a full
+  year); it only sets the scale.
+  - Recordable injury rate = (medical treatment + lost-time injuries) x 200,000 / hours.
+    First aid is not recordable.
+  - Lost-time injury rate = lost-time injuries x 200,000 / hours.
+  - Near-miss rate = near misses x 200,000 / hours. More reported near misses usually means
+    more reporting, not more danger: read it next to the injury rates.
+- **Days since a lost-time injury:** whole days from the latest one (up to now, UTC) to today,
+  whatever the period chosen; for one vessel, that vessel's latest.
+- **Notes:** hours come from `hse_worked_hours` (people on board each day x 12 h, simulated:
+  `docs/simulation-assumptions.md`). Monthly rates do not average to the period's rate; divide
+  the sums. A vessel with few hours gets a high rate from a single injury. All figures come from
+  simulated data and are **not** benchmarks for any real fleet.
+- **SQL:** `analytics/sql/kpi/hse_rates.sql`, `hse_monthly.sql`, `hse_by_vessel.sql`
 
 ## Not in the MVP
 

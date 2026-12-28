@@ -21,6 +21,7 @@ from app.modules.equipment.router import router as equipment_router
 from app.modules.fleet.router import router as fleet_router
 from app.modules.fuel.router import router as fuel_router
 from app.modules.health.router import router as health_router
+from app.modules.hse.router import router as hse_router
 from app.modules.maintenance.router import router as maintenance_router
 from app.modules.missions.router import router as missions_router
 
@@ -38,6 +39,7 @@ ROUTERS = [
     missions_router,
     alerts_router,
     audit_router,
+    hse_router,
     fuel_router,
     costs_router,
     assistant_router,

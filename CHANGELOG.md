@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 7, step 7.7)
+
+- HSE KPIs (`docs/kpi-catalog.md#hse-rates`): reference queries `hse_rates.sql`, `hse_monthly.sql` and `hse_by_vessel.sql` (recordable injury, lost-time injury and near-miss rates per 200,000 hours worked), checked against pandas in `test_kpi_reference.py`.
+- Migration `0010`: permission `hse:read`, for every role.
+- HSE API, read only: `GET /api/v1/hse/summary` (rates, month by month, per vessel, days since the last lost-time injury, open investigations), `GET /api/v1/hse/events` (filters by type, severity, investigation, vessel, days and text) and `GET /api/v1/hse/events/export.csv` with `reports:export` (audited).
+- "HSE" page in the portal: Rates (indicator cards, near misses and injuries per month with the table, vessels by recordable injury rate) and Events (filters, links to missions and equipment, CSV). Simulated data, labelled as no benchmark.
+
 ### Added (phase 7, step 7.6)
 
 - Simulated HSE data (`docs/simulation-assumptions.md`): the generator writes `hse_worked_hours.csv` (288 rows on seed 42: hours worked per vessel and month, from the people on board each day) and `hse_events.csv` (1,065 events: observations, near misses, injuries by care needed, property damage, environmental), from its own random stream; every other generated file is byte-identical to before. A planted hotspot vessel reports 2.5 times more events. All rates are assumptions of the simulation, not industry statistics.

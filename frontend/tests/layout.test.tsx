@@ -17,6 +17,7 @@ describe("app layout", () => {
       "Fleet",
       "Missions",
       "Alerts",
+      "HSE",
       "Equipment",
       "Maintenance",
       "Fuel",

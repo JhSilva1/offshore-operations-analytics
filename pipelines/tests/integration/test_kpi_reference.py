@@ -405,6 +405,61 @@ def test_mission_performance_and_by_type(etl_settings, frames, start, end, vesse
     assert sum(r["completed_on_time"] for r in by_type) == row["completed_on_time"]
 
 
+RECORDABLE = {"medical_treatment", "lost_time_injury"}
+
+
+def _hse_scope(frames, start, end, vessel):
+    codes = _vessel_codes(frames, vessel)
+    hours = frames["hse_worked_hours"]
+    month = pd.to_datetime(hours["month"]).dt.date
+    hours = hours[(month >= start) & (month < end) & hours["vessel_code"].isin(codes)]
+    events = frames["hse_events"]
+    when = _ts(events["occurred_at"])
+    events = events[
+        (when >= pd.Timestamp(_utc(start)))
+        & (when < pd.Timestamp(_utc(end)))
+        & events["vessel_code"].isin(codes)
+    ]
+    return hours, events
+
+
+def _rate(count: int, hours: Decimal) -> Decimal | None:
+    return _round(Decimal(200_000) * count / hours, "0.01") if hours else None
+
+
+@pytest.mark.parametrize(("start", "end", "vessel"), SCENARIOS)
+def test_hse_rates_monthly_and_by_vessel(etl_settings, frames, start, end, vessel) -> None:
+    hours, events = _hse_scope(frames, start, end, vessel)
+    worked = sum(_dec(hours["worked_hours"]), Decimal(0))
+    types = events["event_type"]
+    recordable = int(types.isin(RECORDABLE).sum())
+    params = {"period_start": start, "period_end": end, "vessel_code": vessel}
+    row = run_kpi(etl_settings, "hse_rates", **params)
+    assert row["worked_hours"] == worked
+    assert row["events"] == len(events)
+    assert row["recordable_injuries"] == recordable
+    assert row["lost_time_injuries"] == int((types == "lost_time_injury").sum())
+    assert row["lost_days"] == sum(int(v) for v in events["lost_days"] if v != "")
+    assert row["trir"] == _rate(recordable, worked)
+    assert row["ltir"] == _rate(int((types == "lost_time_injury").sum()), worked)
+    assert row["near_miss_rate"] == _rate(int((types == "near_miss").sum()), worked)
+    if vessel is None and start.year == 2025:
+        assert row["lost_time_injuries"] > 0 and row["events"] > 500  # a year of the fleet
+
+    months = _rows(etl_settings, "hse_monthly", **params)
+    assert len(months) == (end.year - start.year) * 12 + end.month - start.month
+    assert sum(m["events"] for m in months) == row["events"]
+    assert sum((m["worked_hours"] for m in months), Decimal(0)) == worked
+    assert sum(m["recordable_injuries"] for m in months) == recordable
+
+    if vessel is None:
+        by_vessel = _rows(etl_settings, "hse_by_vessel", period_start=start, period_end=end)
+        assert sum(r["events"] for r in by_vessel) == row["events"]
+        assert sum((r["worked_hours"] for r in by_vessel), Decimal(0)) == worked
+        for r in by_vessel:
+            assert r["trir"] == _rate(r["recordable_injuries"], r["worked_hours"]), r
+
+
 def test_every_reference_query_is_tested() -> None:
     names = {path.stem for path in Path(KPI_SQL).glob("*.sql")}
     tested = {
@@ -412,5 +467,6 @@ def test_every_reference_query_is_tested() -> None:
         "co2_emissions", "mtbf", "mttr", "maintenance_compliance", "overdue_orders",
         "reliability_by_equipment", "fuel_by_day", "fuel_by_mode", "cost_by_category",
         "cost_by_vessel", "cost_by_cost_center", "mission_performance", "missions_by_type",
+        "hse_rates", "hse_monthly", "hse_by_vessel",
     }  # fmt: skip
     assert names == tested

@@ -15,6 +15,7 @@ const ALL_READS = [
   "fuel:read",
   "missions:read",
   "alerts:read",
+  "hse:read",
 ];
 
 export const ADMIN: User = {

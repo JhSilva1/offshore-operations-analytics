@@ -28,6 +28,8 @@ MULTI_ROW = {
     "cost_by_vessel",
     "cost_by_cost_center",
     "missions_by_type",
+    "hse_monthly",
+    "hse_by_vessel",
 }
 
 
