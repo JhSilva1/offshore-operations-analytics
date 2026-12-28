@@ -1,0 +1,151 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "a7c1e5d9f3b200000004",
+  "position": {
+    "x": 24,
+    "y": 176,
+    "width": 1872,
+    "height": 140,
+    "z": 3000,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_mission"
+                    }
+                  },
+                  "Property": "Missions completed"
+                }
+              },
+              "queryRef": "fact_mission.Missions completed",
+              "nativeQueryRef": "Missions completed"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_mission"
+                    }
+                  },
+                  "Property": "Missions on time %"
+                }
+              },
+              "queryRef": "fact_mission.Missions on time %",
+              "nativeQueryRef": "Missions on time %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_mission"
+                    }
+                  },
+                  "Property": "Average mission delay (h)"
+                }
+              },
+              "queryRef": "fact_mission.Average mission delay (h)",
+              "nativeQueryRef": "Average mission delay (h)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_mission"
+                    }
+                  },
+                  "Property": "Mission cost variance %"
+                }
+              },
+              "queryRef": "fact_mission.Mission cost variance %",
+              "nativeQueryRef": "Mission cost variance %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_hse_event"
+                    }
+                  },
+                  "Property": "Recordable injury rate"
+                }
+              },
+              "queryRef": "fact_hse_event.Recordable injury rate",
+              "nativeQueryRef": "Recordable injury rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_hse_event"
+                    }
+                  },
+                  "Property": "Lost-time injury rate"
+                }
+              },
+              "queryRef": "fact_hse_event.Lost-time injury rate",
+              "nativeQueryRef": "Lost-time injury rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_hse_event"
+                    }
+                  },
+                  "Property": "Near-miss rate"
+                }
+              },
+              "queryRef": "fact_hse_event.Near-miss rate",
+              "nativeQueryRef": "Near-miss rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_hse_event"
+                    }
+                  },
+                  "Property": "Days lost"
+                }
+              },
+              "queryRef": "fact_hse_event.Days lost",
+              "nativeQueryRef": "Days lost"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

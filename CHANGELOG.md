@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 7, step 7.8b)
+
+- Power BI: tables `fact_mission`, `fact_hse_event` and `fact_hse_hours` with 6 relationships and 13 measures (missions completed, on time %, average delay, cost variance; hours worked, HSE events, recordable and lost-time injuries, near misses, days lost, and the three rates per 200,000 hours), and a fifth page "Missions & HSE". `docs/bi.md` has the DAX check query and the expected values.
+
 ### Added (phase 7, step 7.8a)
 
 - Migration `0011`: views `analytics.fact_mission`, `analytics.fact_hse_event` and `analytics.fact_hse_hours` for Power BI (read by `ooad_readonly`). Added up, they give the same mission performance and HSE rates as the reference queries, in UTC and other time zones (`test_star_schema.py`).

@@ -56,6 +56,7 @@ Last updated: 2026-12-23
 | 2026-12-23 | Step 6.3 - LLM client (OpenAI-compatible), `LLM_*` settings, `FakeLlm`, `check-llm` | On Windows, inside the backend container with Ollama on the host: text reply in 30.2 s, tool request in 52.7 s with tool call `get_fleet_size`, "LLM check passed."; backend and frontend tests passed; commit `0d2ab11`, CI green |
 | 2026-12-23 | Step 6.2 - Anomalies in the API (`GET /api/v1/equipment/{code}/anomalies`, `anomalies_last_30_days`) and on the equipment page | On Windows: backend `pytest` 280 passed; frontend 93 passed (the sign-in test timed out once under the full run and passed alone; its wait is longer in 6.3); red rings shown for SIM-PSV-01-ME2; commit `04c5e0e`, CI green |
 | 2026-12-23 | Local model for the assistant: Ollama with `qwen3:4b` (2.5 GB, CPU) on the owner's Ryzen 5 4600G with 16 GB and integrated graphics | `ollama run qwen3:4b` answered on Windows |
+| 2026-12-28 | Step 7.8a - Star views `fact_mission`, `fact_hse_event`, `fact_hse_hours` (migration `0011`), equal to the reference queries; alerts CSV export | Owner ran the migration and the backend, star schema and frontend tests; commit `7c894c8`, CI green |
 | 2026-12-28 | Step 7.7 - HSE rates (reference queries `hse_rates`, `hse_monthly`, `hse_by_vessel`), HSE API and page, permission `hse:read` (migration `0010`) | Owner ran the migration, the backend, KPI reference and frontend tests and checked the page (TRIR 2.16 for Dec 2025 to Nov 2026); commit `698f1b5`, CI green |
 | 2026-12-28 | Step 7.6 - HSE data: migration `0009`, generator (own stream; the 9 other files byte-identical), ETL | On Windows: migration `0008 -> 0009`; ETL inserted 288 worked-hours rows and 1,065 events, every other table unchanged; backend 413 passed; pipelines 197 passed; commit `6252165`, CI green |
 | 2026-12-28 | Step 7.5 - Audit log API and page (`audit:read`): filters, labels and links, CSV export (audited); the trail stays append-only | Owner checked the page as administrator (alert acknowledgements and resolutions listed with the note); commit `4162826`, CI green |
@@ -74,12 +75,11 @@ Last updated: 2026-12-23
 
 ## In progress
 
-- Step 7.8a - Star views for missions and HSE (migration `0011`), alerts CSV export.
+- Step 7.8b - Power BI page "Missions & HSE": three model tables, 13 measures, the page; to be checked in Power BI Desktop against docs/bi.md.
 
 ## Next steps
 
-1. Step 7.8b - Power BI page "Missions & HSE" (D23): model tables, measures, page; checked in Power BI Desktop against the reference values.
-2. Step 7.8c - ADR-0013, README, ROADMAP and close of phase 7.
+1. Step 7.8c - ADR-0013, README, ROADMAP and close of phase 7.
 
 ## Pending decisions
 

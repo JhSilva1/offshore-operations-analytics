@@ -125,13 +125,21 @@ To open it, with the database running:
 | Operating hours at sea (h) | `fact_fuel` | sum of `operating_hours` where `is_at_sea` | 0.0 |
 | Fuel per hour at sea (m3/h) | `fact_fuel` | fuel at sea / operating hours at sea | 0.0000 |
 | Fuel cost (USD) | `fact_fuel` | sum of `fuel_cost_usd` | $ |
+| Missions completed | `fact_mission` | completed missions, by `actual_end_date` | 0 |
+| Missions on time % | `fact_mission` | completed missions with `is_on_time` / missions completed | 0.0% |
+| Average mission delay (h) | `fact_mission` | average `delay_hours` of completed missions | 0.0 |
+| Mission cost variance % | `fact_mission` | (actual - estimated cost) / estimated, completed missions | 0.00% |
+| Hours worked | `fact_hse_hours` | sum of `worked_hours`, by `month` | 0 |
+| HSE events, Recordable injuries, Lost-time injuries, Near misses | `fact_hse_event` | counts, by `date` (`is_recordable`, `is_lost_time`, `is_near_miss`) | 0 |
+| Days lost | `fact_hse_event` | sum of `lost_days` | 0 |
+| Recordable injury rate, Lost-time injury rate, Near-miss rate | `fact_hse_event` | count x 200,000 / Hours worked | 0.00 |
 
 The full DAX and a description of each measure are in
 `OOAD.SemanticModel/definition/tables/<table>.tmdl`.
 
 ### Report pages
 
-Four pages on the same 1920 x 1080 grid: title, a period slicer (December 2025 to November 2026
+Five pages on the same 1920 x 1080 grid: title, a period slicer (December 2025 to November 2026
 by default) and a vessel slicer, a row of cards, two charts and a table by vessel. Each page has
 its own slicers.
 
@@ -141,6 +149,7 @@ its own slicers.
 | Fuel & CO2 | fuel, CO2, operating hours at sea, fuel per hour at sea, fuel cost | fuel by month; fuel by operating mode | the same five |
 | Maintenance & reliability | MTBF, MTTR, compliance, failures | failures by month; MTBF by equipment type | failures, MTBF, MTTR, compliance |
 | Cost vs budget | total cost, actual cost of vessels, budget, variance | cost of vessels against budget by month; cost by category | the same four |
+| Missions & HSE (phase 7) | missions completed, on time %, average delay, cost variance, recordable injury rate, lost-time injury rate, near-miss rate, days lost | missions on time by month; near misses and recordable injuries by month | missions, on time %, hours worked, HSE events, recordable injuries and rate, near-miss rate |
 
 ### Check the measures against the API
 
@@ -175,6 +184,35 @@ Expected with the seed-42 data, rounded as the API rounds them (the reference qu
 | Dec 2025 to Nov 2026, SIM-PSV-02 | 47.3% | 6,204,213.72 | -0.68% | 2,061.843 | 5,618.7 | 5,205.9 | 54.2 | 91.7% |
 
 The query returns unrounded numbers: they must round to these values.
+
+### Check the Missions & HSE measures
+
+Same way, with this query:
+
+```dax
+EVALUATE
+CALCULATETABLE (
+    ROW (
+        "Missions completed", [Missions completed],
+        "Missions on time %", [Missions on time %],
+        "Average mission delay (h)", [Average mission delay (h)],
+        "Mission cost variance %", [Mission cost variance %],
+        "Hours worked", [Hours worked],
+        "Recordable injury rate", [Recordable injury rate],
+        "Lost-time injury rate", [Lost-time injury rate],
+        "Near-miss rate", [Near-miss rate]
+    ),
+    DATESBETWEEN ( dim_date[date], DATE ( 2025, 12, 1 ), DATE ( 2026, 11, 30 ) )
+)
+```
+
+Expected with the seed-42 data (`mission_performance.sql` and `hse_rates.sql`):
+
+| Scenario | Completed | On time | Delay (h) | Cost variance | Hours worked | Recordable rate | Lost-time rate | Near-miss rate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Dec 2025 to Nov 2026, fleet | 427 | 23.0% | 7.6 | 4.48% | 2,223,600 | 2.16 | 0.90 | 16.46 |
+| March 2026, fleet | 36 | 27.8% | 7.3 | 3.26% | 190,416 | 0.00 | 0.00 | 16.81 |
+| Dec 2025 to Nov 2026, SIM-PSV-02 | 18 | 27.8% | 6.9 | 3.44% | 84,648 | 2.36 | 0.00 | 35.44 |
 
 ## Read-only role for Power BI
 

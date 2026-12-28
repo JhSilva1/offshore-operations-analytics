@@ -1,0 +1,158 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "a7c1e5d9f3b200000007",
+  "position": {
+    "x": 24,
+    "y": 688,
+    "width": 1872,
+    "height": 368,
+    "z": 3003,
+    "tabOrder": 3003
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_vessel"
+                    }
+                  },
+                  "Property": "vessel_code"
+                }
+              },
+              "queryRef": "dim_vessel.vessel_code",
+              "nativeQueryRef": "vessel_code"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_mission"
+                    }
+                  },
+                  "Property": "Missions completed"
+                }
+              },
+              "queryRef": "fact_mission.Missions completed",
+              "nativeQueryRef": "Missions completed"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_mission"
+                    }
+                  },
+                  "Property": "Missions on time %"
+                }
+              },
+              "queryRef": "fact_mission.Missions on time %",
+              "nativeQueryRef": "Missions on time %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_hse_hours"
+                    }
+                  },
+                  "Property": "Hours worked"
+                }
+              },
+              "queryRef": "fact_hse_hours.Hours worked",
+              "nativeQueryRef": "Hours worked"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_hse_event"
+                    }
+                  },
+                  "Property": "HSE events"
+                }
+              },
+              "queryRef": "fact_hse_event.HSE events",
+              "nativeQueryRef": "HSE events"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_hse_event"
+                    }
+                  },
+                  "Property": "Recordable injuries"
+                }
+              },
+              "queryRef": "fact_hse_event.Recordable injuries",
+              "nativeQueryRef": "Recordable injuries"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_hse_event"
+                    }
+                  },
+                  "Property": "Recordable injury rate"
+                }
+              },
+              "queryRef": "fact_hse_event.Recordable injury rate",
+              "nativeQueryRef": "Recordable injury rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_hse_event"
+                    }
+                  },
+                  "Property": "Near-miss rate"
+                }
+              },
+              "queryRef": "fact_hse_event.Near-miss rate",
+              "nativeQueryRef": "Near-miss rate"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Missions and HSE by vessel'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

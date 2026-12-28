@@ -1,0 +1,173 @@
+table fact_mission
+	lineageTag: 83132d2d-c2e5-5470-8e85-ab5ead58ae37
+
+	/// Completed missions that ended in the period (mission_performance.sql).
+	measure 'Missions completed' = CALCULATE ( COUNTROWS ( fact_mission ), fact_mission[is_completed] = TRUE () )
+		formatString: #,0
+		displayFolder: Missions
+		lineageTag: 0c45d1ff-734f-5254-ac30-7bf347b8d4c2
+
+	/// Completed missions that ended by their planned end / completed missions.
+	measure 'Missions on time %' = DIVIDE ( CALCULATE ( COUNTROWS ( fact_mission ), fact_mission[is_on_time] = TRUE () ), [Missions completed] )
+		formatString: 0.0%
+		displayFolder: Missions
+		lineageTag: 04763662-27c5-5404-858a-35a8589a0216
+
+	/// Average hours past the planned end of completed missions, 0 when on time.
+	measure 'Average mission delay (h)' = CALCULATE ( AVERAGE ( fact_mission[delay_hours] ), fact_mission[is_completed] = TRUE () )
+		formatString: #,0.0
+		displayFolder: Missions
+		lineageTag: c9dedd72-d6e0-50ab-a92c-972d6f6d4d38
+
+	/// (actual - estimated) / estimated cost of completed missions.
+	measure 'Mission cost variance %' =
+			VAR estimated = CALCULATE ( SUM ( fact_mission[estimated_cost_usd] ), fact_mission[is_completed] = TRUE () )
+			VAR actual = CALCULATE ( SUM ( fact_mission[actual_cost_usd] ), fact_mission[is_completed] = TRUE () )
+			RETURN
+			    DIVIDE ( actual - estimated, estimated )
+		formatString: 0.00%
+		displayFolder: Missions
+		lineageTag: d3eb6f51-1cbb-5991-b5fe-841763618d6f
+
+	column mission_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 927703ec-19e6-5669-9fa9-77cd837e6abc
+		summarizeBy: none
+		sourceColumn: mission_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column mission_code
+		dataType: string
+		lineageTag: b2f738c8-457b-5739-a6c2-bdaa3def3521
+		summarizeBy: none
+		sourceColumn: mission_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column vessel_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 4e97cbc0-ebe4-50d9-8da3-1bdc333b9e1f
+		summarizeBy: none
+		sourceColumn: vessel_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column mission_type_code
+		dataType: string
+		lineageTag: c517d83d-ae9c-5fbf-afff-bd77556cc277
+		summarizeBy: none
+		sourceColumn: mission_type_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column mission_type_name
+		dataType: string
+		lineageTag: b718e302-b562-5d6c-a9b8-16775ca0b2c8
+		summarizeBy: none
+		sourceColumn: mission_type_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 5ad93c98-f682-525e-b52b-e52bad7ca304
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_completed
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: e95767a1-6c5d-5476-acea-49b000570d2b
+		summarizeBy: none
+		sourceColumn: is_completed
+
+		annotation SummarizationSetBy = Automatic
+
+	column planned_start_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 23b224c1-c684-5186-af44-3d89dbcbe68e
+		summarizeBy: none
+		sourceColumn: planned_start_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column planned_end_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8b5a3f41-4943-5f4d-9a58-a2b87a9b8efa
+		summarizeBy: none
+		sourceColumn: planned_end_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column actual_end_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ed7ce398-7b92-59fa-b3a7-153f6fe68a35
+		summarizeBy: none
+		sourceColumn: actual_end_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column is_on_time
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 09214eb6-0a9c-5f4a-9ed5-05e7830fe6ba
+		summarizeBy: none
+		sourceColumn: is_on_time
+
+		annotation SummarizationSetBy = Automatic
+
+	column delay_hours
+		dataType: double
+		lineageTag: 2edfb8e9-1d40-57e0-8f26-910c7a9bea7b
+		summarizeBy: sum
+		sourceColumn: delay_hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column estimated_cost_usd
+		dataType: double
+		lineageTag: 0726cc30-5872-54e9-bc9f-fc0b46a9f665
+		summarizeBy: sum
+		sourceColumn: estimated_cost_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column actual_cost_usd
+		dataType: double
+		lineageTag: f05d2989-bf9a-565f-82d5-9a6a11b30a43
+		summarizeBy: sum
+		sourceColumn: actual_cost_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_mission = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database("127.0.0.1:5433", "ooad", [CreateNavigationProperties=false]),
+				    analytics_fact_mission = Fonte{[Schema="analytics",Item="fact_mission"]}[Data]
+				in
+				    analytics_fact_mission
+
+	annotation PBI_ResultType = Table
+

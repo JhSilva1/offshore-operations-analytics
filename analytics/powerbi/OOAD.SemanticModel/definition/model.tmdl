@@ -9,7 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["dim_date","dim_equipment","dim_cost_category","dim_vessel","fact_cost","fact_equipment_run","fact_fuel","fact_maintenance_order","fact_vessel_day"]
+annotation PBI_QueryOrder = ["dim_date","dim_equipment","dim_cost_category","dim_vessel","fact_cost","fact_equipment_run","fact_fuel","fact_maintenance_order","fact_vessel_day","fact_mission","fact_hse_event","fact_hse_hours"]
 
 annotation PBI_ProTooling = ["DevMode","DaxQueryView_Desktop"]
 
@@ -22,6 +22,9 @@ ref table fact_equipment_run
 ref table fact_fuel
 ref table fact_maintenance_order
 ref table fact_vessel_day
+ref table fact_mission
+ref table fact_hse_event
+ref table fact_hse_hours
 
 ref cultureInfo pt-BR
 

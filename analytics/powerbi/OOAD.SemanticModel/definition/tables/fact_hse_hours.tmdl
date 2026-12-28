@@ -1,0 +1,59 @@
+table fact_hse_hours
+	lineageTag: a4451138-3d58-5ea7-822e-334beefc0c48
+
+	/// Hours worked on board in the months of the period (simulated).
+	measure 'Hours worked' = SUM ( fact_hse_hours[worked_hours] )
+		formatString: #,0
+		displayFolder: HSE
+		lineageTag: 50aa80d1-cccb-54dc-9933-6d2e52191768
+
+	column vessel_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 03d5cf08-5c23-5cf8-80e8-a279614dd048
+		summarizeBy: none
+		sourceColumn: vessel_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 28e157c2-b9b4-5c1f-8682-9470cdbab657
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column person_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 1f659e9a-03a1-5963-9370-4fab47957d90
+		summarizeBy: sum
+		sourceColumn: person_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column worked_hours
+		dataType: double
+		lineageTag: cad351c5-1235-560d-881b-bee3a1d7574d
+		summarizeBy: sum
+		sourceColumn: worked_hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_hse_hours = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database("127.0.0.1:5433", "ooad", [CreateNavigationProperties=false]),
+				    analytics_fact_hse_hours = Fonte{[Schema="analytics",Item="fact_hse_hours"]}[Data]
+				in
+				    analytics_fact_hse_hours
+
+	annotation PBI_ResultType = Table
+

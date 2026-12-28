@@ -60,3 +60,27 @@ relationship f49a8f17-50ae-57b4-b451-5705055f20e9
 	fromColumn: fact_equipment_run.date
 	toColumn: dim_date.date
 
+relationship 2872f152-92af-5f83-a735-0a2d47bb054e
+	fromColumn: fact_mission.vessel_id
+	toColumn: dim_vessel.vessel_id
+
+relationship 389b4104-6884-565a-9830-772ff38100bb
+	fromColumn: fact_mission.actual_end_date
+	toColumn: dim_date.date
+
+relationship ed054984-7523-54fd-b470-685d3286c1c5
+	fromColumn: fact_hse_event.vessel_id
+	toColumn: dim_vessel.vessel_id
+
+relationship 9cc75659-985b-5e16-a8ab-f23672359e2c
+	fromColumn: fact_hse_event.date
+	toColumn: dim_date.date
+
+relationship bcb8f0e9-fd6b-5ded-b037-fb3044f17122
+	fromColumn: fact_hse_hours.vessel_id
+	toColumn: dim_vessel.vessel_id
+
+relationship 156424d0-0dbb-5e0b-a655-2145761adab2
+	fromColumn: fact_hse_hours.month
+	toColumn: dim_date.date
+

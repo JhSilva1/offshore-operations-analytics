@@ -115,6 +115,45 @@
             "width": 234
           },
           "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1438.0826533147629,
+            "y": 375.29455558664779
+          },
+          "nodeIndex": "fact_hse_event",
+          "nodeLineageTag": "00b5b422-7b1c-584b-900b-31e0d027fcfe",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1722.0826533147629,
+            "y": 425.29455558664779
+          },
+          "nodeIndex": "fact_hse_hours",
+          "nodeLineageTag": "a4451138-3d58-5ea7-822e-334beefc0c48",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2006.0826533147629,
+            "y": 375.29455558664779
+          },
+          "nodeIndex": "fact_mission",
+          "nodeLineageTag": "83132d2d-c2e5-5470-8e85-ab5ead58ae37",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "Todas as tabelas",
