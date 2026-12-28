@@ -56,6 +56,7 @@ Last updated: 2026-12-23
 | 2026-12-23 | Step 6.3 - LLM client (OpenAI-compatible), `LLM_*` settings, `FakeLlm`, `check-llm` | On Windows, inside the backend container with Ollama on the host: text reply in 30.2 s, tool request in 52.7 s with tool call `get_fleet_size`, "LLM check passed."; backend and frontend tests passed; commit `0d2ab11`, CI green |
 | 2026-12-23 | Step 6.2 - Anomalies in the API (`GET /api/v1/equipment/{code}/anomalies`, `anomalies_last_30_days`) and on the equipment page | On Windows: backend `pytest` 280 passed; frontend 93 passed (the sign-in test timed out once under the full run and passed alone; its wait is longer in 6.3); red rings shown for SIM-PSV-01-ME2; commit `04c5e0e`, CI green |
 | 2026-12-23 | Local model for the assistant: Ollama with `qwen3:4b` (2.5 GB, CPU) on the owner's Ryzen 5 4600G with 16 GB and integrated graphics | `ollama run qwen3:4b` answered on Windows |
+| 2026-12-28 | Step 7.3 - Alert rules (`python -m ooad_pipelines.alerts`), migration `0008` | On Windows: backend 400 passed, pipelines 191 passed; first run raised 103 alerts (68 anomaly episodes with 12 open, 18 budget overruns, 16 overdue orders, 1 failed machine), the second raised 0; commit `c9c9156`, CI green |
 | 2026-12-28 | Step 7.2 - Missions pages: list, detail, timeline (Gantt) and performance; open missions past their plan no longer stretched to today in the timeline | Owner checked the pages in the browser (timeline of January 2026 shown); commit `e887b74`, CI #52 green |
 | 2026-12-23 | Step 7.1 - Missions API, read only (list, detail, performance KPIs, timeline, CSV) and reference queries `mission_performance.sql`, `missions_by_type.sql` | On Windows the owner ran the backend and KPI reference tests and checked `GET /api/v1/missions/performance` for 2026 in Swagger (expected 393 completed, 22.9% on time on seed 42); all passed; commit `d121a1c`, CI green |
 | 2026-12-23 | Phase 7 plan approved: 8 steps; decisions D21 (missions read only in the API, they come from the pipeline), D22 (alerts raised by a command run after the ETL, no scheduler in the API), D23 (advanced reports: CSV exports plus a Power BI page for missions and HSE) | Owner approval in chat |
@@ -69,15 +70,14 @@ Last updated: 2026-12-23
 
 ## In progress
 
-- Step 7.3 - Alert rules: `python -m ooad_pipelines.alerts`, four rules, migration `0008` (D22).
+- Step 7.4 - Alerts API and page: list, summary, acknowledge and resolve (audited), count in the menu.
 
 ## Next steps
 
-1. Step 7.4 - Alerts API and page: list, acknowledge, resolve (audited), open count in the menu.
-2. Step 7.5 - Audit page for the roles with `audit:read`.
-3. Step 7.6 - HSE data: migration `0009`, simulated events and worked hours, generator, ETL, tests.
-4. Step 7.7 - HSE API and page: events by month and type, days since the last lost-time incident, rate per 200,000 simulated hours.
-5. Step 7.8 - Reports and acceptance: CSV of alerts and HSE, Power BI page for missions and HSE (D23), ADR-0013, docs, close of the phase.
+1. Step 7.5 - Audit page for the roles with `audit:read`.
+2. Step 7.6 - HSE data: migration `0009`, simulated events and worked hours, generator, ETL, tests.
+3. Step 7.7 - HSE API and page: events by month and type, days since the last lost-time incident, rate per 200,000 simulated hours.
+4. Step 7.8 - Reports and acceptance: CSV of alerts and HSE, Power BI page for missions and HSE (D23), ADR-0013, docs, close of the phase.
 
 ## Pending decisions
 

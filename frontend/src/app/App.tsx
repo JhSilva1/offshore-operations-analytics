@@ -13,6 +13,7 @@ import { FleetListPage } from "../features/fleet/FleetListPage.tsx";
 import { OrderDetailPage } from "../features/maintenance/OrderDetailPage.tsx";
 import { OrderFormPage } from "../features/maintenance/OrderFormPage.tsx";
 import { OrdersListPage } from "../features/maintenance/OrdersListPage.tsx";
+import { AlertsPage } from "../features/alerts/AlertsPage.tsx";
 import { ReliabilityPage } from "../features/maintenance/ReliabilityPage.tsx";
 import { MissionDetailPage } from "../features/missions/MissionDetailPage.tsx";
 import { MissionPerformancePage } from "../features/missions/MissionPerformancePage.tsx";
@@ -82,6 +83,7 @@ export function App() {
           <Route path="performance" element={guard("missions:read", <MissionPerformancePage />)} />
           <Route path=":code" element={guard("missions:read", <MissionDetailPage />)} />
         </Route>
+        <Route path="alerts" element={guard("alerts:read", <AlertsPage />)} />
         <Route path="equipment">
           <Route index element={guard("equipment:read", <EquipmentListPage />)} />
           <Route

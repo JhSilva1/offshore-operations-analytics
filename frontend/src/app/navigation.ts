@@ -1,6 +1,7 @@
 import {
   Activity,
   Banknote,
+  Bell,
   Cog,
   Fuel,
   LayoutDashboard,
@@ -17,12 +18,21 @@ export type NavItem = {
   icon: LucideIcon;
   /** Permission the API asks for; null: every signed-in user. */
   permission: string | null;
+  /** Shows the count of alerts waiting next to the label. */
+  badge?: "alerts";
 };
 
 export const NAV_ITEMS: NavItem[] = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, permission: "dashboard:read" },
   { to: "/fleet", label: "Fleet", icon: Ship, permission: "vessels:read" },
   { to: "/missions", label: "Missions", icon: Route, permission: "missions:read" },
+  {
+    to: "/alerts",
+    label: "Alerts",
+    icon: Bell,
+    permission: "alerts:read",
+    badge: "alerts",
+  },
   { to: "/equipment", label: "Equipment", icon: Cog, permission: "equipment:read" },
   { to: "/maintenance", label: "Maintenance", icon: Wrench, permission: "maintenance:read" },
   { to: "/fuel", label: "Fuel", icon: Fuel, permission: "fuel:read" },

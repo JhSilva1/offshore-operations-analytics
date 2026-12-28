@@ -54,6 +54,21 @@ Each alert has `triggered_at`, then optionally `acknowledged_at` (someone has se
 The API role `ooad_api` can read and update alerts (to acknowledge and resolve them, step 7.4)
 but cannot insert or delete them; only the command raises them.
 
+## In the API and the portal
+
+| Endpoint | Permission | What it does |
+| --- | --- | --- |
+| `GET /api/v1/alerts` | `alerts:read` | List; `state` = `unresolved` (default: open and acknowledged), `open`, `acknowledged`, `resolved` or `all`; filters by severity, rule, vessel and title text; most severe and latest first |
+| `GET /api/v1/alerts/summary` | `alerts:read` | Alerts waiting (not acknowledged), acknowledged, and not resolved by severity: the count next to "Alerts" in the menu |
+| `GET /api/v1/alerts/{id}` | `alerts:read` | One alert |
+| `POST /api/v1/alerts/{id}/acknowledge` | `alerts:write` | Someone has seen it; 409 if already acknowledged or resolved |
+| `POST /api/v1/alerts/{id}/resolve` | `alerts:write` | Close it, with an optional note (up to 500 characters); also acknowledges it; 409 if already resolved |
+
+Acknowledging and resolving write an `UPDATE` row in the audit log with the state before and
+after (and the note). There is no endpoint to create or delete an alert. Roles with
+`alerts:write`: Administrator, Operations Manager, Maintenance Analyst. A budget alert shown to a
+role without `costs:read` (Viewer) keeps the vessel and the month but not the amounts.
+
 ## On the simulated data
 
 The export was taken on 2026-12-01, so a run today finds the data frozen at that moment. On

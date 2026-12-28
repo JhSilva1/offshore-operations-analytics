@@ -2,6 +2,7 @@ import { LogOut, Menu, Waves, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 
+import { AlertsBadge } from "../features/alerts/AlertsBadge.tsx";
 import { hasPermission, useLogout, useSession } from "../features/auth/session.ts";
 import { NAV_ITEMS } from "./navigation.ts";
 
@@ -26,7 +27,7 @@ function NavList() {
   );
   return (
     <ul className="space-y-1">
-      {items.map(({ to, label, icon: Icon }) => (
+      {items.map(({ to, label, icon: Icon, badge }) => (
         <li key={to}>
           <NavLink
             to={to}
@@ -41,6 +42,7 @@ function NavList() {
           >
             <Icon aria-hidden="true" className="size-4" />
             {label}
+            {badge === "alerts" && <AlertsBadge />}
           </NavLink>
         </li>
       ))}

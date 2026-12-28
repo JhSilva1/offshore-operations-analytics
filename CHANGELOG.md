@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 7, step 7.4)
+
+- Alerts API (`docs/alerts.md`): `GET /api/v1/alerts` (state, severity, rule, vessel, text; most severe first), `GET /api/v1/alerts/summary`, `GET /api/v1/alerts/{id}`, and with `alerts:write` `POST /api/v1/alerts/{id}/acknowledge` and `POST /api/v1/alerts/{id}/resolve` (optional note). Both are audited and answer 409 when repeated. No endpoint creates or deletes alerts.
+- Budget alerts hide their amounts from roles without `costs:read`.
+- Alerts page in the portal (menu item "Alerts" with the number waiting): filters, links to the vessel, equipment and order, who acknowledged or resolved and when, and the Acknowledge and Resolve buttons for roles with `alerts:write`.
+
 ### Added (phase 7, step 7.3)
 
 - Alert rules (decision D22, `docs/alerts.md`): `python -m ooad_pipelines.alerts` (with `--dry-run` and `--as-of`) raises and resolves alerts from four deterministic rules in `analytics/sql/alerts/`: sensor anomaly episodes, budget overruns of the last 3 closed months, overdue maintenance orders and failed equipment. One alert per occurrence; a second run raises nothing; alerts handled by a user are never changed; nothing is deleted.
