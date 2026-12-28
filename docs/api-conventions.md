@@ -48,7 +48,11 @@ partial. Every figure comes from a reference query in `analytics/sql/kpi/`
 - Unknown fields are refused (422). Codes of simulated records start with `SIM-`.
 - Nothing is deleted (decision D11): records leave by changing status (for example `inactive`).
 - Every create, update and export is written to `audit_logs`; updates keep only the changed
-  fields, before and after.
+  fields, before and after. The trail is append-only (a database trigger refuses `UPDATE`,
+  `DELETE` and `TRUNCATE`) and is read with `GET /api/v1/audit` (permission `audit:read`,
+  Administrator only): filters by user, action, entity and days (UTC, end day included),
+  `GET /api/v1/audit/facets` for the filter values, and `GET /api/v1/audit/export.csv` with
+  `reports:export` (the download is audited too). The portal shows it on the "Audit log" page.
 
 ## Errors
 

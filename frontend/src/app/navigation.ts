@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   MessageSquareText,
   Route,
+  ScrollText,
   Ship,
   Wrench,
 } from "lucide-react";
@@ -39,5 +40,6 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/costs", label: "Costs", icon: Banknote, permission: "costs:read" },
   // Every signed-in user; each tool checks the permission of its page (ADR-0012).
   { to: "/assistant", label: "Assistant", icon: MessageSquareText, permission: null },
+  { to: "/audit", label: "Audit log", icon: ScrollText, permission: "audit:read" },
   { to: "/system", label: "System status", icon: Activity, permission: null },
 ];

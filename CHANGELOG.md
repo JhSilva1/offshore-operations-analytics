@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 7, step 7.5)
+
+- Audit trail API, read only, permission `audit:read` (Administrator): `GET /api/v1/audit` (filters by user, action, entity type and id, days in UTC with the end day included; latest first), `GET /api/v1/audit/facets`, `GET /api/v1/audit/export.csv` with `reports:export` (the download is audited). Vessels, maintenance orders and users show their code or email; alerts show their number.
+- "Audit log" page in the portal: who, what, when, from which IP, links to vessels and orders, and the recorded changes on demand.
+
 ### Added (phase 7, step 7.4)
 
 - Alerts API (`docs/alerts.md`): `GET /api/v1/alerts` (state, severity, rule, vessel, text; most severe first), `GET /api/v1/alerts/summary`, `GET /api/v1/alerts/{id}`, and with `alerts:write` `POST /api/v1/alerts/{id}/acknowledge` and `POST /api/v1/alerts/{id}/resolve` (optional note). Both are audited and answer 409 when repeated. No endpoint creates or deletes alerts.
