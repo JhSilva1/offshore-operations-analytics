@@ -185,6 +185,38 @@ LOADS: dict[str, TableLoad] = {
         "LEFT JOIN cost_categories cc ON cc.code = s.cost_category_code",
         ("vessel_id", "cost_category_id", "budget_month"),
     ),
+    "hse_worked_hours": TableLoad(
+        "hse_worked_hours",
+        _cols(
+            ("vessel_id", "v.id"),
+            ("month", "s.month::date"),
+            ("person_days", "s.person_days::integer"),
+            ("worked_hours", "s.worked_hours::numeric"),
+        ),
+        "LEFT JOIN vessels v ON v.code = s.vessel_code",
+        ("vessel_id", "month"),
+    ),
+    "hse_events": TableLoad(
+        "hse_events",
+        _cols(
+            ("code", "s.code"),
+            ("vessel_id", "v.id"),
+            ("mission_id", "m.id"),
+            ("equipment_id", "e.id"),
+            ("occurred_at", "s.occurred_at::timestamptz"),
+            ("event_type", "s.event_type"),
+            ("severity", "s.severity"),
+            ("title", "s.title"),
+            ("description", "s.description"),
+            ("lost_days", "s.lost_days::smallint"),
+            ("status", "s.status"),
+            ("closed_at", "s.closed_at::timestamptz"),
+        ),
+        "LEFT JOIN vessels v ON v.code = s.vessel_code "
+        "LEFT JOIN missions m ON m.code = s.mission_code "
+        "LEFT JOIN equipment e ON e.code = s.equipment_code",
+        ("code",),
+    ),
 }
 # LEFT JOIN on purpose: a code that is not in the database gives NULL, and the NOT NULL
 # constraint stops the load with an error, instead of an inner join dropping the row silently.

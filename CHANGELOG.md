@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 7, step 7.6)
+
+- Simulated HSE data (`docs/simulation-assumptions.md`): the generator writes `hse_worked_hours.csv` (288 rows on seed 42: hours worked per vessel and month, from the people on board each day) and `hse_events.csv` (1,065 events: observations, near misses, injuries by care needed, property damage, environmental), from its own random stream; every other generated file is byte-identical to before. A planted hotspot vessel reports 2.5 times more events. All rates are assumptions of the simulation, not industry statistics.
+- Migration `0009`: tables `hse_events` and `hse_worked_hours`, with checks (types, severity, lost days only for lost-time injuries, closed events have a closing time, months start on day 1). Schema and migration tests now expect 23 tables.
+- ETL: both files are validated and loaded idempotently (natural keys: event code; vessel and month).
+- Tests: `pipelines/tests/test_hse_generation.py` (hours follow the daily plan, nobody works on a laid-up vessel, events agree with missions and equipment, database rules, rates near the assumptions, hotspot); ETL counts updated.
+
 ### Added (phase 7, step 7.5)
 
 - Audit trail API, read only, permission `audit:read` (Administrator): `GET /api/v1/audit` (filters by user, action, entity type and id, days in UTC with the end day included; latest first), `GET /api/v1/audit/facets`, `GET /api/v1/audit/export.csv` with `reports:export` (the download is audited). Vessels, maintenance orders and users show their code or email; alerts show their number.

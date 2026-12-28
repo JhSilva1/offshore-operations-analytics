@@ -26,8 +26,8 @@ Output goes to `data/raw/` (ignored by git). Options: `--seed N`, `--output FOLD
 - The period is fixed: **2025-12-01 to 2026-11-30**, and the export moment (`as_of`) is
   **2026-12-01 00:00 UTC**. The output never depends on the day the generator runs.
 - Each part of the simulation (fleet, missions, equipment, readings, fuel, costs, data
-  problems) has its own random stream, derived from the seed. Changing how one part works
-  does not reshuffle the others.
+  problems, HSE) has its own random stream, derived from the seed. Changing how one part works
+  does not reshuffle the others. Adding HSE (step 7.6) left every other file byte-identical.
 - `manifest.json` records the settings, the row count and SHA-256 checksum of each file, the
   planted facts and the planted data problems.
 
@@ -43,10 +43,12 @@ Output goes to `data/raw/` (ignored by git). Options: `--seed N`, `--output FOLD
 | `maintenance_orders.csv` | 466 | one work order |
 | `operational_costs.csv` | ~11,400 | one ledger line |
 | `cost_budgets.csv` | 2,016 | vessel, cost category, month |
+| `hse_worked_hours.csv` | 288 | vessel, month |
+| `hse_events.csv` | 1,065 | one reported HSE event |
 | `injected_issues.csv` | 430 | one planted data problem |
 
 Files link to each other through codes (`SIM-PSV-01`, `SIM-PSV-01-ME1`, `SIM-MS-0001`,
-`SIM-MO-00001`), not database ids. The ETL (step 3.3) turns codes into ids.
+`SIM-MO-00001`, `SIM-HSE-00001`), not database ids. The ETL (step 3.3) turns codes into ids.
 
 ## Fleet
 
@@ -131,6 +133,35 @@ the year's simulated spend for that vessel and category, +/- 8%. This is a simpl
 real budget is set before the year starts. It keeps budget and actual on the same scale, so
 the monthly variance shows the events of the year (dry docks, failures, the laid-up vessel).
 
+## Health, safety and environment (HSE)
+
+> These are simulated assumptions chosen to give plausible volumes for a portfolio project.
+> They are **not** statistics of any real fleet, company, classification society or
+> regulator, and the resulting rates must not be read as benchmarks.
+
+- **Worked hours.** Each day, the people on board are the vessel's crew capacity times a share
+  that depends on what the vessel does: 85-100% on a mission, 60-80% in port, 20-30% in dry
+  dock, nobody on a laid-up vessel. Each person works one 12-hour shift a day. Summed per
+  vessel and month in `hse_worked_hours.csv` (person-days and hours). On seed 42 the fleet
+  works about 2.2 million hours in the year.
+- **Events.** For each vessel, day and type, a Poisson draw whose mean follows the hours
+  worked that day and a base rate per 200,000 worked hours: observations 60, near misses 15,
+  first aid 3, medical treatment 1.2, lost-time injuries 0.5, property damage 1.5,
+  environmental 0.6. Each vessel gets its own factor (around 1, from 0.6 to 1.6); one vessel
+  (the planted **hotspot**, `SIM-RSV-01` on seed 42) reports 2.5 times more.
+- **Severity.** Observations and first aid are low, medical treatment medium, lost-time
+  injuries high; near misses are rated by what could have happened (mostly low), property
+  damage and environmental events mostly low or medium. A lost-time injury has 2 or more lost
+  days (geometric, at most 90).
+- **Links.** An event during a mission names the mission; property damage, environmental
+  events and about 30% of near misses name a piece of equipment of the vessel.
+- **Investigation.** An event is closed 2-10 days later (low), 7-30 (medium) or 20-60 (high).
+  If that falls after the export moment, it is still open.
+- On seed 42: 787 observations, 183 near misses, 31 first aid, 14 medical treatment, 10
+  lost-time injuries, 32 property damage and 8 environmental events; 24 still open.
+- Titles come from a short fixed list per type; descriptions say the record is simulated.
+- No data problems are planted in the HSE files.
+
 ## Planted data problems
 
 By default, the generator damages a small number of rows so the ETL has realistic problems to
@@ -157,6 +188,8 @@ not counted), column, original value and planted value. Each row has at most one
 - Budgets are derived from the simulated actuals (see above).
 - Weather, sea state, cargo volumes and charter rates are not simulated.
 - Equipment does not age within the period: failure risk does not depend on run hours.
+- HSE events do not depend on equipment failures, weather or the type of mission; only on
+  the hours worked and the vessel.
 - One fuel type (marine gas oil) and one currency (USD).
 - Output was checked byte for byte on Linux and Windows (same SHA-256 checksums for seed 42).
   Other platforms have not been checked.

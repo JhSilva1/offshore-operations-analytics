@@ -47,6 +47,11 @@ COLUMNS = {
         "source",
     ),
     "cost_budgets": ("vessel_code", "cost_category_code", "budget_month", "amount", "currency"),
+    "hse_worked_hours": ("vessel_code", "month", "person_days", "worked_hours"),
+    "hse_events": (
+        "code", "vessel_code", "mission_code", "equipment_code", "occurred_at", "event_type",
+        "severity", "title", "description", "lost_days", "status", "closed_at",
+    ),
 }  # fmt: skip
 
 

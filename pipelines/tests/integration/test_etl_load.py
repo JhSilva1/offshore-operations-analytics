@@ -20,7 +20,8 @@ def _query(settings: DatabaseSettings, statement: str, params: tuple = ()) -> li
 def _table_counts(settings: DatabaseSettings) -> dict[str, int]:
     tables = (
         "vessels", "equipment", "missions", "fuel_records", "equipment_readings",
-        "maintenance_orders", "operational_costs", "cost_budgets",
+        "maintenance_orders", "operational_costs", "cost_budgets", "hse_worked_hours",
+        "hse_events",
     )  # fmt: skip
     return {t: _query(settings, f"SELECT count(*) FROM {t}")[0][0] for t in tables}  # noqa: S608
 
@@ -38,6 +39,7 @@ def test_first_run_loads_every_accepted_row(first_run, etl_settings) -> None:
         assert load["inserted"] == len(result.clean), table
     assert counts["fuel_records"] == 9464 - 40 - 14
     assert counts["equipment_readings"] == 67426 - 150 - 92
+    assert (counts["hse_worked_hours"], counts["hse_events"]) == (288, 1065)  # no planted issues
 
 
 def test_second_run_changes_nothing(first_run, etl_settings, generated_dir, tmp_path) -> None:
@@ -60,7 +62,7 @@ def test_runs_are_logged(first_run, etl_settings) -> None:
         "FROM etl_runs WHERE id = %s",
         (first_run.run_id,),
     )
-    read, loaded, rejected = 91424, 91105, 129
+    read, loaded, rejected = 91424 + 288 + 1065, 91105 + 288 + 1065, 129  # + HSE (step 7.6)
     assert rows == [("succeeded", 42, read, loaded, rejected, True)]
 
 

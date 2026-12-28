@@ -44,6 +44,8 @@ EQUIPMENT_STATUS = _enum("operational", "degraded", "failed", "under_maintenance
 CRITICALITY = _enum("low", "medium", "high", "critical")
 MISSION_STATUS = _enum("planned", "in_progress", "completed", "cancelled")
 ORDER_STATUS = _enum("open", "scheduled", "in_progress", "completed", "cancelled")
+HSE_EVENT_TYPES = frozenset(catalog.HSE_RATES_PER_200K)
+HSE_SEVERITY = _enum("low", "medium", "high")
 
 SPECS: dict[str, TableSpec] = {
     spec.name: spec
@@ -190,6 +192,34 @@ SPECS: dict[str, TableSpec] = {
                 Column("currency", "enum", allowed=_enum("USD")),
             ),
             key=("vessel_code", "cost_category_code", "budget_month"),
+        ),
+        TableSpec(
+            "hse_worked_hours",
+            (
+                Column("vessel_code", "code", references=("vessels", "code")),
+                Column("month", "date"),
+                Column("person_days", "int", minimum=0),
+                Column("worked_hours", "decimal", minimum=0),
+            ),
+            key=("vessel_code", "month"),
+        ),
+        TableSpec(
+            "hse_events",
+            (
+                Column("code", "code", max_length=20),
+                Column("vessel_code", "code", references=("vessels", "code")),
+                Column("mission_code", "code", False, references=("missions", "code")),
+                Column("equipment_code", "code", False, references=("equipment", "code")),
+                Column("occurred_at", "datetime"),
+                Column("event_type", "enum", allowed=HSE_EVENT_TYPES),
+                Column("severity", "enum", allowed=HSE_SEVERITY),
+                Column("title", "text", max_length=200),
+                Column("description", "text", False),
+                Column("lost_days", "int", False, minimum=0, exclusive_minimum=True),
+                Column("status", "enum", allowed=_enum("open", "closed")),
+                Column("closed_at", "datetime", False),
+            ),
+            key=("code",),
         ),
     )
 }

@@ -325,10 +325,15 @@ def check_budget_month(cleaner: TableCleaner) -> None:
     cleaner.reject(~cleaner.df["budget_month"].str.endswith("-01"), "out_of_range", "budget_month")
 
 
+def check_hours_month(cleaner: TableCleaner) -> None:
+    cleaner.reject(~cleaner.df["month"].str.endswith("-01"), "out_of_range", "month")
+
+
 EXTRA_STEPS: dict[str, dict[str, Callable[[TableCleaner], None]]] = {
     "fuel_records": {"impute": impute_fuel_price, "correct": correct_fuel_units},
     "operational_costs": {"check": check_cost_links},
     "cost_budgets": {"check": check_budget_month},
+    "hse_worked_hours": {"check": check_hours_month},
 }
 REFERENCED = {
     ("vessels", "code"),

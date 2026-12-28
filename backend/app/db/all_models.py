@@ -13,6 +13,7 @@ from app.modules.equipment import models as equipment_models
 from app.modules.etl import models as etl_models
 from app.modules.fleet import models as fleet_models
 from app.modules.fuel import models as fuel_models
+from app.modules.hse import models as hse_models
 from app.modules.maintenance import models as maintenance_models
 from app.modules.missions import models as missions_models
 
@@ -26,6 +27,7 @@ __all__ = [
     "etl_models",
     "fleet_models",
     "fuel_models",
+    "hse_models",
     "maintenance_models",
     "missions_models",
 ]

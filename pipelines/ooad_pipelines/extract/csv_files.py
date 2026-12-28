@@ -14,6 +14,8 @@ TABLES = (
     "maintenance_orders",
     "operational_costs",
     "cost_budgets",
+    "hse_worked_hours",
+    "hse_events",
 )
 SOURCE_ROW = "_source_row"  # row number in the file, from 1, header not counted
 

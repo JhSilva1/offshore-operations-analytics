@@ -166,3 +166,79 @@ CREW_DAY_RATE_USD = 450.0  # cost per crew member per day aboard
 MAINTENANCE_LABOR_RATE_USD = 95.0  # per technician hour
 PORT_DUES_PER_DAY_USD = 350.0
 HEAD_OFFICE_MONTHLY_USD = 25_000.0  # fleet management overhead, not tied to one vessel
+
+# --- HSE (step 7.6). SIMULATED: chosen so a year of the fleet gives a handful of lost-time
+# injuries and a few hundred reports. Not statistics of any real fleet, company or regulator.
+
+HSE_HOURS_PER_PERSON_DAY = 12.0  # one shift worked per person per day on board
+# Share of the crew capacity on board, by what the vessel does that day: (min, max).
+HSE_CREW_ON_BOARD = {
+    "mission": (0.85, 1.0),
+    "port": (0.6, 0.8),
+    "dry_dock": (0.2, 0.3),
+    "inactive": (0.0, 0.0),
+}
+# Events per 200,000 worked hours, by type (the denominator used by the rates in step 7.7).
+HSE_RATES_PER_200K = {
+    "observation": 60.0,
+    "near_miss": 15.0,
+    "first_aid": 3.0,
+    "medical_treatment": 1.2,
+    "lost_time_injury": 0.5,
+    "property_damage": 1.5,
+    "environmental": 0.6,
+}
+HSE_HOTSPOT_FACTOR = 2.5  # one vessel reports this many times more events (a planted fact)
+# (weight of low, medium, high) by type; near misses are rated by what could have happened.
+HSE_SEVERITY = {
+    "observation": (1.0, 0.0, 0.0),
+    "near_miss": (0.55, 0.35, 0.10),
+    "first_aid": (1.0, 0.0, 0.0),
+    "medical_treatment": (0.0, 1.0, 0.0),
+    "lost_time_injury": (0.0, 0.0, 1.0),
+    "property_damage": (0.5, 0.4, 0.1),
+    "environmental": (0.6, 0.35, 0.05),
+}
+HSE_DAYS_TO_CLOSE = {"low": (2, 10), "medium": (7, 30), "high": (20, 60)}
+HSE_TITLES = {
+    "observation": (
+        "Walkway on main deck partly blocked by cargo straps",
+        "Crew member without gloves during mooring rope handling",
+        "Loose grating near the engine room entrance",
+        "Lifebuoy light not working on the port side",
+        "Chemical drum stored without its label",
+        "Handrail missing on the access ladder to the bridge deck",
+    ),
+    "near_miss": (
+        "Container swung close to a deck crew member during lifting",
+        "Dropped shackle landed near the work area",
+        "Unexpected movement while holding position next to the unit",
+        "Hose under pressure came loose during fuel transfer",
+        "Slip on wet deck plate, no fall",
+        "Mooring line parted under tension, nobody in the snap-back zone",
+    ),
+    "first_aid": (
+        "Small cut on the hand while opening a crate",
+        "Minor burn from a hot pipe in the engine room",
+        "Bruised arm after contact with a door",
+    ),
+    "medical_treatment": (
+        "Wrist sprain after a fall on the stairs, treated ashore",
+        "Eye irritation from a splash during cleaning, treated by a doctor",
+    ),
+    "lost_time_injury": (
+        "Fractured finger caught between cargo and rail",
+        "Back injury while handling a heavy load",
+        "Ankle fracture after a fall from a ladder",
+    ),
+    "property_damage": (
+        "Contact with the unit's fender during approach",
+        "Crane hook damaged a container on deck",
+        "Equipment damaged by water ingress",
+    ),
+    "environmental": (
+        "Small hydraulic oil drip to the sea from a deck crane",
+        "Overflow from a bilge tank contained on deck",
+        "Black smoke from the exhaust above the limit set on board",
+    ),
+}

@@ -16,10 +16,13 @@ from ooad_pipelines.generators import output, quality
 from ooad_pipelines.generators.config import GeneratorConfig
 from ooad_pipelines.generators.equipment_health import build_readings, simulate_equipment
 from ooad_pipelines.generators.fuel_costs import build_budgets, build_costs, build_fuel, money
+from ooad_pipelines.generators.hse import build_hse
 from ooad_pipelines.generators.simulation import build_world
 
 VERSION = "0.1.0"
-STREAMS = ("fleet", "missions", "equipment", "readings", "fuel", "costs", "quality")
+# New streams go at the end: SeedSequence children depend only on their position, so the
+# existing streams, and the files they produce, stay the same.
+STREAMS = ("fleet", "missions", "equipment", "readings", "fuel", "costs", "quality", "hse")
 DEFAULT_OUTPUT = Path(__file__).resolve().parents[2] / "data" / "raw"
 
 
@@ -40,6 +43,7 @@ def build_tables(config: GeneratorConfig) -> tuple[dict[str, list[dict]], dict]:
     fuel = build_fuel(world, streams["fuel"])
     costs = build_costs(world, fuel, orders, streams["costs"])
     budgets = build_budgets(world, costs, streams["costs"])
+    hse_hours, hse_events, hse_facts = build_hse(world, streams["hse"])
 
     tables = {
         "vessels": [
@@ -117,6 +121,8 @@ def build_tables(config: GeneratorConfig) -> tuple[dict[str, list[dict]], dict]:
         ],
         "operational_costs": costs,
         "cost_budgets": budgets,
+        "hse_worked_hours": hse_hours,
+        "hse_events": hse_events,
     }
     events = world.truth["health_events"]
     facts = {
@@ -127,6 +133,7 @@ def build_tables(config: GeneratorConfig) -> tuple[dict[str, list[dict]], dict]:
             "corrective": sum(e.kind == "CORRECTIVE" for e in events),
             "predictive": sum(e.kind == "PREDICTIVE" for e in events),
         },
+        "hse": hse_facts,
     }
     return tables, facts
 

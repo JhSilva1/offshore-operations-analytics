@@ -7,7 +7,7 @@ All data is simulated. Codes of vessels and equipment start with `SIM-`.
 Timestamps are `TIMESTAMP WITH TIME ZONE` in UTC; money is `NUMERIC(14, 2)` in USD;
 the unit of every measure is part of the column name.
 
-Tables: 21.
+Tables: 23.
 
 ## Relationships
 
@@ -27,6 +27,10 @@ erDiagram
     equipment ||--o{ equipment_readings : equipment_id
     missions |o--o{ fuel_records : mission_id
     vessels ||--o{ fuel_records : vessel_id
+    equipment |o--o{ hse_events : equipment_id
+    missions |o--o{ hse_events : mission_id
+    vessels ||--o{ hse_events : vessel_id
+    vessels ||--o{ hse_worked_hours : vessel_id
     users |o--o{ maintenance_orders : created_by_user_id
     equipment ||--o{ maintenance_orders : equipment_id
     maintenance_types ||--o{ maintenance_orders : maintenance_type_id
@@ -291,6 +295,62 @@ Grain: one vessel, one day, one operating mode.
 - UNIQUE (vessel_id, record_date, operating_mode)
 - INDEX `ix_fuel_records_mission_id` (fuel_records.mission_id)
 - INDEX `ix_fuel_records_record_date` (fuel_records.record_date)
+
+## hse_events
+
+One reported event on board a vessel.
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | BIGINT | no | identity (always) | PK |
+| code | VARCHAR(20) | no |  |  |
+| vessel_id | BIGINT | no |  | FK → vessels.id (RESTRICT) |
+| mission_id | BIGINT | yes |  | FK → missions.id (SET NULL) |
+| equipment_id | BIGINT | yes |  | FK → equipment.id (SET NULL) |
+| occurred_at | TIMESTAMP WITH TIME ZONE | no |  |  |
+| event_type | VARCHAR(30) | no |  |  |
+| severity | VARCHAR(10) | no |  |  |
+| title | VARCHAR(200) | no |  |  |
+| description | TEXT | yes |  |  |
+| lost_days | SMALLINT | yes |  |  |
+| status | VARCHAR(10) | no |  |  |
+| closed_at | TIMESTAMP WITH TIME ZONE | yes |  |  |
+| updated_at | TIMESTAMP WITH TIME ZONE | no | `now()` |  |
+| created_at | TIMESTAMP WITH TIME ZONE | no | `now()` |  |
+
+**Constraints and indexes**
+
+- CHECK `ck_hse_events_closed_after`: `closed_at IS NULL OR closed_at >= occurred_at`
+- CHECK `ck_hse_events_closed_has_closed_at`: `(status = 'closed') = (closed_at IS NOT NULL)`
+- CHECK `ck_hse_events_event_type_valid`: `event_type IN ('observation', 'near_miss', 'first_aid', 'medical_treatment', 'lost_time_injury', 'property_damage', 'environmental')`
+- CHECK `ck_hse_events_lost_days_only_for_lti`: `(event_type = 'lost_time_injury') = (lost_days IS NOT NULL AND lost_days > 0)`
+- CHECK `ck_hse_events_severity_valid`: `severity IN ('low', 'medium', 'high')`
+- CHECK `ck_hse_events_status_valid`: `status IN ('open', 'closed')`
+- UNIQUE (code)
+- INDEX `ix_hse_events_occurred_at` (hse_events.occurred_at)
+- INDEX `ix_hse_events_vessel_id` (hse_events.vessel_id)
+
+## hse_worked_hours
+
+Hours worked on board, per vessel and month: the exposure that rates are divided by.
+
+| Column | Type | Null | Default | Key |
+| --- | --- | --- | --- | --- |
+| id | BIGINT | no | identity (always) | PK |
+| vessel_id | BIGINT | no |  | FK → vessels.id (RESTRICT) |
+| month | DATE | no |  |  |
+| person_days | INTEGER | no |  |  |
+| worked_hours | NUMERIC(12, 1) | no |  |  |
+| updated_at | TIMESTAMP WITH TIME ZONE | no | `now()` |  |
+| created_at | TIMESTAMP WITH TIME ZONE | no | `now()` |  |
+
+**Constraints and indexes**
+
+- CHECK `ck_hse_worked_hours_month_first_day`: `EXTRACT(DAY FROM month) = 1`
+- CHECK `ck_hse_worked_hours_person_days_not_negative`: `person_days >= 0`
+- CHECK `ck_hse_worked_hours_worked_hours_not_negative`: `worked_hours >= 0`
+- UNIQUE (vessel_id, month)
+- INDEX `ix_hse_worked_hours_month` (hse_worked_hours.month)
 
 ## maintenance_orders
 
