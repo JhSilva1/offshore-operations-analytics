@@ -15,6 +15,7 @@ Tables: 21.
 erDiagram
     users |o--o{ alerts : acknowledged_by_user_id
     equipment |o--o{ alerts : equipment_id
+    users |o--o{ alerts : resolved_by_user_id
     vessels |o--o{ alerts : vessel_id
     users |o--o{ audit_logs : user_id
     cost_categories ||--o{ cost_budgets : cost_category_id
@@ -49,6 +50,7 @@ An alert raised by a rule, from triggering to acknowledgement and resolution.
 | --- | --- | --- | --- | --- |
 | id | BIGINT | no | identity (always) | PK |
 | rule_code | VARCHAR(50) | no |  |  |
+| dedup_key | VARCHAR(120) | no |  |  |
 | severity | VARCHAR(10) | no |  |  |
 | vessel_id | BIGINT | yes |  | FK → vessels.id (RESTRICT) |
 | equipment_id | BIGINT | yes |  | FK → equipment.id (RESTRICT) |
@@ -58,13 +60,16 @@ An alert raised by a rule, from triggering to acknowledgement and resolution.
 | acknowledged_at | TIMESTAMP WITH TIME ZONE | yes |  |  |
 | acknowledged_by_user_id | BIGINT | yes |  | FK → users.id (SET NULL) |
 | resolved_at | TIMESTAMP WITH TIME ZONE | yes |  |  |
+| resolved_by_user_id | BIGINT | yes |  | FK → users.id (SET NULL) |
 | context | JSONB | no | `'{}'::jsonb` |  |
 | created_at | TIMESTAMP WITH TIME ZONE | no | `now()` |  |
 
 **Constraints and indexes**
 
 - CHECK `ck_alerts_resolved_after_triggered`: `resolved_at IS NULL OR resolved_at >= triggered_at`
+- CHECK `ck_alerts_rule_code_valid`: `rule_code IN ('EQUIPMENT_ANOMALY', 'MAINTENANCE_OVERDUE', 'BUDGET_OVERRUN', 'EQUIPMENT_FAILED')`
 - CHECK `ck_alerts_severity_valid`: `severity IN ('info', 'warning', 'critical')`
+- UNIQUE (rule_code, dedup_key)
 - INDEX `ix_alerts_equipment_id` (alerts.equipment_id)
 - INDEX `ix_alerts_open_severity` (alerts.severity) WHERE resolved_at IS NULL
 - INDEX `ix_alerts_triggered_at` (alerts.triggered_at)

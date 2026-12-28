@@ -95,6 +95,7 @@ uv run python -m ooad_pipelines.etl --dry-run        # validate and write the qu
 uv run python -m ooad_pipelines.etl                  # load data/raw/ into the database in .env
 uv run python -m ooad_pipelines.kpi                  # run the KPI reference queries (read-only)
 uv run python -m ooad_pipelines.anomalies            # flag sensor anomalies, store them, write the report
+uv run python -m ooad_pipelines.alerts               # raise and resolve alerts (docs/alerts.md)
 ```
 
 Frontend, from `frontend/`:
