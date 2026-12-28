@@ -3,9 +3,10 @@ There is no endpoint to create or delete an alert: only the rules raise them (D2
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
+from app.core.csv_export import csv_response
 from app.core.pagination import Page, Paging
 from app.db.session import get_db
 from app.domain.listing import SortError, parse_sort
@@ -75,6 +76,25 @@ def list_alerts(
         db, user, filters.values, filters.sort, filters.descending, paging.offset, paging.page_size
     )
     return Page.of(items, total, paging)
+
+
+@router.get(
+    "/export.csv",
+    response_class=Response,
+    responses={**DENIED, 200: {"content": {"text/csv": {}}, "description": "CSV file"}},
+)
+def export_alerts(
+    request: Request,
+    _: Reader,
+    actor: Annotated[User, require_permission("reports:export")],
+    db: Db,
+    filters: Annotated[AlertFilters, Depends()],
+) -> Response:
+    """The filtered alerts as a CSV file (simulated data). The download is audited."""
+    content, _rows = service.export_csv(
+        db, actor, filters.values, filters.sort, filters.descending, client_info(request)
+    )
+    return csv_response(content, "alerts.csv")
 
 
 @router.get("/summary", response_model=AlertSummary, responses=DENIED)

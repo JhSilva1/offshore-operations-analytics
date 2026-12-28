@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (phase 7, step 7.8a)
+
+- Migration `0011`: views `analytics.fact_mission`, `analytics.fact_hse_event` and `analytics.fact_hse_hours` for Power BI (read by `ooad_readonly`). Added up, they give the same mission performance and HSE rates as the reference queries, in UTC and other time zones (`test_star_schema.py`).
+- `GET /api/v1/alerts/export.csv` (with `reports:export`, audited) and the Export CSV button on the alerts page.
+
 ### Added (phase 7, step 7.7)
 
 - HSE KPIs (`docs/kpi-catalog.md#hse-rates`): reference queries `hse_rates.sql`, `hse_monthly.sql` and `hse_by_vessel.sql` (recordable injury, lost-time injury and near-miss rates per 200,000 hours worked), checked against pandas in `test_kpi_reference.py`.

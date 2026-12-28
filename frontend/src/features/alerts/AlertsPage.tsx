@@ -1,4 +1,4 @@
-import { CheckCheck, Eye } from "lucide-react";
+import { CheckCheck, Download, Eye } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
@@ -13,6 +13,7 @@ import {
   describeError,
 } from "../../components/ui/states.tsx";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, FIELD, LINK } from "../../components/ui/styles.ts";
+import { API_BASE } from "../../lib/api.ts";
 import { formatDateTimeUtc } from "../../lib/dates.ts";
 import { toQuery, useListParams } from "../../lib/useListParams.ts";
 import { hasPermission, useSession } from "../auth/session.ts";
@@ -173,9 +174,8 @@ export function AlertsPage() {
   const state = filters.state || "unresolved";
   const vessels = useVesselOptions();
   const summary = useAlertSummary(true);
-  const alerts = useAlerts(
-    toQuery({ ...filters, state, sort: list.sort, page: list.page, page_size: PAGE_SIZE }),
-  );
+  const filterQuery = toQuery({ ...filters, state, sort: list.sort });
+  const alerts = useAlerts(`${filterQuery}&${toQuery({ page: list.page, page_size: PAGE_SIZE })}`);
   const counts = summary.data;
 
   return (
@@ -183,6 +183,14 @@ export function AlertsPage() {
       <PageHeader
         title="Alerts"
         description="Raised by four fixed rules after each data load (sensor anomalies, overdue maintenance, budget overruns, failed equipment). Simulated data."
+        actions={
+          hasPermission(user, "reports:export") && (
+            <a href={`${API_BASE}/alerts/export.csv?${filterQuery}`} className={BUTTON_SECONDARY}>
+              <Download aria-hidden="true" className="size-4" />
+              Export CSV
+            </a>
+          )
+        }
       />
 
       {counts && (

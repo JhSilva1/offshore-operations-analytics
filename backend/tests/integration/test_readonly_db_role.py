@@ -21,6 +21,9 @@ STAR_VIEWS = [
     "fact_cost",
     "fact_maintenance_order",
     "fact_equipment_run",
+    "fact_mission",
+    "fact_hse_event",
+    "fact_hse_hours",
 ]
 
 

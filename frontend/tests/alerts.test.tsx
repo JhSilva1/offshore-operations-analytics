@@ -106,6 +106,10 @@ describe("alerts page", () => {
       await screen.findByRole("button", { name: `Acknowledge: ${OVERDUE.title}` }),
     );
     expect(requests(fetchMock, "/alerts/7/acknowledge", "POST")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Export CSV" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("/api/v1/alerts/export.csv?state=unresolved"),
+    );
 
     await userEvent.click(screen.getByRole("button", { name: `Resolve…: ${OVERDUE.title}` }));
     await userEvent.type(screen.getByLabelText("What was done (optional)"), "Order rescheduled.");

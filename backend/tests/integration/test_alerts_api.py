@@ -1,6 +1,9 @@
 """Alert endpoints against the real schema: list and filters, summary, budget figures hidden
 without costs:read, acknowledge and resolve (audited, 409 when repeated), permissions."""
 
+import csv
+import io
+
 import pytest
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
@@ -176,3 +179,21 @@ def test_alerts_work_with_the_api_database_role(client, alerts, db) -> None:
     assert client.get("/api/v1/alerts/summary", headers=headers).status_code == 200
     alert_id = alerts["MO-2026-0042"]
     assert client.post(f"/api/v1/alerts/{alert_id}/acknowledge", headers=headers).status_code == 200
+
+
+def test_csv_export_is_audited_and_hides_budget_figures(client, alerts, db) -> None:
+    response = client.get(
+        "/api/v1/alerts/export.csv",
+        params={"state": "all"},
+        headers=auth_headers(client, "Data Analyst"),
+    )
+    assert response.status_code == 200
+    rows = list(csv.DictReader(io.StringIO(response.text)))
+    assert len(rows) == 4
+    assert "SIM-RSV-01 over budget in October 2026: +14.20%" in {r["title"] for r in rows}
+    entry = db.scalars(
+        select(AuditLog).where(AuditLog.entity_type == "alert", AuditLog.action == "EXPORT")
+    ).one()
+    assert entry.changes["rows"] == 4
+    viewer = client.get("/api/v1/alerts/export.csv", headers=auth_headers(client, "Viewer"))
+    assert viewer.status_code == 403  # no reports:export

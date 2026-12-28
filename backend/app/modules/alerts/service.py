@@ -6,6 +6,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.core.csv_export import EXPORT_LIMIT, to_csv
 from app.modules.alerts import repository
 from app.modules.alerts.models import Alert
 from app.modules.alerts.schemas import AlertOut, AlertSummary
@@ -15,6 +16,11 @@ from app.modules.auth.models import User
 from app.modules.auth.service import ClientInfo
 
 COST_KEYS = ("actual_usd", "budget_usd", "variance_pct")
+EXPORT_COLUMNS = (
+    "id", "rule_code", "severity", "state", "title", "vessel_code", "equipment_code",
+    "order_code", "triggered_at", "acknowledged_at", "acknowledged_by", "resolved_at",
+    "resolved_by", "resolution_note",
+)  # fmt: skip
 
 
 class AlertNotFoundError(Exception):
@@ -147,3 +153,25 @@ def resolve(
     _audit(session, actor, alert, changes, client)
     session.commit()
     return get(session, actor, alert_id)
+
+
+def export_csv(session: Session, actor: User, filters, sort, descending, client: ClientInfo):
+    """The filtered alerts as CSV, with the same cost rule as the list. Audited."""
+    rows, _ = repository.list_alerts(session, filters, sort, descending, 0, EXPORT_LIMIT)
+    costs = has_permission(actor, "costs:read")
+    alerts = [to_out(row, costs) for row in rows]
+    content = to_csv(EXPORT_COLUMNS, (alert.model_dump() for alert in alerts))
+    audit.record(
+        session,
+        "EXPORT",
+        user_id=actor.id,
+        entity_type="alert",
+        ip_address=client.ip_address,
+        user_agent=client.user_agent,
+        changes={
+            "filters": {k: str(v) for k, v in filters.items() if v is not None},
+            "rows": len(alerts),
+        },
+    )
+    session.commit()
+    return content, len(alerts)

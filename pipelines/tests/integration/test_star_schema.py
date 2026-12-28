@@ -1,5 +1,5 @@
-"""The star schema views (analytics.dim_* and analytics.fact_*, migration 0006) on the loaded
-database: every row is there, and each dashboard KPI added up from the views equals its
+"""The star schema views (analytics.dim_* and analytics.fact_*, migrations 0006 and 0011) on
+the loaded database: every row is there, and each dashboard KPI added up from the views equals its
 reference query in analytics/sql/kpi/.
 
 The view queries below are what the Power BI measures do (docs/bi.md): sum or count over a
@@ -92,6 +92,49 @@ STAR_KPI = {
           AND (CAST(%(v)s AS text) IS NULL OR v.vessel_code = CAST(%(v)s AS text))""",
         "maintenance_compliance_pct",
     ),
+    # Missions and HSE (migration 0011). "file#column": one KPI file, several columns.
+    "mission_performance#on_time_pct": (
+        """SELECT 100.0 * count(*) FILTER (WHERE f.is_on_time) / NULLIF(count(*), 0)
+        FROM analytics.fact_mission f JOIN analytics.dim_vessel v USING (vessel_id)
+        WHERE f.is_completed AND f.actual_end_date >= %(s)s AND f.actual_end_date < %(e)s
+          AND (CAST(%(v)s AS text) IS NULL OR v.vessel_code = CAST(%(v)s AS text))""",
+        "on_time_pct",
+    ),
+    "mission_performance#avg_delay_hours": (
+        """SELECT AVG(f.delay_hours)
+        FROM analytics.fact_mission f JOIN analytics.dim_vessel v USING (vessel_id)
+        WHERE f.is_completed AND f.actual_end_date >= %(s)s AND f.actual_end_date < %(e)s
+          AND (CAST(%(v)s AS text) IS NULL OR v.vessel_code = CAST(%(v)s AS text))""",
+        "avg_delay_hours",
+    ),
+    "mission_performance#cost_variance_pct": (
+        """SELECT 100 * (SUM(f.actual_cost_usd) - SUM(f.estimated_cost_usd))
+               / NULLIF(SUM(f.estimated_cost_usd), 0)
+        FROM analytics.fact_mission f JOIN analytics.dim_vessel v USING (vessel_id)
+        WHERE f.is_completed AND f.actual_end_date >= %(s)s AND f.actual_end_date < %(e)s
+          AND (CAST(%(v)s AS text) IS NULL OR v.vessel_code = CAST(%(v)s AS text))""",
+        "cost_variance_pct",
+    ),
+    **{
+        f"hse_rates#{column}": (
+            f"""SELECT 200000.0 * (
+                SELECT count(*) FROM analytics.fact_hse_event f
+                JOIN analytics.dim_vessel v USING (vessel_id)
+                WHERE {flag} AND f.date >= %(s)s AND f.date < %(e)s
+                  AND (CAST(%(v)s AS text) IS NULL OR v.vessel_code = CAST(%(v)s AS text)))
+            / NULLIF((
+                SELECT SUM(h.worked_hours) FROM analytics.fact_hse_hours h
+                JOIN analytics.dim_vessel v USING (vessel_id)
+                WHERE h.month >= %(s)s AND h.month < %(e)s
+                  AND (CAST(%(v)s AS text) IS NULL OR v.vessel_code = CAST(%(v)s AS text))), 0)""",  # noqa: E501, S608 - flag: one of the fixed names below
+            column,
+        )
+        for column, flag in (
+            ("trir", "f.is_recordable"),
+            ("ltir", "f.is_lost_time"),
+            ("near_miss_rate", "f.is_near_miss"),
+        )
+    },
 }
 
 
@@ -127,6 +170,9 @@ def _same_places(value: Decimal | None, like: Decimal | None) -> Decimal | None:
             "SELECT (SELECT count(*) FROM operational_costs) + (SELECT count(*) FROM cost_budgets)",
         ),
         ("analytics.fact_maintenance_order", "SELECT count(*) FROM maintenance_orders"),
+        ("analytics.fact_mission", "SELECT count(*) FROM missions"),
+        ("analytics.fact_hse_event", "SELECT count(*) FROM hse_events"),
+        ("analytics.fact_hse_hours", "SELECT count(*) FROM hse_worked_hours"),
         (
             "analytics.fact_equipment_run",
             "SELECT count(*) - count(DISTINCT equipment_id) FROM equipment_readings",
@@ -162,7 +208,7 @@ def test_star_views_give_the_reference_kpi(
     with psycopg.connect(**etl_settings.connect_kwargs()) as connection:
         reference = run_query(
             connection,
-            KPI_SQL / f"{kpi}.sql",
+            KPI_SQL / f"{kpi.split('#')[0]}.sql",
             {"period_start": start, "period_end": end, "vessel_code": vessel},
         )[column]
     star = _as_readonly(etl_settings, time_zone, query, {"s": start, "e": end, "v": vessel})[0][0]

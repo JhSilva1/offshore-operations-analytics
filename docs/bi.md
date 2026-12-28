@@ -25,6 +25,12 @@ erDiagram
     dim_equipment ||--o{ fact_maintenance_order : equipment_id
     dim_equipment ||--o{ fact_equipment_run : equipment_id
     dim_cost_category ||--o{ fact_cost : cost_category_id
+    dim_date ||--o{ fact_mission : actual_end_date
+    dim_date ||--o{ fact_hse_event : date
+    dim_date ||--o{ fact_hse_hours : month
+    dim_vessel ||--o{ fact_mission : vessel_id
+    dim_vessel ||--o{ fact_hse_event : vessel_id
+    dim_vessel ||--o{ fact_hse_hours : vessel_id
 ```
 
 Every date is a UTC calendar date, whatever the time zone of the session reading the view.
@@ -48,6 +54,13 @@ Decimal columns keep full precision; rounding belongs to the report.
 | `fact_cost` | actual cost line, or monthly budget of a vessel and category | `amount_usd`; `amount_type` (`actual` or `budget`), `cost_center`, `source`; budgets are dated on the 1st and have no cost center; head office lines have no vessel |
 | `fact_maintenance_order` | maintenance order | `downtime_hours`, `labor_cost_usd`, `parts_cost_usd`; `opened_date`, `due_date`, `completed_date`, `is_corrective`, `is_preventive`, `is_completed_on_time`, `status`, `priority` |
 | `fact_equipment_run` | equipment reading that has an earlier one | `run_hours` (hour-meter rise since the earlier reading); `date`, `previous_date` |
+| `fact_mission` | mission (migration 0011) | `delay_hours` and costs; `actual_end_date`, `is_completed`, `is_on_time`, `mission_type_code`, `status` |
+| `fact_hse_event` | HSE event (0011) | `lost_days`; `date`, `event_type`, `severity`, `is_recordable`, `is_lost_time`, `is_near_miss`, `status` |
+| `fact_hse_hours` | vessel and month (0011) | `worked_hours`, `person_days`; `month` (first day, joins `dim_date`) |
+
+Added up from the views, mission performance (on time %, average delay, cost variance) and the
+HSE rates (recordable, lost-time, near miss) equal their reference queries for the same
+scenarios and time zones (`pipelines/tests/integration/test_star_schema.py`).
 
 ## The 8 dashboard KPIs over the views
 

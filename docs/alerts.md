@@ -61,6 +61,7 @@ but cannot insert or delete them; only the command raises them.
 | `GET /api/v1/alerts` | `alerts:read` | List; `state` = `unresolved` (default: open and acknowledged), `open`, `acknowledged`, `resolved` or `all`; filters by severity, rule, vessel and title text; most severe and latest first |
 | `GET /api/v1/alerts/summary` | `alerts:read` | Alerts waiting (not acknowledged), acknowledged, and not resolved by severity: the count next to "Alerts" in the menu |
 | `GET /api/v1/alerts/{id}` | `alerts:read` | One alert |
+| `GET /api/v1/alerts/export.csv` | `alerts:read` and `reports:export` | The filtered list as CSV (same filters, same rule for budget amounts); the download is audited |
 | `POST /api/v1/alerts/{id}/acknowledge` | `alerts:write` | Someone has seen it; 409 if already acknowledged or resolved |
 | `POST /api/v1/alerts/{id}/resolve` | `alerts:write` | Close it, with an optional note (up to 500 characters); also acknowledges it; 409 if already resolved |
 
